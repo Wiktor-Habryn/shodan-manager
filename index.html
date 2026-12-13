@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SHODAN Manager">
+    <link rel="manifest" href="./manifest.json">
     <title>SHODAN Manager</title>
     <style>
     :root {
@@ -408,6 +412,64 @@
 .exam-result { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px; font-weight: 700; }
 .exam-undo { background: none; border: 1px solid var(--border); color: var(--subtext); border-radius: 8px; padding: 4px 10px; font-size: 11px; cursor: pointer; }
 
+/* ===== ZGŁOSZENIA Z SHODAN HUB & STEROWANIE ===== */
+.nav-item { position: relative; }
+.nav-badge {
+    position: absolute; top: 2px; right: 6px; min-width: 17px; height: 17px; padding: 0 5px;
+    border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(255,59,48,0.4);
+}
+.env-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 14px; background: var(--soft-amber); color: var(--orange);
+    border-bottom: 1px solid rgba(255,149,0,0.35); font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.env-banner.visible { display: flex; }
+.env-banner button {
+    background: var(--card); color: var(--orange); border: 1px solid rgba(255,149,0,0.45);
+    border-radius: 8px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.mini-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.mini-btn:active { transform: scale(0.96); }
+.mini-btn-danger { color: var(--red); border-color: rgba(255,59,48,0.35); background: var(--soft-red); }
+.status-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--subtext); white-space: nowrap;
+}
+.status-pill.ok { background: var(--soft-green); border-color: transparent; color: var(--green); }
+.status-pill.warn { background: var(--soft-amber); border-color: transparent; color: var(--orange); }
+.status-pill.err { background: var(--soft-red); border-color: transparent; color: var(--red); }
+.sub-card {
+    background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.sub-card.done { border-left-color: var(--green); opacity: 0.74; }
+.sub-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sub-tag {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+}
+.sub-tag.warn { background: var(--soft-amber); border-color: transparent; color: var(--orange); }
+.sub-tag.danger { background: var(--soft-red); border-color: transparent; color: var(--red); }
+.sub-tag.ok { background: var(--soft-green); border-color: transparent; color: var(--green); }
+.sub-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed var(--border); align-items: center; justify-content: space-between;
+}
+.cfg-form-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+}
+.cfg-form-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; font-size: 14px; gap: 8px;
+}
+.cfg-toggle-label {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.cfg-toggle-label input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); cursor: pointer; }
 
     </style>
 </head>
@@ -438,10 +500,15 @@
     <div class="header">
         SHODAN MANAGER
         <div style="display:flex; gap:10px; align-items:center">
+            <span onclick="openSettingsModal()" style="font-size:20px; cursor:pointer;" title="Ustawienia i tryb testowy">⚙️</span>
             <span onclick="appLogout()" style="font-size:20px; cursor:pointer;" title="Wyloguj">🔒</span>
             <div id="conn-status" class="status-dot"></div>
             <span onclick="toggleTheme()" style="font-size:22px; cursor:pointer;">🌓</span>
         </div>
+    </div>
+    <div id="test-env-banner" class="env-banner">
+        <span>🧪 TRYB TESTOWY — podłączono kopię arkusza</span>
+        <button type="button" onclick="openSettingsModal()">Zmień</button>
     </div>
  
     <!-- WIDOK: KLUB -->
@@ -728,35 +795,54 @@
         </div>
     </div>
 
-    <!-- WIDOK: ZAMÓWIENIA SPRZĘTU -->
-    <div class="content" id="view-zamowienia" style="display:none">
-        <div class="card" style="border-left:4px solid var(--accent); display:flex; justify-content:space-between; align-items:center;">
+    <!-- WIDOK: ZGŁOSZENIA (EGZAMINY + ZAMÓWIENIA + ZAWODY + KONTAKTY + STEROWANIE HUB) -->
+    <div class="content" id="view-zgloszenia" style="display:none">
+        <div class="card" style="border-left:4px solid var(--accent); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div>
-                <h3 style="margin:0">📦 Sprzęt</h3>
-                <div style="font-size:11px; color:var(--subtext);">Panel realizacji zamówień</div>
+                <h3 style="margin:0">📥 Zgłoszenia</h3>
+                <div style="font-size:11px; color:var(--subtext);">Egzaminy, zamówienia, zawody, kontakty i sterowanie SHODAN Hub</div>
             </div>
-            <button class="btn btn-outline" style="width:auto; margin:0; padding:6px 12px; font-size:12px; border-color:var(--accent); color:var(--accent)" onclick="fetchOrders()">Odśwież 🔄</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button class="mini-btn" onclick="openHubPreview()" title="Otwórz panel klubowicza SHODAN Hub">🌐 Hub</button>
+                <button class="btn btn-outline" style="width:auto; margin:0; padding:6px 12px; font-size:12px;" onclick="fetchSubmissions()">Odśwież 🔄</button>
+            </div>
         </div>
-        
-        <div id="orders-list">
-            <div style="text-align:center; color:var(--subtext); font-size:13px; padding: 20px;">Kliknij "Odśwież", aby pobrać nowe zamówienia...</div>
+
+        <div class="filters-scroll" id="sub-tabs-bar">
+            <span class="chip active" id="sub-tab-egzaminy" onclick="switchSubTab('egzaminy')">🥋 Egzaminy</span>
+            <span class="chip" id="sub-tab-zamowienia" onclick="switchSubTab('zamowienia')">🛍️ Zamówienia</span>
+            <span class="chip" id="sub-tab-zawody" onclick="switchSubTab('zawody')">🏆 Zawody</span>
+            <span class="chip" id="sub-tab-kontakty" onclick="switchSubTab('kontakty')">📞 Kontakty</span>
+            <span class="chip" id="sub-tab-ustawienia" onclick="switchSubTab('ustawienia')">⚙️ Sterowanie Hub</span>
+        </div>
+
+        <div id="sub-filter-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--subtext); cursor:pointer;">
+                <input type="checkbox" id="sub-only-pending" onchange="renderSubmissionsView()" style="width:16px; height:16px; margin:0; accent-color:var(--accent);"> Pokaż tylko nieobsłużone
+            </label>
+            <input id="sub-search-input" type="search" placeholder="🔍 Szukaj po nazwisku..." oninput="renderSubmissionsView()" style="flex:1; min-width:165px; max-width:260px; padding:6px 10px; font-size:12px; margin:0;">
+            <select id="sub-event-filter" onchange="renderSubmissionsView()" style="display:none; width:auto; max-width:240px; padding:6px 10px; font-size:12px; margin:0;"></select>
+        </div>
+
+        <div id="submissions-container">
+            <div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Kliknij „Odśwież”, aby pobrać zgłoszenia z bazy...</div>
+        </div>
+
+        <!-- SESJE EGZAMINACYJNE (widoczne w podzakładce Egzaminy) -->
+        <div id="sub-exam-sessions-wrap" style="margin-top:16px;">
+            <div class="exam-hero">
+                <div class="exam-hero-title">🥋 Sesje egzaminacyjne</div>
+                <div class="exam-hero-sub">Osoby ze zgodą trenera automatycznie trafiają do zakładki „Egzaminy” — stamtąd pobiera je przycisk poniżej</div>
+                <button class="btn exam-import-btn" onclick="importExamFromExcel()">📥 Pobierz z Excela („Egzaminy")</button>
+                <div class="exam-or">lub</div>
+                <div class="row">
+                    <input id="exam-session-name" placeholder="Np. Zima 2026" style="margin-bottom:0">
+                    <button class="btn" style="width:auto; margin:0; padding:0 20px" onclick="createExamSession()">+</button>
+                </div>
+            </div>
+            <div id="exam-sessions-list"></div>
         </div>
     </div>
-    
-    <!-- WIDOK: EGZAMINY -->
-<div class="content" id="view-egzaminy" style="display:none">
-    <div class="exam-hero">
-        <div class="exam-hero-title">🥋 Sesje egzaminacyjne</div>
-        <div class="exam-hero-sub">Zaimportuj listę z arkusza lub utwórz sesję ręcznie</div>
-        <button class="btn exam-import-btn" onclick="importExamFromExcel()">📥 Pobierz z Excela („Egzaminy")</button>
-        <div class="exam-or">lub</div>
-        <div class="row">
-            <input id="exam-session-name" placeholder="Np. Zima 2026" style="margin-bottom:0">
-            <button class="btn" style="width:auto; margin:0; padding:0 20px" onclick="createExamSession()">+</button>
-        </div>
-    </div>
-    <div id="exam-sessions-list"></div>
-</div>
  
     <!-- WIDOK: WYMAGANIA EGZAMINACYJNE -->
     <div class="content" id="view-requirements" style="display:none">
@@ -797,9 +883,8 @@
         <div class="nav-item active" onclick="nav('klub', this)"><div class="nav-icon">📇</div>Klub</div>
         <div class="nav-item" onclick="nav('obecnosc', this)"><div class="nav-icon">✅</div>Obecność</div>
         <div class="nav-item" onclick="nav('platnosci', this)"><div class="nav-icon">💳</div>Wpłata</div>
+        <div class="nav-item" onclick="nav('zgloszenia', this)"><span id="nav-sub-badge" class="nav-badge" style="display:none;">0</span><div class="nav-icon">📥</div>Zgłoszenia</div>
         <div class="nav-item" onclick="nav('komunikacja', this)"><div class="nav-icon">📢</div>Wiadomość</div>
-        <div class="nav-item" onclick="nav('zamowienia', this)"><div class="nav-icon">📦</div>Zamówienia</div>
-        <div class="nav-item" onclick="nav('egzaminy', this)"><div class="nav-icon">🥋</div>Egzamin</div>
         <div class="nav-item" onclick="nav('kata', this)"><div class="nav-icon">🥋</div>KATA</div>
         <div class="nav-item" onclick="nav('requirements', this)"><div class="nav-icon">📚</div>Wymagania</div>
     </div>
@@ -871,9 +956,14 @@
         <div id="exam-summary" class="exam-summary" style="flex-shrink:0;"></div>
         <div class="filters-scroll" id="exam-filter" style="flex-shrink:0;"></div>
 
-        <button class="btn btn-green" style="margin:0 0 12px 0; font-size:14px; flex-shrink:0;" onclick="passAllCandidates()">
-            ✅ WSZYSCY OCZEKUJĄCY ZDALI
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px 0; flex-shrink:0;">
+            <button class="btn btn-green" style="flex:1; min-width:200px; margin:0; font-size:14px;" onclick="passAllCandidates()">
+                ✅ WSZYSCY OCZEKUJĄCY ZDALI
+            </button>
+            <button class="btn btn-outline" style="flex:1; min-width:200px; margin:0; font-size:13px; border-color:var(--accent); color:var(--accent);" onclick="importApprovedFromHubToSession()">
+                📥 IMPORTUJ ZE ZGŁOSZEŃ HUB
+            </button>
+        </div>
 
         <!-- Dodawanie kandydata (zwijane) -->
         <div class="card" style="background:var(--bg); padding:12px; flex-shrink:0;">
@@ -997,6 +1087,70 @@
         </div>
     </div>
 </div>
+
+<!-- MODAL: EDYCJA DANYCH STARTOWYCH ZGŁOSZENIA -->
+<div id="modal-submission-edit" class="modal-overlay" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-content">
+        <h3 style="margin-top:0">✏️ Dane startowe</h3>
+        <div id="se-subtitle" style="font-size:12px; color:var(--subtext); margin-bottom:12px;"></div>
+
+        <label style="font-size:12px; color:var(--subtext)">Kategoria wiekowa</label>
+        <input id="se-kat-wiek" type="text" placeholder="np. Chłopcy 2014">
+
+        <label style="font-size:12px; color:var(--subtext)">Kategoria wagowa</label>
+        <input id="se-kat-wag" type="text" placeholder="np. -45 kg lub +70 kg">
+
+        <label style="font-size:12px; color:var(--subtext)">Waga</label>
+        <input id="se-waga" type="text" placeholder="np. 42.5 kg">
+
+        <label style="font-size:12px; color:var(--subtext)">Stopień (pas)</label>
+        <input id="se-stopien" type="text" placeholder="np. 7 Kyu">
+
+        <div class="row" style="margin-top:12px;">
+            <button class="btn btn-outline" onclick="document.getElementById('modal-submission-edit').style.display='none'">ANULUJ</button>
+            <button class="btn btn-green" onclick="saveSubmissionFields()">ZAPISZ W ARKUSZU</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: USTAWIENIA I ŚRODOWISKO TESTOWE -->
+<div id="modal-settings" class="modal-overlay" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0">⚙️ Ustawienia serwera</h3>
+            <button class="btn btn-outline" style="width:auto; padding:5px 10px; margin:0" onclick="document.getElementById('modal-settings').style.display='none'">X</button>
+        </div>
+        <div class="card" style="background:var(--bg); border:1px solid var(--border); margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <b style="font-size:13px;">📡 Status backendu (Apps Script)</b>
+                <button class="mini-btn" onclick="checkBackendHealth()">Sprawdź 🔄</button>
+            </div>
+            <div id="settings-health-box" style="font-size:12px; color:var(--subtext);">Kliknij „Sprawdź”, aby zweryfikować połączenie i wersję backendu.</div>
+        </div>
+        <div class="card" style="background:var(--bg); border:1px solid var(--border); margin-bottom:0;">
+            <b style="font-size:13px; display:block; margin-bottom:4px;">🧪 Kopia testowa arkusza</b>
+            <p style="font-size:11px; color:var(--subtext); margin:0 0 8px 0;">
+                Możesz bezpiecznie przetestować nowy backend na kopii arkusza. Wklej tutaj adres <code>/exec</code> kopii testowej (zapisze się tylko w Twojej przeglądarce).
+            </p>
+            <details style="font-size:11px; color:var(--subtext); margin:0 0 8px 0;">
+                <summary style="cursor:pointer; font-weight:800; color:var(--accent);">❓ Skąd wziąć ten adres? (4 kroki)</summary>
+                <ol style="margin:6px 0 0 16px; padding:0; line-height:1.5;">
+                    <li>Otwórz <b>kopię arkusza testowego</b> → <b>Rozszerzenia → Apps Script</b>.</li>
+                    <li>Wklej tam nowy kod <code>shodan-backend.gs</code> i uruchom raz funkcję <code>migrateShodanV2</code>.</li>
+                    <li><b>Wdróż → Nowe wdrożenie → Aplikacja internetowa</b> (Wykonaj jako: <b>Ja</b>, Dostęp: <b>Każdy</b>).</li>
+                    <li>Skopiuj adres <b>Wdrożenia</b> kończący się na <code>/exec</code> i wklej go poniżej.</li>
+                </ol>
+                <p style="margin:6px 0 0 0;">⚠️ Link z paska przeglądarki typu <code>docs.google.com/spreadsheets/…</code> to <b>nie</b> jest ten adres.</p>
+            </details>
+            <input id="settings-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;">
+            <div id="settings-url-hint" style="font-size:11px; margin-top:6px; display:none;"></div>
+            <div class="row" style="margin-top:6px;">
+                <button class="btn" style="padding:10px; font-size:13px;" onclick="saveCustomScriptUrl()">Zapisz adres</button>
+                <button class="btn btn-outline" style="padding:10px; font-size:13px;" onclick="resetScriptUrl()">Wróć na produkcję</button>
+            </div>
+        </div>
+    </div>
+</div>
      
 <!-- MODAL: TRYB LICZENIA KATA -->
 <div id="kata-trainer-overlay" class="modal-overlay" onclick="if(event.target===this) closeKataTrainer()">
@@ -1037,7 +1191,16 @@
         measurementId: "G-7V9P7R4Z6L"
     };
     
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyP8HDAmRxFgmBRohVd1OaEoKp9wfDN4GM5Vt3rfrzztLzoC6lV8Rdf7OfWtvN-VWc/exec"; 
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyP8HDAmRxFgmBRohVd1OaEoKp9wfDN4GM5Vt3rfrzztLzoC6lV8Rdf7OfWtvN-VWc/exec";
+    const CUSTOM_SCRIPT_URL_KEY = "sh_custom_script_url";
+    function getScriptUrl() {
+        try {
+            const custom = (localStorage.getItem(CUSTOM_SCRIPT_URL_KEY) || '').trim();
+            if (custom && custom.startsWith('https://script.google.com/')) return custom;
+        } catch (e) {}
+        return DEFAULT_SCRIPT_URL;
+    }
+    let SCRIPT_URL = getScriptUrl();
  
     // --- LISTA STOPNI ---
     const RANKS = [
@@ -1065,9 +1228,91 @@
         ).join('');
     }
  
+    function esc(value) {
+        if (value === null || value === undefined) return '';
+        return String(value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
     function escapeAttr(str) {
         if (!str) return '';
         return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    async function getIdTokenSafe() {
+        try {
+            if (auth && auth.currentUser) return await auth.currentUser.getIdToken();
+        } catch (e) {}
+        return '';
+    }
+
+    const _nativeFetch = window.fetch.bind(window);
+    async function fetch(url, options = {}) {
+        const urlStr = typeof url === 'string' ? url : String(url || '');
+        if (urlStr.startsWith(SCRIPT_URL) || urlStr.startsWith(DEFAULT_SCRIPT_URL)) {
+            const token = await getIdTokenSafe();
+            if (token) {
+                const method = (options && options.method ? String(options.method).toUpperCase() : 'GET');
+                if (method === 'GET') {
+                    const sep = urlStr.includes('?') ? '&' : '?';
+                    if (!urlStr.includes('token=')) url = `${urlStr}${sep}token=${encodeURIComponent(token)}`;
+                } else if (options && typeof options.body === 'string') {
+                    try {
+                        const parsed = JSON.parse(options.body);
+                        if (parsed && !parsed.token) {
+                            parsed.token = token;
+                            options = { ...options, body: JSON.stringify(parsed) };
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+        return _nativeFetch(url, options);
+    }
+
+    async function apiGet(action, params = {}) {
+        const query = new URLSearchParams({ action, ...params });
+        const token = await getIdTokenSafe();
+        if (token) query.set('token', token);
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 25000);
+        try {
+            const res = await fetch(`${SCRIPT_URL}?${query.toString()}`, { signal: ctrl.signal });
+            if (!res.ok) throw new Error(`Błąd serwera ${res.status}`);
+            const text = await res.text();
+            if (!text) return null;
+            let data;
+            try { data = JSON.parse(text); } catch (e) { throw new Error('Serwer zwrócił nieprawidłową odpowiedź JSON.'); }
+            if (data && data.ok === false) throw new Error(data.error || 'Serwer odrzucił żądanie.');
+            return data;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    async function apiPost(payload) {
+        const token = await getIdTokenSafe();
+        const body = token ? { ...payload, token } : { ...payload };
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 25000);
+        try {
+            const res = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(body),
+                signal: ctrl.signal
+            });
+            if (!res.ok) throw new Error(`Błąd serwera ${res.status}`);
+            const text = await res.text();
+            if (!text) return { ok: true };
+            let data;
+            try { data = JSON.parse(text); } catch (e) { return { ok: true, raw: text }; }
+            if (data && data.ok === false) throw new Error(data.error || 'Serwer odrzucił żądanie.');
+            return data;
+        } finally {
+            clearTimeout(timer);
+        }
     }
 	window.showToast = function(msg, type = 'info') {
         const container = document.getElementById('toast-container');
@@ -1163,6 +1408,7 @@
             
             if(members.length === 0) syncMembers();
             initAppListeners();
+            if (typeof window.fetchSubmissions === 'function') window.fetchSubmissions(true);
         } else {
             document.getElementById('auth-screen').style.display = 'flex';
             document.getElementById('app-content').style.display = 'none';
@@ -1286,13 +1532,24 @@
     }
     
     let activeGroupFilter = "WSZYSCY";
- 
+
+    function getMissingMemberFields(m) {
+        const missing = [];
+        if (!m.grupa || m.grupa.trim() === "" || m.grupa === "BRAK GRUPY") missing.push("Brak grupy");
+        if (!m.ur || !String(m.ur).trim()) missing.push("Brak daty ur.");
+        if (!m.telefon || !String(m.telefon).trim()) missing.push("Brak tel.");
+        if (!m.email || !String(m.email).trim()) missing.push("Brak e-mail");
+        return missing;
+    }
+
     window.renderGroupFilters = function() {
         // Zliczanie uczniów w poszczególnych grupach
         const counts = { "WSZYSCY": members.length };
+        let missingDataCount = 0;
         members.forEach(m => {
             const g = (m.grupa && m.grupa.trim() !== "") ? m.grupa : "BRAK GRUPY";
             counts[g] = (counts[g] || 0) + 1;
+            if (getMissingMemberFields(m).length > 0) missingDataCount++;
         });
 
         const mappedGroups = members.map(m => (m.grupa && m.grupa.trim() !== "") ? m.grupa : "BRAK GRUPY");
@@ -1301,7 +1558,7 @@
         // Filtry w zakładce Klub z licznikiem (np. "WSZYSCY (45)")
         const clubHtml = groups.map(g => 
             `<span class="chip ${activeGroupFilter===g ? 'active' : ''}" onclick="setClubFilter('${escapeAttr(g)}')">${g} (${counts[g] || 0})</span>`
-        ).join('');
+        ).join('') + `<span class="chip ${activeGroupFilter==='BRAKI_DANYCH' ? 'active' : ''}" style="${activeGroupFilter!=='BRAKI_DANYCH' && missingDataCount>0 ? 'border-color:var(--orange); color:var(--orange);' : ''}" onclick="setClubFilter('BRAKI_DANYCH')">⚠️ Braki danych (${missingDataCount})</span>`;
         const clubEl = document.getElementById('club-group-filters');
         if (clubEl) clubEl.innerHTML = clubHtml;
 
@@ -1586,20 +1843,28 @@
         if (activeGroupFilter !== "WSZYSCY") {
             if (activeGroupFilter === "BRAK GRUPY") {
                 list = list.filter(m => !m.grupa || m.grupa.trim() === "" || m.grupa === "BRAK GRUPY");
+            } else if (activeGroupFilter === "BRAKI_DANYCH") {
+                list = list.filter(m => getMissingMemberFields(m).length > 0);
             } else {
                 list = list.filter(m => m.grupa === activeGroupFilter);
             }
         }
 
-        const html = list.filter(m => m.imie.toLowerCase().includes(term)).map(m => `
+        const html = list.filter(m => m.imie.toLowerCase().includes(term)).map(m => {
+            const missing = getMissingMemberFields(m);
+            const missingTags = (activeGroupFilter === "BRAKI_DANYCH" && missing.length > 0)
+                ? `<div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:5px;">${missing.map(t => `<span class="sub-tag warn">${esc(t)}</span>`).join('')}</div>`
+                : '';
+            return `
             <div class="card" style="cursor:pointer;" onclick="openProfile('${escapeAttr(m.imie)}')">
-                <div style="font-weight:bold">${m.imie}</div>
+                <div style="font-weight:bold">${esc(m.imie)}</div>
                 <div style="font-size:12px; color:var(--subtext)">
-                    ${m.stopien} | ${(!m.grupa || m.grupa.trim() === "") ? '<span style="color:var(--red)">BRAK GRUPY</span>' : m.grupa}
+                    ${esc(m.stopien)} | ${(!m.grupa || m.grupa.trim() === "") ? '<span style="color:var(--red)">BRAK GRUPY</span>' : esc(m.grupa)}
                 </div>
-            </div>
-        `).join('');
-        document.getElementById('members-list').innerHTML = html;
+                ${missingTags}
+            </div>`;
+        }).join('');
+        document.getElementById('members-list').innerHTML = html || '<div class="card" style="text-align:center; color:var(--subtext); font-size:13px;">Brak pasujących klubowiczów.</div>';
     }
 
     renderGroupFilters();
@@ -2732,6 +2997,55 @@
         }
     }
 
+    window.importApprovedFromHubToSession = async function() {
+        if (!currentExamSessionId) return;
+        showLoader(true);
+        try {
+            if (!submissionsCache) {
+                await fetchSubmissions(true);
+            }
+            const approved = ((submissionsCache && submissionsCache.egzaminy) || []).filter(x => x.zgodaTrenera);
+            if (approved.length === 0) {
+                showToast('⚠️ Brak zatwierdzonych zgłoszeń egzaminacyjnych w SHODAN Hub.', 'error');
+                return;
+            }
+            const existingNorm = new Set(
+                Object.values(currentExamData || {}).map(c => String(c.imie || '').trim().toLowerCase()).filter(Boolean)
+            );
+            const toAdd = [];
+            let skipped = 0;
+            approved.forEach(item => {
+                const name = String(item.imie || '').trim();
+                const norm = name.toLowerCase();
+                if (!name || existingNorm.has(norm)) {
+                    skipped++;
+                    return;
+                }
+                existingNorm.add(norm);
+                const member = members.find(m => String(m.imie || '').trim().toLowerCase() === norm);
+                const targetRank = String(item.stopien || '').trim() || (member ? getNextRank(member) : '10 Kyu');
+                toAdd.push({ imie: name, targetRank, status: 'WAIT' });
+            });
+
+            if (toAdd.length === 0) {
+                showToast(`ℹ️ Wszystkie zatwierdzone osoby (${skipped}) są już na tej liście.`, 'info');
+                return;
+            }
+            const updates = {};
+            toAdd.forEach(c => {
+                const newCandRef = push(ref(db, `exams/${currentExamSessionId}/candidates`));
+                updates[`exams/${currentExamSessionId}/candidates/${newCandRef.key}`] = c;
+            });
+            await update(ref(db), updates);
+            showToast(`✅ Zaimportowano ${toAdd.length} osób z Hub` + (skipped ? ` (pominięto ${skipped} dupl.)` : ''));
+        } catch (e) {
+            console.error('importApprovedFromHubToSession error:', e);
+            showToast('❌ Błąd importu z Hub: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
 	// ===== POMOCNICZE DLA EGZAMINÓW =====
     let examFilter = 'ALL';
 
@@ -2994,29 +3308,20 @@
 
         list.innerHTML = [...ordersCache].reverse().map(o => {
             const isPaid = o.oplacone === 'TAK';
+            const przedmiot = o.przedmiot || 'Zamówienie';
+            const rozmiar = o.rozmiar || '';
             let total = 0;
-            let items = [];
-            let przedmiot = o.przedmiot || o.gi || '';
-            
-            if(przedmiot.includes('Basic')) { 
-                total += 180; 
-                items.push(`🥋 Gi Basic (${o.rozmiarBasic || o.rozmiar || '?'})`); 
-            }
-            if(przedmiot.includes('Premium')) { 
-                total += 400; 
-                items.push(`🥋 Gi Premium (${o.rozmiarPremium || o.rozmiar || '?'})`); 
-            }
-            if(o.pas) { 
-                total += 50; 
-                items.push(`🥋 Pas (${o.pas})`); 
-            }
+            if (/basic/i.test(przedmiot)) total += 180;
+            if (/premium/i.test(przedmiot)) total += 400;
+            if (/^pas\b/i.test(przedmiot)) total += 50;
+            const itemLine = `📦 ${przedmiot}${rozmiar ? ' — ' + rozmiar : ''}`;
 
             return `
             <div class="card" style="border-left: 5px solid ${isPaid ? 'var(--green)' : 'var(--red)'}; opacity: ${isPaid ? '0.7' : '1'};">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                     <div>
                         <b style="font-size:16px;">${o.imie}</b>
-                        <div style="font-size:12px; color:var(--subtext); margin-top:4px; line-height:1.4;">${items.join('<br>')}</div>
+                        <div style="font-size:12px; color:var(--subtext); margin-top:4px; line-height:1.4;">${itemLine}</div>
                         <div style="font-size:11px; color:var(--subtext); margin-top:4px;">📞 ${o.telefon}</div>
                     </div>
                     <div style="text-align:right;">
@@ -3487,6 +3792,12 @@
 
     // --- NAWIGACJA I MOTYW ---
     window.nav = function(id, el) {
+        if (id === 'egzaminy' || id === 'zamowienia') {
+            const targetSub = id;
+            id = 'zgloszenia';
+            el = null;
+            setTimeout(() => { if (typeof window.switchSubTab === 'function') window.switchSubTab(targetSub); }, 0);
+        }
         document.querySelectorAll('.content').forEach(v => v.style.display = 'none');
         const view = document.getElementById('view-' + id);
         if (view) view.style.display = 'block';
@@ -3499,6 +3810,10 @@
             if (navMatch) navMatch.classList.add('active');
         }
 
+        if (id === 'zgloszenia') {
+            if (!submissionsCache && typeof window.fetchSubmissions === 'function') window.fetchSubmissions();
+            else if (typeof window.renderSubmissionsView === 'function') window.renderSubmissionsView();
+        }
         if (id === 'kata') renderKata();
         if (id === 'requirements') renderRequirements();
     };
@@ -3861,6 +4176,1141 @@
             alert("Nie udało się skopiować...");
         });
     };
+
+    // ==================== MODUŁ ZGŁOSZEŃ (EGZAMINY + ZAMÓWIENIA + ZAWODY + KONTAKTY + STEROWANIE HUB) ====================
+    let submissionsCache = null;
+    let activeSubTab = 'egzaminy';
+    let hubConfigDraft = null;
+    let examListCollapsed = false;
+    try { examListCollapsed = localStorage.getItem('sh_exam_list_collapsed') === '1'; } catch (e) {}
+
+    function updateSubmissionsBadges() {
+        const c = (submissionsCache && submissionsCache.counts) || {};
+        const total = c.totalPending || 0;
+        const navBadge = document.getElementById('nav-sub-badge');
+        if (navBadge) {
+            navBadge.innerText = total > 99 ? '99+' : String(total);
+            navBadge.style.display = total > 0 ? 'inline-flex' : 'none';
+        }
+        const setTabText = (id, base, count) => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = count > 0 ? `${base} (${count})` : base;
+        };
+        setTabText('sub-tab-egzaminy', '🥋 Egzaminy', c.egzaminyPending || 0);
+        setTabText('sub-tab-zamowienia', '🛍️ Zamówienia', c.zamowieniaPending || 0);
+        setTabText('sub-tab-zawody', '🏆 Zawody', c.zawodyPending || 0);
+        setTabText('sub-tab-kontakty', '📞 Kontakty', c.kontaktyPending || 0);
+    }
+
+    window.fetchSubmissions = async function(silent = false) {
+        const container = document.getElementById('submissions-container');
+        if (!silent) {
+            showLoader(true);
+            if (container) container.innerHTML = '<div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Pobieranie zgłoszeń z bazy... ⏳</div>';
+        }
+        try {
+            const data = await apiGet('getSubmissions');
+            if (!data || data.ok === false) throw new Error('Backend wymaga wdrożenia shodan-backend.gs v2.2.');
+            submissionsCache = data;
+            hubConfigDraft = null;
+            if (Array.isArray(data.zamowienia)) ordersCache = data.zamowienia;
+            updateSubmissionsBadges();
+            renderSubmissionsView();
+        } catch (e) {
+            if (!silent) {
+                if (container) container.innerHTML = `<div class="card" style="color:var(--red); font-size:13px;">❌ Nie udało się pobrać zgłoszeń: ${esc(e.message)}</div>`;
+                showToast('❌ Błąd pobierania zgłoszeń: ' + e.message, 'error');
+            }
+        } finally {
+            if (!silent) showLoader(false);
+        }
+    };
+
+    window.switchSubTab = function(tab) {
+        activeSubTab = tab;
+        document.querySelectorAll('#sub-tabs-bar .chip').forEach(c => c.classList.remove('active'));
+        const activeEl = document.getElementById('sub-tab-' + tab);
+        if (activeEl) activeEl.classList.add('active');
+        renderSubmissionsView();
+    };
+
+    window.renderSubmissionsView = function() {
+        const container = document.getElementById('submissions-container');
+        const filterBar = document.getElementById('sub-filter-bar');
+        const eventSelect = document.getElementById('sub-event-filter');
+        const examSessionsWrap = document.getElementById('sub-exam-sessions-wrap');
+        if (!container) return;
+
+        // Moduł sesji egzaminacyjnych widoczny wyłącznie w podzakładce "Egzaminy"
+        if (examSessionsWrap) {
+            examSessionsWrap.style.display = (activeSubTab === 'egzaminy') ? 'block' : 'none';
+        }
+
+        const isSettings = activeSubTab === 'ustawienia';
+        if (filterBar) filterBar.style.display = isSettings ? 'none' : 'flex';
+
+        if (isSettings) {
+            ensureHubConfigDraft();
+            renderHubAdminEditor(container);
+            return;
+        }
+
+        if (!submissionsCache) {
+            container.innerHTML = '<div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Kliknij „Odśwież”, aby pobrać zgłoszenia z bazy...</div>';
+            return;
+        }
+
+        const onlyPending = !!document.getElementById('sub-only-pending')?.checked;
+        const searchTerm = (document.getElementById('sub-search-input')?.value || '').trim().toLowerCase();
+        const matchesSearch = (text) => !searchTerm || String(text || '').toLowerCase().includes(searchTerm);
+
+        if (activeSubTab === 'egzaminy') {
+            if (eventSelect) eventSelect.style.display = 'none';
+            const all = submissionsCache.egzaminy || [];
+            const list = all.filter(x => (!onlyPending || !x.zgodaTrenera) && matchesSearch(`${x.imie} ${x.dataEgzaminu} ${x.stopien}`));
+            if (list.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align:center; color:var(--subtext); font-size:13px;">Brak zgłoszeń na egzamin dla wybranego filtra.</div>';
+                return;
+            }
+            const pendingCount = all.filter(x => !x.zgodaTrenera).length;
+            const headerBar = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 10px 2px;">
+                    <div style="font-size:12px; font-weight:800; color:var(--subtext); text-transform:uppercase;">
+                        📋 Zgłoszenia na egzamin z SHODAN Hub (${list.length})
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        ${pendingCount > 0 ? `<button class="mini-btn" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="approveAllExamSubmissions()">✅ Zgoda dla wszystkich (${pendingCount})</button>` : ''}
+                        <button class="mini-btn" id="btn-toggle-exam-list" onclick="toggleExamListCollapsed()">${examListCollapsed ? '🔽 Rozwiń listę' : '🔼 Zwiń listę'}</button>
+                    </div>
+                </div>`;
+            if (examListCollapsed) {
+                container.innerHTML = headerBar;
+                return;
+            }
+            container.innerHTML = headerBar + list.map(e => `
+                <div class="sub-card ${e.zgodaTrenera ? 'done' : ''}">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <div style="font-weight:800; font-size:15px;">${esc(e.imie)}</div>
+                            <div style="font-size:12px; color:var(--accent); font-weight:700;">🥋 ${esc(e.dataEgzaminu || 'Egzamin')}</div>
+                        </div>
+                        <span class="status-pill ${e.zgodaTrenera ? 'ok' : 'warn'}">${e.zgodaTrenera ? '✅ Zgoda' : '⏳ Do zgody'}</span>
+                    </div>
+                    <div class="sub-meta-row">
+                        <span class="sub-tag">🎯 Zdaje na: ${esc(e.stopien || '—')}</span>
+                        ${e.dataUr ? `<span class="sub-tag">🎂 ${esc(e.dataUr)}</span>` : ''}
+                    </div>
+                    <div class="sub-actions">
+                        <span style="font-size:11px; color:var(--subtext);">${esc(e.data)}</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="mini-btn" onclick="toggleSubmissionCheck('egzamin', ${e.row}, ${!e.zgodaTrenera})">
+                                ${e.zgodaTrenera ? '↩️ Cofnij zgodę' : '✅ Zatwierdź zgodę trenera'}
+                            </button>
+                            <button class="mini-btn mini-btn-danger" title="Usuń zgłoszenie" onclick="deleteSubmissionRow('egzamin', ${e.row}, '${escapeAttr(e.imie)}', '${escapeAttr(e.dataEgzaminu || 'egzamin')}')">🗑️</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+            return;
+        }
+
+        if (activeSubTab === 'zamowienia') {
+            if (eventSelect) eventSelect.style.display = 'none';
+            const all = [...(submissionsCache.zamowienia || [])].reverse();
+            const list = all.filter(o => {
+                const isDone = o.oplacone === 'TAK' && o.wydane === 'TAK';
+                return (!onlyPending || !isDone) && matchesSearch(`${o.imie} ${o.przedmiot} ${o.rozmiar}`);
+            });
+            if (list.length === 0) {
+                window._lastOrdersSummaryText = '';
+                container.innerHTML = '<div class="card" style="text-align:center; color:var(--subtext); font-size:13px;">Brak zamówień dla wybranego filtra.</div>';
+                return;
+            }
+            const catalogProds = (submissionsCache.config && submissionsCache.config.zamowienia && Array.isArray(submissionsCache.config.zamowienia.products))
+                ? submissionsCache.config.zamowienia.products : [];
+            const basicPrice = (catalogProds.find(p => p.kind === 'basic')?.price) || 180;
+            const premPrice = (catalogProds.find(p => p.kind === 'premium')?.price) || 400;
+            const beltPrice = (catalogProds.find(p => p.kind === 'belt')?.price) || 50;
+
+            const priceForItem = (label) => {
+                const name = String(label || '').trim();
+                if (/basic/i.test(name)) return basicPrice;
+                if (/premium/i.test(name)) return premPrice;
+                if (/^pas\b/i.test(name)) return beltPrice;
+                const base = name.replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+                const found = catalogProds.find(p => String(p.name || '').trim().toLowerCase() === base);
+                return found && Number(found.price) > 0 ? Number(found.price) : 0;
+            };
+
+            // Zestawienie zbiorcze dla dostawcy (po niewydanych lub z bieżącego widoku)
+            const forSupplier = list.filter(o => o.wydane !== 'TAK');
+            const summaryMap = new Map();
+            let supplierTotalZl = 0;
+            forSupplier.forEach(o => {
+                const item = String(o.przedmiot || '').trim() || 'Zamówienie';
+                const size = String(o.rozmiar || '').trim();
+                const key = item + '||' + size;
+                const prev = summaryMap.get(key) || { item, size, count: 0, sumZl: 0 };
+                prev.count += 1;
+                const p = priceForItem(item);
+                prev.sumZl += p;
+                supplierTotalZl += p;
+                summaryMap.set(key, prev);
+            });
+            const summaryRows = [...summaryMap.values()].sort((a, b) =>
+                (a.item + ' ' + a.size).localeCompare(b.item + ' ' + b.size, 'pl')
+            );
+            window._lastOrdersSummaryText = summaryRows.map(r =>
+                `${r.item}${r.size ? ' (' + r.size + ')' : ''} x ${r.count} szt.`
+            ).join('\n') + (supplierTotalZl > 0 ? `\nŁącznie: ${supplierTotalZl} zł (${forSupplier.length} szt.)` : '');
+
+            const supplierBox = summaryRows.length > 0 ? `
+                <details class="card" style="padding:12px; border-left:4px solid var(--accent); margin-bottom:12px;">
+                    <summary style="cursor:pointer; font-weight:800; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span>📦 Zestawienie dla dostawcy — do wydania (${forSupplier.length} szt.${supplierTotalZl > 0 ? ' · ' + supplierTotalZl + ' zł' : ''})</span>
+                    </summary>
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+                        ${summaryRows.map(r => `
+                            <div style="display:flex; justify-content:space-between; gap:8px; font-size:12.5px; padding:4px 0; border-bottom:1px solid rgba(128,128,128,0.1);">
+                                <span><b>${esc(r.item)}</b>${r.size ? ` · <span style="color:var(--accent); font-weight:700;">${esc(r.size)}</span>` : ''}</span>
+                                <span style="font-weight:800; white-space:nowrap;">× ${r.count} szt.</span>
+                            </div>`).join('')}
+                        <button class="mini-btn" style="margin-top:10px; width:100%;" onclick="copyOrdersSummary()">📋 Kopiuj zestawienie do zamówienia</button>
+                    </div>
+                </details>` : '';
+
+            container.innerHTML = supplierBox + list.map(o => {
+                const paid = o.oplacone === 'TAK';
+                const issued = o.wydane === 'TAK';
+                const allDone = paid && issued;
+                const przedmiot = String(o.przedmiot || '').trim() || 'Zamówienie';
+                const rozmiar = String(o.rozmiar || '').trim();
+                const price = priceForItem(przedmiot);
+                const itemIcon = /^pas\b/i.test(przedmiot) ? '🎗️' : '📦';
+                const dataISO = String(o.data || '').slice(0, 10);
+                const dataPL = /^\d{4}-\d{2}-\d{2}$/.test(dataISO)
+                    ? `${dataISO.slice(8, 10)}.${dataISO.slice(5, 7)}.${dataISO.slice(0, 4)}`
+                    : dataISO;
+                return `
+                <div class="sub-card ${allDone ? 'done' : ''}" style="border-left-color:${allDone ? 'var(--green)' : (paid ? 'var(--orange)' : 'var(--red)')};">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <div style="font-weight:800; font-size:15px;">${esc(o.imie)}</div>
+                            <div style="font-size:13px; font-weight:700; margin-top:4px;">${itemIcon} ${esc(przedmiot)}${rozmiar ? `<span class="sub-tag" style="margin-left:6px;">📏 ${esc(rozmiar)}</span>` : ''}</div>
+                            <div style="font-size:11px; color:var(--subtext); margin-top:6px;">📞 ${esc(o.telefon || '—')}</div>
+                        </div>
+                        <div style="text-align:right; flex-shrink:0;">
+                            <div style="font-size:17px; font-weight:800; color:${paid ? 'var(--green)' : 'var(--red)'};">${price > 0 ? price + ' zł' : 'Do wyceny'}</div>
+                            <div style="font-size:10px; color:var(--subtext); margin-top:2px;">${esc(dataPL)}</div>
+                        </div>
+                    </div>
+                    <div class="sub-meta-row">
+                        <span class="status-pill ${paid ? 'ok' : 'err'}">${paid ? '✅ OPŁACONE' : '❌ OCZEKUJE NA WPŁATĘ'}</span>
+                        <span class="status-pill ${issued ? 'ok' : 'warn'}">${issued ? '📦 WYDANE' : '⏳ DO WYDANIA'}</span>
+                    </div>
+                    <div class="sub-actions">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia', ${o.row}, ${!paid})">
+                                ${paid ? '↩️ Cofnij wpłatę' : '✅ Opłacone'}
+                            </button>
+                            <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia_wydane', ${o.row}, ${!issued})">
+                                ${issued ? '↩️ Cofnij wydanie' : '📦 Wydano'}
+                            </button>
+                        </div>
+                        <button class="mini-btn mini-btn-danger" title="Usuń zamówienie" onclick="deleteSubmissionRow('zamowienia', ${o.row}, '${escapeAttr(o.imie)}', '${escapeAttr(przedmiot + (rozmiar ? ' ' + rozmiar : ''))}')">🗑️</button>
+                    </div>
+                </div>`;
+            }).join('');
+            return;
+        }
+
+        if (activeSubTab === 'zawody') {
+            const all = submissionsCache.zawody || [];
+            const tournaments = [...new Set(all.map(x => x.turniej).filter(Boolean))];
+            if (eventSelect) {
+                const prev = eventSelect.value;
+                eventSelect.style.display = tournaments.length > 1 ? 'block' : 'none';
+                eventSelect.innerHTML = `<option value="">Wszystkie turnieje (${all.length})</option>` +
+                    tournaments.map(t => `<option value="${esc(t)}" ${prev === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+            }
+            const chosenTour = eventSelect && eventSelect.style.display !== 'none' ? eventSelect.value : '';
+            const list = all.filter(x =>
+                (!onlyPending || !x.zgloszony) &&
+                (!chosenTour || x.turniej === chosenTour) &&
+                matchesSearch(`${x.imie} ${x.turniej} ${x.formula}`)
+            );
+            window._lastZawodyList = list;
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align:center; color:var(--subtext); font-size:13px;">Brak zgłoszeń na zawody dla wybranego filtra.</div>';
+                return;
+            }
+            const noMedCount = list.filter(z => String(z.badania || '').toLowerCase() === 'nie').length;
+            const transportSeats = list.reduce((sum, z) => {
+                if (String(z.transport || '').toLowerCase() !== 'nie') return sum;
+                const m = String(z.ileOsob || '').match(/\d+/);
+                return sum + (m ? parseInt(m[0], 10) : 1);
+            }, 0);
+            const pendingRows = list.filter(z => !z.zgloszony).map(z => z.row);
+
+            const summaryBar = `
+                <div class="card" style="padding:12px; border-left:4px solid var(--accent); margin-bottom:12px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:12px; font-weight:700; margin-bottom:10px;">
+                        <span class="sub-tag">👥 Zgłoszenia: ${list.length}</span>
+                        <span class="sub-tag ${noMedCount > 0 ? 'danger' : 'ok'}">${noMedCount > 0 ? '⚠️ Brak badań: ' + noMedCount : '🩺 Badania OK'}</span>
+                        <span class="sub-tag ${transportSeats > 0 ? 'warn' : ''}">🚌 Transport: ${transportSeats} os.</span>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        ${pendingRows.length > 0 ? `<button class="mini-btn" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="bulkApproveTournaments()">✅ Zgłoś wszystkich (${pendingRows.length})</button>` : ''}
+                        <button class="mini-btn" onclick="copyZawodyList()">📋 Kopiuj listę</button>
+                        <button class="mini-btn" onclick="exportZawodyCsv()">📥 Eksport CSV</button>
+                    </div>
+                </div>`;
+
+            container.innerHTML = summaryBar + list.map(z => {
+                const needTransport = String(z.transport || '').toLowerCase() === 'nie';
+                const noMed = String(z.badania || '').toLowerCase() === 'nie';
+                return `
+                <div class="sub-card ${z.zgloszony ? 'done' : ''}">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <div style="font-weight:800; font-size:15px;">${esc(z.imie)}</div>
+                            <div style="font-size:12px; color:var(--accent); font-weight:700;">🏆 ${esc(z.turniej || 'Turniej')}</div>
+                        </div>
+                        <span class="status-pill ${z.zgloszony ? 'ok' : 'warn'}">${z.zgloszony ? '✅ Zgłoszony' : '⏳ Nowe'}</span>
+                    </div>
+                    <div class="sub-meta-row">
+                        <span class="sub-tag">🥋 ${esc(z.formula || '—')}</span>
+                        ${z.katWiek ? `<span class="sub-tag">👤 ${esc(z.katWiek)}</span>` : '<span class="sub-tag warn">🪪 Uzupełnij kategorię</span>'}
+                        ${z.waga ? `<span class="sub-tag">⚖️ ${esc(z.waga)}${z.katWag ? ' (' + esc(z.katWag) + ')' : ''}</span>` : ''}
+                        ${z.stopien ? `<span class="sub-tag">🎗️ ${esc(z.stopien)}</span>` : ''}
+                        ${z.dataUr ? `<span class="sub-tag">🎂 ${esc(z.dataUr)}</span>` : ''}
+                        <span class="sub-tag ${noMed ? 'danger' : 'ok'}">${noMed ? '⚠️ Brak badań!' : '🩺 Badania OK'}</span>
+                        <span class="sub-tag ${needTransport ? 'warn' : ''}">${needTransport ? '🚌 Transport: ' + esc(z.ileOsob || 'potrzebny') : '🚗 Własny transport'}</span>
+                    </div>
+                    <div class="sub-actions">
+                        <div style="font-size:11px; color:var(--subtext);">
+                            ${z.telefon ? `<a href="tel:${esc(String(z.telefon).replace(/\s+/g,''))}" style="color:var(--accent); font-weight:700; text-decoration:none;">📞 ${esc(z.telefon)}</a> · ` : ''}
+                            ${esc(z.data)}
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="mini-btn" onclick="openSubmissionEditor(${z.row})">✏️ Kategorie</button>
+                            <button class="mini-btn" onclick="toggleSubmissionCheck('zawody', ${z.row}, ${!z.zgloszony})">
+                                ${z.zgloszony ? '↩️ Cofnij status' : '✅ Oznacz jako zgłoszony'}
+                            </button>
+                            <button class="mini-btn mini-btn-danger" title="Usuń zgłoszenie" onclick="deleteSubmissionRow('zawody', ${z.row}, '${escapeAttr(z.imie)}', '${escapeAttr(z.turniej || 'zawody')}')">🗑️</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            return;
+        }
+
+        if (activeSubTab === 'kontakty') {
+            if (eventSelect) eventSelect.style.display = 'none';
+            const all = submissionsCache.kontakty || [];
+            const list = all.filter(x => (!onlyPending || !x.wpisane) && matchesSearch(`${x.imie} ${x.rodzic} ${x.telefon} ${x.email}`));
+            if (list.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align:center; color:var(--subtext); font-size:13px;">Brak zgłoszeń kontaktowych dla wybranego filtra.</div>';
+                return;
+            }
+            container.innerHTML = list.map(k => `
+                <div class="sub-card ${k.wpisane ? 'done' : ''}">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <div style="font-weight:800; font-size:15px;">${esc(k.imie)}</div>
+                            <div style="font-size:12px; color:var(--subtext);">Kontakt do: <b>${esc(k.kontaktDo || '—')}</b>${k.rodzic ? ' (' + esc(k.rodzic) + ')' : ''}</div>
+                        </div>
+                        <span class="status-pill ${k.wpisane ? 'ok' : 'warn'}">${k.wpisane ? '✅ Wpisane' : '⏳ Nowe'}</span>
+                    </div>
+                    <div class="sub-meta-row">
+                        ${k.telefon ? `<a class="sub-tag" href="tel:${esc(String(k.telefon).replace(/\s+/g,''))}" style="text-decoration:none; color:var(--accent);">📞 ${esc(k.telefon)}</a>` : ''}
+                        ${k.email ? `<a class="sub-tag" href="mailto:${esc(k.email)}" style="text-decoration:none; color:var(--accent);">✉️ ${esc(k.email)}</a>` : ''}
+                    </div>
+                    <div class="sub-actions">
+                        <span style="font-size:11px; color:var(--subtext);">${esc(k.data)}</span>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${!k.wpisane ? `<button class="mini-btn" style="background:var(--soft-green); border-color:transparent; color:var(--green);" onclick="applyContactToMembers(${k.row}, '${escapeAttr(k.imie)}')">⚡ Aktualizuj w LISTA</button>` : ''}
+                            <button class="mini-btn" onclick="toggleSubmissionCheck('kontakt', ${k.row}, ${!k.wpisane})">
+                                ${k.wpisane ? '↩️ Cofnij' : '✅ Oznacz ręcznie'}
+                            </button>
+                            <button class="mini-btn mini-btn-danger" title="Usuń zgłoszenie" onclick="deleteSubmissionRow('kontakt', ${k.row}, '${escapeAttr(k.imie)}', 'kontakt')">🗑️</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+            return;
+        }
+    };
+
+    // --- PANEL ADMINISTRATORA SHODAN HUB (TYLKO DLA ZALOGOWANEGO TRENERA) ---
+    function cloneDefaultHubConfig() {
+        return {
+            zawody: {
+                active: true, note: 'Zapisy na najbliższy turniej karate', deadline: '',
+                events: [{ id: 't_1', name: 'Spartakiada 06.12.2026r.', active: true, deadline: '' }]
+            },
+            egzamin: {
+                active: true, note: 'UWAGA: Zgłoszenie dopiero po zgodzie trenera!', deadline: '',
+                events: [{ id: 'e_1', name: 'Egzamin 17.12.2026r.', active: true, deadline: '' }]
+            },
+            zamowienia: {
+                active: true, note: 'Wybierz sprzęt klubowy — zamówienie trafi od razu do trenera', deadline: '',
+                products: [
+                    { id: 'basic', kind: 'basic', name: 'Karate - Gi Basic', desc: 'Gramatura 9 oz, wzmocniony kołnierz, spodnie z gumką i sznurkiem, haft kanji', price: 180, active: true, variants: ['100 cm','110 cm','120 cm','130 cm','140 cm','150 cm','160 cm','170 cm','180 cm','190 cm','200 cm'], colors: [], sizeChart: 'sizechart-basic.png' },
+                    { id: 'premium', kind: 'premium', name: 'Karate - Gi Premium', desc: 'Bawełna premium: bluza 12 oz, spodnie 10 oz ze sznurkiem, hafty najwyższej jakości', price: 400, active: true, variants: ['XS','S','M','L','XL','XXL'], colors: [], sizeChart: 'sizechart-premium.png' },
+                    { id: 'belt', kind: 'belt', name: 'Pas (Obi)', desc: 'Wybierz kolor i długość pasa (200–320 cm)', price: 50, active: true, colors: ['Biały','Pomarańczowy','Niebieski','Żółty','Zielony','Brązowy','Czarny'], variants: ['200 cm','220 cm','240 cm','260 cm','280 cm','300 cm','320 cm'], sizeChart: '' }
+                ]
+            },
+            kontakt: { active: true, eventName: 'Dane kontaktowe', note: 'Dodaj lub zaktualizuj numer telefonu i e-mail', deadline: '' }
+        };
+    }
+
+    function ensureHubConfigDraft(forceReset = false) {
+        if (hubConfigDraft && !forceReset) return;
+        const src = (submissionsCache && submissionsCache.config) ? submissionsCache.config : cloneDefaultHubConfig();
+        const def = cloneDefaultHubConfig();
+        hubConfigDraft = {
+            zawody: {
+                active: src.zawody ? !!src.zawody.active : true,
+                note: (src.zawody && src.zawody.note) || '',
+                deadline: (src.zawody && src.zawody.deadline) || '',
+                events: Array.isArray(src.zawody && src.zawody.events)
+                    ? src.zawody.events.map(x => ({ ...x }))
+                    : (src.zawody && src.zawody.eventName ? [{ id: 't_1', name: src.zawody.eventName, active: true, deadline: src.zawody.deadline || '' }] : def.zawody.events)
+            },
+            egzamin: {
+                active: src.egzamin ? !!src.egzamin.active : true,
+                note: (src.egzamin && src.egzamin.note) || '',
+                deadline: (src.egzamin && src.egzamin.deadline) || '',
+                events: Array.isArray(src.egzamin && src.egzamin.events)
+                    ? src.egzamin.events.map(x => ({ ...x }))
+                    : (src.egzamin && src.egzamin.eventName ? [{ id: 'e_1', name: src.egzamin.eventName, active: true, deadline: src.egzamin.deadline || '' }] : def.egzamin.events)
+            },
+            zamowienia: {
+                active: src.zamowienia ? !!src.zamowienia.active : true,
+                note: (src.zamowienia && src.zamowienia.note) || '',
+                deadline: (src.zamowienia && src.zamowienia.deadline) || '',
+                products: Array.isArray(src.zamowienia && src.zamowienia.products)
+                    ? src.zamowienia.products.map(p => ({ ...p, variants: [...(p.variants || [])], colors: [...(p.colors || [])], sizeChart: p.sizeChart || '' }))
+                    : def.zamowienia.products
+            },
+            kontakt: {
+                active: src.kontakt ? !!src.kontakt.active : true,
+                eventName: (src.kontakt && src.kontakt.eventName) || 'Dane kontaktowe',
+                note: (src.kontakt && src.kontakt.note) || '',
+                deadline: (src.kontakt && src.kontakt.deadline) || ''
+            }
+        };
+    }
+
+    function toInputDateVal(dl) {
+        const s = String(dl || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})r?\.?$/i.exec(s);
+        if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        return '';
+    }
+
+    function syncHubDraftFromDom() {
+        if (!hubConfigDraft) return;
+        ['zawody', 'egzamin', 'zamowienia', 'kontakt'].forEach(k => {
+            const act = document.getElementById('cfg-act-' + k);
+            const note = document.getElementById('cfg-note-' + k);
+            const dl = document.getElementById('cfg-dl-' + k);
+            if (act) hubConfigDraft[k].active = act.checked;
+            if (note) hubConfigDraft[k].note = note.value.trim();
+            if (dl) hubConfigDraft[k].deadline = dl.value.trim();
+        });
+        ['zawody', 'egzamin'].forEach(k => {
+            hubConfigDraft[k].events.forEach((ev, idx) => {
+                const n = document.getElementById(`cfg-ev-name-${k}-${idx}`);
+                const d = document.getElementById(`cfg-ev-dl-${k}-${idx}`);
+                const a = document.getElementById(`cfg-ev-act-${k}-${idx}`);
+                if (n) ev.name = n.value.trim();
+                if (d) ev.deadline = d.value.trim();
+                if (a) ev.active = a.checked;
+            });
+        });
+        hubConfigDraft.zamowienia.products.forEach((p, idx) => {
+            const n = document.getElementById(`cfg-pr-name-${idx}`);
+            const pr = document.getElementById(`cfg-pr-price-${idx}`);
+            const ds = document.getElementById(`cfg-pr-desc-${idx}`);
+            const vr = document.getElementById(`cfg-pr-vars-${idx}`);
+            const cl = document.getElementById(`cfg-pr-cols-${idx}`);
+            const sc = document.getElementById(`cfg-pr-chart-${idx}`);
+            const ac = document.getElementById(`cfg-pr-act-${idx}`);
+            if (n) p.name = n.value.trim();
+            if (pr) p.price = Math.max(0, parseFloat(pr.value) || 0);
+            if (ds) p.desc = ds.value.trim();
+            if (vr) p.variants = vr.value.split(',').map(s => s.trim()).filter(Boolean);
+            if (cl) p.colors = cl.value.split(',').map(s => s.trim()).filter(Boolean);
+            if (sc) p.sizeChart = sc.value.trim();
+            if (ac) p.active = ac.checked;
+        });
+    }
+
+    window.quickToggleHubForm = async function(formKey) {
+        ensureHubConfigDraft();
+        syncHubDraftFromDom();
+        const nextActive = !hubConfigDraft[formKey].active;
+        const labels = { zawody: 'Zapisy na Zawody', egzamin: 'Zgłoszenie na Egzamin', zamowienia: 'Zamówienia', kontakt: 'Dane kontaktowe' };
+        showLoader(true);
+        try {
+            const res = await apiPost({ type: 'toggleFormActive', formType: formKey, active: nextActive });
+            hubConfigDraft[formKey].active = nextActive;
+            if (submissionsCache && res && res.config) submissionsCache.config = res.config;
+            renderHubAdminEditor(document.getElementById('submissions-container'));
+            showToast(nextActive ? `✅ Włączono: ${labels[formKey]}` : `⚠️ Wyłączono (zablokowano): ${labels[formKey]}`);
+        } catch (e) {
+            showToast('❌ Nie udało się zmienić statusu: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.hubAddEvent = function(formKey) {
+        ensureHubConfigDraft();
+        syncHubDraftFromDom();
+        const prefix = formKey === 'zawody' ? 't' : 'e';
+        hubConfigDraft[formKey].events.push({ id: `${prefix}_${Date.now().toString(36)}`, name: '', active: true, deadline: '' });
+        renderHubAdminEditor(document.getElementById('submissions-container'));
+    };
+
+    window.hubRemoveEvent = function(formKey, idx) {
+        ensureHubConfigDraft();
+        syncHubDraftFromDom();
+        hubConfigDraft[formKey].events.splice(idx, 1);
+        renderHubAdminEditor(document.getElementById('submissions-container'));
+    };
+
+    window.hubAddProduct = function() {
+        ensureHubConfigDraft();
+        syncHubDraftFromDom();
+        hubConfigDraft.zamowienia.products.push({
+            id: 'prod_' + Date.now().toString(36), kind: 'custom', name: '', desc: '', price: 0,
+            active: true, variants: ['S', 'M', 'L', 'XL'], colors: [], sizeChart: ''
+        });
+        renderHubAdminEditor(document.getElementById('submissions-container'));
+    };
+
+    window.hubRemoveProduct = function(idx) {
+        ensureHubConfigDraft();
+        syncHubDraftFromDom();
+        const name = (hubConfigDraft.zamowienia.products[idx] || {}).name || 'ten produkt';
+        if (!confirm(`Usunąć "${name}" z katalogu zamówień Hub?`)) return;
+        hubConfigDraft.zamowienia.products.splice(idx, 1);
+        renderHubAdminEditor(document.getElementById('submissions-container'));
+    };
+
+    function renderEventManagerSection(formKey, icon, title, placeholder) {
+        const sec = hubConfigDraft[formKey];
+        const rowsHtml = (sec.events || []).map((ev, idx) => `
+            <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
+                <div class="row" style="margin-bottom:6px;">
+                    <input id="cfg-ev-name-${formKey}-${idx}" value="${esc(ev.name)}" placeholder="${esc(placeholder)}" style="flex:2; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
+                    <input id="cfg-ev-dl-${formKey}-${idx}" type="date" value="${esc(toInputDateVal(ev.deadline))}" title="Termin zamknięcia zapisów (koniec dnia)" style="flex:1; font-size:12px; padding:8px 10px; margin:0;">
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label class="cfg-toggle-label" style="font-size:11.5px;">
+                        <input type="checkbox" id="cfg-ev-act-${formKey}-${idx}" ${ev.active ? 'checked' : ''}> Widoczny w Hub
+                    </label>
+                    <button type="button" class="mini-btn mini-btn-danger" onclick="hubRemoveEvent('${formKey}', ${idx})">🗑️ Usuń</button>
+                </div>
+            </div>`).join('');
+
+        return `
+            <div class="cfg-form-box">
+                <div class="cfg-form-head">
+                    <span>${icon} ${title}</span>
+                    <label class="cfg-toggle-label">
+                        <input type="checkbox" id="cfg-act-${formKey}" ${sec.active ? 'checked' : ''}> Formularz otwarty
+                    </label>
+                </div>
+                <div class="row" style="margin-bottom:10px; align-items:flex-end;">
+                    <div style="flex:2;">
+                        <label style="font-size:11px; color:var(--subtext);">Komunikat pod tytułem formularza</label>
+                        <input id="cfg-note-${formKey}" value="${esc(sec.note || '')}" placeholder="Krótka informacja" style="font-size:12.5px; padding:8px 10px; margin:0;">
+                    </div>
+                    <div style="flex:1; min-width:130px;">
+                        <label style="font-size:11px; color:var(--subtext);">Auto-zamknięcie po dniu</label>
+                        <input id="cfg-dl-${formKey}" type="date" value="${esc(toInputDateVal(sec.deadline))}" style="font-size:12px; padding:8px 10px; margin:0;">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:11.5px; font-weight:800; color:var(--accent);">Lista opcji (klubowicz wybiera tylko stąd):</span>
+                    <button type="button" class="mini-btn" onclick="hubAddEvent('${formKey}')">➕ Dodaj</button>
+                </div>
+                ${rowsHtml || '<div style="font-size:12px; color:var(--subtext); padding:6px 0;">Brak pozycji — kliknij „➕ Dodaj”.</div>'}
+            </div>`;
+    }
+
+    function renderHubAdminEditor(container) {
+        if (!container || !hubConfigDraft) return;
+        const quickDefs = [
+            { key: 'egzamin', icon: '🥋', label: 'Egzamin' },
+            { key: 'zamowienia', icon: '🛍️', label: 'Zamówienia' },
+            { key: 'zawody', icon: '🏆', label: 'Zawody' },
+            { key: 'kontakt', icon: '📞', label: 'Kontakt' }
+        ];
+        const quickGrid = quickDefs.map(d => {
+            const on = !!(hubConfigDraft[d.key] && hubConfigDraft[d.key].active);
+            return `
+                <button type="button" onclick="quickToggleHubForm('${d.key}')" style="
+                    display:flex; align-items:center; justify-content:space-between; gap:8px;
+                    padding:11px 12px; border-radius:10px; cursor:pointer; font-family:inherit;
+                    border:1.5px solid ${on ? 'rgba(52,199,89,.45)' : 'rgba(255,59,48,.45)'};
+                    background:${on ? 'var(--soft-green)' : 'var(--soft-red)'};
+                    color:${on ? 'var(--green)' : 'var(--red)'};
+                    font-weight:800; font-size:13px; text-align:left;
+                ">
+                    <span>${d.icon} ${d.label}</span>
+                    <span style="font-size:11px; white-space:nowrap;">${on ? '🟢 WŁ.' : '🔒 WYŁ.'}</span>
+                </button>`;
+        }).join('');
+
+        const eSec = renderEventManagerSection('egzamin', '🥋', 'Zgłoszenie na Egzamin (Sesje)', 'np. Egzamin 17.12.2026r.');
+        const zSec = renderEventManagerSection('zawody', '🏆', 'Zapisy na Zawody (Turnieje)', 'np. Puchar Polski 18.01.2027r.');
+
+        const prodRows = (hubConfigDraft.zamowienia.products || []).map((p, idx) => `
+            <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
+                <div class="row" style="margin-bottom:6px;">
+                    <input id="cfg-pr-name-${idx}" value="${esc(p.name)}" placeholder="Nazwa (np. Ochraniacze, Koszulka)" style="flex:2; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
+                    <input id="cfg-pr-price-${idx}" type="number" min="0" step="1" value="${esc(p.price)}" placeholder="Cena zł" style="flex:0.8; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
+                </div>
+                <input id="cfg-pr-desc-${idx}" value="${esc(p.desc || '')}" placeholder="Krótki opis (opcjonalny)" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
+                <label style="font-size:10.5px; color:var(--subtext);">Rozmiary / warianty (po przecinku — obowiązkowa lista rozwijana):</label>
+                <input id="cfg-pr-vars-${idx}" value="${esc((p.variants || []).join(', '))}" placeholder="np. S, M, L, XL albo 100 cm, 110 cm" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
+                <label style="font-size:10.5px; color:var(--subtext);">Kolory (opcjonalnie, po przecinku — np. dla pasów):</label>
+                <input id="cfg-pr-cols-${idx}" value="${esc((p.colors || []).join(', '))}" placeholder="np. Biały, Niebieski, Czarny" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
+                <label style="font-size:10.5px; color:var(--subtext);">Tabela rozmiarów — plik lub URL zdjęcia (opcjonalnie):</label>
+                <input id="cfg-pr-chart-${idx}" value="${esc(p.sizeChart || '')}" placeholder="np. sizechart-basic.png lub https://..." style="font-size:12px; padding:7px 10px; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label class="cfg-toggle-label" style="font-size:11.5px;">
+                        <input type="checkbox" id="cfg-pr-act-${idx}" ${p.active ? 'checked' : ''}> Dostępny w zamówieniach
+                    </label>
+                    <button type="button" class="mini-btn mini-btn-danger" onclick="hubRemoveProduct(${idx})">🗑️ Usuń</button>
+                </div>
+            </div>`).join('');
+
+        const oSec = `
+            <div class="cfg-form-box">
+                <div class="cfg-form-head">
+                    <span>🛍️ Zamówienia (Katalog rzeczy)</span>
+                    <label class="cfg-toggle-label">
+                        <input type="checkbox" id="cfg-act-zamowienia" ${hubConfigDraft.zamowienia.active ? 'checked' : ''}> Formularz otwarty
+                    </label>
+                </div>
+                <div class="row" style="margin-bottom:10px; align-items:flex-end;">
+                    <div style="flex:2;">
+                        <label style="font-size:11px; color:var(--subtext);">Opis na karcie w Hub</label>
+                        <input id="cfg-note-zamowienia" value="${esc(hubConfigDraft.zamowienia.note || '')}" placeholder="Opis sekcji zamówień" style="font-size:12.5px; padding:8px 10px; margin:0;">
+                    </div>
+                    <div style="flex:1; min-width:130px;">
+                        <label style="font-size:11px; color:var(--subtext);">Zamówienia do dnia</label>
+                        <input id="cfg-dl-zamowienia" type="date" value="${esc(toInputDateVal(hubConfigDraft.zamowienia.deadline))}" style="font-size:12px; padding:8px 10px; margin:0;">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:11.5px; font-weight:800; color:var(--accent);">Rzeczy w ofercie (${hubConfigDraft.zamowienia.products.length}):</span>
+                    <button type="button" class="mini-btn" onclick="hubAddProduct()">➕ Dodaj rzecz</button>
+                </div>
+                ${prodRows || '<div style="font-size:12px; color:var(--subtext); padding:6px 0;">Brak produktów — kliknij „➕ Dodaj rzecz”.</div>'}
+            </div>`;
+
+        const kSec = `
+            <div class="cfg-form-box">
+                <div class="cfg-form-head">
+                    <span>📞 Dane kontaktowe</span>
+                    <label class="cfg-toggle-label">
+                        <input type="checkbox" id="cfg-act-kontakt" ${hubConfigDraft.kontakt.active ? 'checked' : ''}> Formularz otwarty
+                    </label>
+                </div>
+                <label style="font-size:11px; color:var(--subtext);">Opis dla klubowicza</label>
+                <input id="cfg-note-kontakt" value="${esc(hubConfigDraft.kontakt.note || '')}" placeholder="Opis formularza kontaktowego" style="font-size:12.5px; padding:8px 10px; margin:0;">
+            </div>`;
+
+        container.innerHTML = `
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                    <b style="font-size:14px;">🎛️ Panel administratora SHODAN Hub</b>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="mini-btn" onclick="openHubPreview()" title="Otwórz Hub w nowej karcie">🌐 Podgląd Hub</button>
+                        <button class="mini-btn" onclick="copyHubLink()">🔗 Kopiuj link</button>
+                    </div>
+                </div>
+                <p style="font-size:12px; color:var(--subtext); margin:0 0 8px 0;">
+                    Przełącznik <b>🟢 WŁ. / 🔒 WYŁ.</b> działa natychmiast (blokuje cały formularz). Natomiast <b>dodanie, zmiana nazwy lub usunięcie</b> turnieju / egzaminu / produktu zapisuje się dopiero po kliknięciu <b>💾 ZAPISZ</b> na dole.
+                </p>
+                <p style="font-size:11.5px; color:var(--subtext); margin:0 0 12px 0;">
+                    ℹ️ Klubowicz wybiera <b>jeden</b> turniej z listy na jedno zgłoszenie (lista pojawia się, gdy są co najmniej 2 aktywne turnieje). Chcesz zapisać dziecko na dwa turnieje — wyślij formularz dwa razy.
+                </p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">${quickGrid}</div>
+                <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                        <b style="font-size:12px;">🔍 Co widzi Hub (publiczna lista)</b>
+                        <button type="button" class="mini-btn" onclick="verifyHubPublicConfig()">Sprawdź ponownie</button>
+                    </div>
+                    <div id="hub-verify-content" style="font-size:12px; color:var(--subtext);">Sprawdzanie…</div>
+                </div>
+                ${eSec}
+                ${oSec}
+                ${zSec}
+                ${kSec}
+                <button id="hub-save-btn" class="btn btn-green" onclick="saveHubFormConfig()">💾 ZAPISZ USTAWIENIA I KATALOG HUB</button>
+            </div>`;
+
+        // Ostrzeżenie o niezapisanych zmianach (sama zmiana pola nic nie zapisuje)
+        const markDirty = () => {
+            const btn = document.getElementById('hub-save-btn');
+            if (!btn || btn.dataset.dirty === '1') return;
+            btn.dataset.dirty = '1';
+            btn.innerText = '💾 ZAPISZ ZMIANY (masz niezapisane!)';
+            btn.style.boxShadow = '0 0 0 3px rgba(255,159,10,.4)';
+        };
+        container.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('input', markDirty);
+            el.addEventListener('change', markDirty);
+        });
+
+        verifyHubPublicConfig();
+    }
+
+    function shortScriptUrl() {
+        try {
+            const u = new URL(SCRIPT_URL);
+            return u.host + '/…/' + SCRIPT_URL.slice(-10);
+        } catch (e) {
+            return SCRIPT_URL.slice(-24);
+        }
+    }
+
+    window.verifyHubPublicConfig = async function() {
+        const box = document.getElementById('hub-verify-content');
+        if (!box) return;
+        box.innerHTML = 'Sprawdzanie publicznej konfiguracji Hub... ⏳';
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
+        try {
+            const res = await fetch(`${SCRIPT_URL}?action=getPublicConfig&_=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const raw = await res.text();
+            let data;
+            try {
+                data = JSON.parse(raw);
+            } catch (parseErr) {
+                throw new Error('serwer zwrócił stronę HTML zamiast JSON — wdrożenie /exec jest stare lub niedostępne. Wdróż shodan-backend.gs v2.2 (Wdróż → Aplikacja internetowa → Dostęp: Każdy).');
+            }
+            if (!data || data.ok === false) throw new Error((data && data.error) || 'Serwer nie zwrócił konfiguracji');
+            if (data.version && !String(data.version).startsWith('2')) {
+                box.innerHTML = `<span style="color:var(--red);">❌ Backend v${esc(data.version)} — za stary. Wgraj shodan-backend.gs v2.2 do Apps Script.</span>`;
+                return;
+            }
+            const f = data.forms || {};
+            const tours = ((f.zawody && f.zawody.events) || []).map(x => x.name);
+            const exams = ((f.egzamin && f.egzamin.events) || []).map(x => x.name);
+            const prods = ((f.zamowienia && f.zamowienia.products) || []).map(x => x.name);
+            const env = SCRIPT_URL !== DEFAULT_SCRIPT_URL ? '🧪 kopia testowa' : '🟢 produkcja';
+            const line = (label, arr) => `<div style="margin-top:5px;"><b>${label}: ${arr.length}</b>${arr.length
+                ? ' — ' + arr.map(esc).join(', ')
+                : ' <span style="color:var(--red);">(brak — Hub tego nie pokaże)</span>'}</div>`;
+            box.innerHTML = `
+                <div style="margin-bottom:2px;">Serwer: <b>${env}</b> · <code style="font-size:10px;">${esc(shortScriptUrl())}</code> · ${data.version ? 'v' + esc(data.version) : 'brak wersji!'}</div>
+                ${line('Turnieje', tours)}
+                ${line('Egzaminy', exams)}
+                ${line('Produkty', prods)}`;
+        } catch (e) {
+            const msg = e && e.name === 'AbortError'
+                ? 'serwer nie odpowiedział w 10 s (sprawdź, czy wdrożenie /exec jest aktywne)'
+                : e.message;
+            box.innerHTML = `<span style="color:var(--red);">❌ Nie udało się odczytać publicznej konfiguracji: ${esc(msg)}</span>`;
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+
+    window.toggleExamListCollapsed = function() {
+        examListCollapsed = !examListCollapsed;
+        try { localStorage.setItem('sh_exam_list_collapsed', examListCollapsed ? '1' : '0'); } catch (e) {}
+        renderSubmissionsView();
+    };
+
+    window.approveAllExamSubmissions = async function() {
+        const pending = ((submissionsCache && submissionsCache.egzaminy) || []).filter(x => !x.zgodaTrenera);
+        if (pending.length === 0) {
+            showToast('Wszyscy mają już zatwierdzoną zgodę ✅', 'info');
+            return;
+        }
+        if (!confirm(`Zatwierdzić zgodę trenera dla wszystkich (${pending.length} osób)?`)) return;
+        showLoader(true);
+        try {
+            try {
+                await apiPost({
+                    type: 'bulkUpdateSubmissionStatus',
+                    formType: 'egzamin',
+                    rows: pending.map(x => x.row),
+                    checked: true
+                });
+            } catch (bulkErr) {
+                if (String(bulkErr.message || '').includes('Nieznany typ POST')) {
+                    for (const item of pending) {
+                        await apiPost({ type: 'updateSubmissionStatus', formType: 'egzamin', row: item.row, checked: true });
+                    }
+                } else {
+                    throw bulkErr;
+                }
+            }
+            await fetchSubmissions(true);
+            showToast(`✅ Zatwierdzono zgodę dla ${pending.length} osób!`);
+        } catch (e) {
+            console.error('approveAllExamSubmissions error:', e);
+            showToast('❌ Błąd zatwierdzania: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.toggleSubmissionCheck = async function(formType, row, nextVal) {
+        showLoader(true);
+        try {
+            await apiPost({ type: 'updateSubmissionStatus', formType, row, checked: nextVal });
+            await fetchSubmissions(true);
+            showToast('✅ Status zaktualizowany w arkuszu.');
+        } catch (e) {
+            console.error('toggleSubmissionCheck error:', e);
+            showToast('❌ Błąd zapisu statusu: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.deleteSubmissionRow = async function(formType, row, imie, details) {
+        const label = details ? `${imie} (${details})` : imie;
+        if (!confirm(`Czy na pewno usunąć zgłoszenie: ${label}? Tej operacji nie można cofnąć.`)) return;
+        showLoader(true);
+        try {
+            await apiPost({ type: 'deleteSubmission', formType, row, expectedName: imie });
+            await fetchSubmissions(true);
+            showToast('🗑️ Zgłoszenie usunięte z arkusza.');
+        } catch (e) {
+            console.error('deleteSubmissionRow error:', e);
+            const msg = /Nieznany typ POST|deleteSubmission/i.test(e.message || '')
+                ? 'Backend nie zna jeszcze usuwania zgłoszeń — wdróż shodan-backend.gs v2.4.0.'
+                : e.message;
+            showToast('❌ Błąd usuwania: ' + msg, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.copyOrdersSummary = function() {
+        const text = window._lastOrdersSummaryText || '';
+        if (!text) return showToast('Brak pozycji do skopiowania.', 'info');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('📋 Zestawienie skopiowane!')).catch(() => prompt('Zestawienie zamówienia:', text));
+        } else {
+            prompt('Zestawienie zamówienia:', text);
+        }
+    };
+
+    window.bulkApproveTournaments = async function() {
+        const list = (window._lastZawodyList || []).filter(z => !z.zgloszony);
+        if (list.length === 0) return showToast('Wszyscy widoczni zawodnicy są już zgłoszeni ✅', 'info');
+        if (!confirm(`Oznaczyć jako zgłoszonych wszystkich widocznych (${list.length} poz.)?`)) return;
+        showLoader(true);
+        try {
+            try {
+                await apiPost({
+                    type: 'bulkUpdateSubmissionStatus',
+                    formType: 'zawody',
+                    rows: list.map(z => z.row),
+                    checked: true
+                });
+            } catch (bulkErr) {
+                if (String(bulkErr.message || '').includes('Nieznany typ POST')) {
+                    for (const item of list) {
+                        await apiPost({ type: 'updateSubmissionStatus', formType: 'zawody', row: item.row, checked: true });
+                    }
+                } else {
+                    throw bulkErr;
+                }
+            }
+            await fetchSubmissions(true);
+            showToast(`✅ Oznaczono jako zgłoszonych: ${list.length} poz.`);
+        } catch (e) {
+            showToast('❌ Błąd aktualizacji: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.copyZawodyList = function() {
+        const list = window._lastZawodyList || [];
+        if (list.length === 0) return showToast('Brak zgłoszeń do skopiowania.', 'info');
+        const text = list.map((z, i) => [
+            `${i + 1}. ${z.imie}`,
+            z.turniej || '',
+            z.dataUr || '',
+            z.stopien || '',
+            z.formula || '',
+            z.waga || '',
+            z.katWiek || '',
+            z.katWag || '',
+            z.badania === 'Nie' ? 'BRAK BADAŃ' : 'Badania OK',
+            z.transport === 'Nie' ? `Transport (${z.ileOsob || '1 os.'})` : 'Własny transport'
+        ].filter(Boolean).join(' | ')).join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(`📋 Skopiowano listę (${list.length} poz.)!`)).catch(() => prompt('Lista zawodników:', text));
+        } else {
+            prompt('Lista zawodników:', text);
+        }
+    };
+
+    window.exportZawodyCsv = function() {
+        const list = window._lastZawodyList || [];
+        if (list.length === 0) return showToast('Brak zgłoszeń do eksportu.', 'info');
+        const escCsv = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+        const headers = ['Imię i nazwisko', 'Turniej', 'Data urodzenia', 'Stopień', 'Formuła', 'Waga', 'Kat. wiekowa', 'Kat. wagowa', 'Telefon', 'Badania', 'Transport', 'Ile osób', 'Zgłoszony'];
+        const rows = list.map(z => [
+            z.imie, z.turniej, z.dataUr, z.stopien, z.formula, z.waga, z.katWiek, z.katWag,
+            z.telefon, z.badania, z.transport, z.ileOsob, z.zgloszony ? 'TAK' : 'NIE'
+        ].map(escCsv).join(';'));
+        const csv = '\uFEFF' + [headers.map(escCsv).join(';'), ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zawody-zgloszenia-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('📥 Pobrano plik CSV dla organizatora!');
+    };
+
+    window.openSubmissionEditor = function(row) {
+        const list = (submissionsCache && submissionsCache.zawody) || [];
+        const z = list.find(x => Number(x.row) === Number(row));
+        if (!z) {
+            showToast('❌ Nie znaleziono zgłoszenia — odśwież listę.', 'error');
+            return;
+        }
+        document.getElementById('se-subtitle').textContent =
+            `${z.imie} · ${z.turniej || 'Turniej'} · ${z.formula || '—'}`;
+        document.getElementById('se-kat-wiek').value = z.katWiek || '';
+        document.getElementById('se-kat-wag').value = z.katWag || '';
+        document.getElementById('se-waga').value = z.waga || '';
+        document.getElementById('se-stopien').value = z.stopien || '';
+        const modal = document.getElementById('modal-submission-edit');
+        modal.dataset.row = String(z.row);
+        modal.style.display = 'flex';
+    };
+
+    window.saveSubmissionFields = async function() {
+        const modal = document.getElementById('modal-submission-edit');
+        const row = Number(modal.dataset.row || 0);
+        if (!row) return;
+        const fields = {
+            katWiek: document.getElementById('se-kat-wiek').value.trim(),
+            katWag: document.getElementById('se-kat-wag').value.trim(),
+            waga: document.getElementById('se-waga').value.trim(),
+            stopien: document.getElementById('se-stopien').value.trim()
+        };
+        showLoader(true);
+        try {
+            await apiPost({ type: 'updateSubmissionFields', formType: 'zawody', row, fields });
+            modal.style.display = 'none';
+            await fetchSubmissions(true);
+            showToast('✅ Kategorie i dane startowe zapisane w arkuszu.');
+        } catch (e) {
+            const msg = /Nieznany typ POST|updateSubmissionFields/i.test(e.message || '')
+                ? 'Backend nie zna jeszcze edycji kategorii — wdróż shodan-backend.gs v2.4.0 (Wdróż → Zarządzaj wdrożeniami → Nowa wersja).'
+                : e.message;
+            showToast('❌ Błąd zapisu: ' + msg, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.applyContactToMembers = async function(row, imie) {
+        if (!confirm(`Zaktualizować dane kontaktowe ucznia "${imie}" w zakładce LISTA i oznaczyć zgłoszenie jako wpisane?`)) return;
+        showLoader(true);
+        try {
+            const res = await apiPost({ type: 'applyContactUpdate', row });
+            if (res && res.updatedMember) {
+                const m = members.find(x => x.imie === res.updatedMember.imie);
+                if (m) {
+                    if (res.updatedMember.kontaktDo) m.kontaktDo = res.updatedMember.kontaktDo;
+                    if (res.updatedMember.telefon) m.telefon = res.updatedMember.telefon;
+                    if (res.updatedMember.email) m.email = res.updatedMember.email;
+                    localStorage.setItem('sh_members', JSON.stringify(members));
+                    renderMembers();
+                }
+            }
+            await fetchSubmissions(true);
+            showToast(`✅ Zaktualizowano kontakt dla: ${imie}`);
+        } catch (e) {
+            showToast('❌ ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.saveHubFormConfig = async function() {
+        syncHubDraftFromDom();
+        const emptyRow = ['zawody', 'egzamin'].some(k =>
+            (hubConfigDraft[k].events || []).some(ev => !String(ev.name || '').trim())
+        );
+        if (emptyRow) {
+            showToast('⚠️ Uzupełnij nazwę turnieju/egzaminu albo usuń pustą pozycję — inaczej zostałaby pominięta.', 'error');
+            return;
+        }
+        const config = {
+            zawody: { active: !!hubConfigDraft.zawody.active, note: hubConfigDraft.zawody.note || '', deadline: hubConfigDraft.zawody.deadline || '', events: (hubConfigDraft.zawody.events || []).filter(x => x.name && x.name.trim()) },
+            egzamin: { active: !!hubConfigDraft.egzamin.active, note: hubConfigDraft.egzamin.note || '', deadline: hubConfigDraft.egzamin.deadline || '', events: (hubConfigDraft.egzamin.events || []).filter(x => x.name && x.name.trim()) },
+            zamowienia: { active: !!hubConfigDraft.zamowienia.active, eventName: 'Karate-Gi i pasy', note: hubConfigDraft.zamowienia.note || '', deadline: hubConfigDraft.zamowienia.deadline || '', products: (hubConfigDraft.zamowienia.products || []).filter(p => p.name && p.name.trim()) },
+            kontakt: { active: !!hubConfigDraft.kontakt.active, eventName: 'Dane kontaktowe', note: hubConfigDraft.kontakt.note || '', deadline: hubConfigDraft.kontakt.deadline || '' }
+        };
+        showLoader(true);
+        try {
+            const res = await apiPost({ type: 'saveFormConfig', config });
+            if (submissionsCache && res && res.config) {
+                submissionsCache.config = res.config;
+                ensureHubConfigDraft(true);
+                renderHubAdminEditor(document.getElementById('submissions-container'));
+            }
+            showToast('✅ Ustawienia i katalog SHODAN Hub zapisane!');
+        } catch (e) {
+            showToast('❌ Błąd zapisu ustawień: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    function getHubUrl() {
+        const base = new URL('./hub.html', window.location.href).href;
+        if (SCRIPT_URL !== DEFAULT_SCRIPT_URL) return `${base}?api=${encodeURIComponent(SCRIPT_URL)}`;
+        return base;
+    }
+    window.openHubPreview = function() { window.open(getHubUrl(), '_blank', 'noopener'); };
+    window.copyHubLink = function() {
+        const url = getHubUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast('✅ Link do SHODAN Hub skopiowany!')).catch(() => prompt('Link do Hub:', url));
+        } else {
+            prompt('Link do Hub:', url);
+        }
+    };
+
+    // --- USTAWIENIA SERWERA I TRYB TESTOWY ---
+    function updateEnvBanner() {
+        const banner = document.getElementById('test-env-banner');
+        if (banner) banner.classList.toggle('visible', SCRIPT_URL !== DEFAULT_SCRIPT_URL);
+    }
+    updateEnvBanner();
+
+    window.openSettingsModal = function() {
+        const input = document.getElementById('settings-script-url');
+        if (input) input.value = (SCRIPT_URL !== DEFAULT_SCRIPT_URL) ? SCRIPT_URL : '';
+        document.getElementById('modal-settings').style.display = 'flex';
+        checkBackendHealth();
+    };
+
+    window.checkBackendHealth = async function() {
+        const box = document.getElementById('settings-health-box');
+        if (!box) return;
+        box.innerHTML = 'Sprawdzanie połączenia... ⏳';
+        try {
+            const data = await apiGet('health');
+            if (data && data.ok && data.version) {
+                const envBadge = SCRIPT_URL !== DEFAULT_SCRIPT_URL
+                    ? '<span class="status-pill warn">🧪 Kopia testowa</span>'
+                    : '<span class="status-pill ok">🟢 Produkcja</span>';
+                box.innerHTML = `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${envBadge} <span class="status-pill ok">✅ v${esc(data.version)}</span></div><div>Arkusz: <b>${esc(data.spreadsheetName || '—')}</b></div>`;
+            } else {
+                box.innerHTML = '<span class="status-pill warn">⚠️ Stary backend (v1)</span>';
+            }
+        } catch (e) {
+            const msg = /JSON|nieprawidłow/i.test(e.message || '')
+                ? 'Backend nie odpowiada jak v2 — wdróż shodan-backend.gs v2.2 jako Aplikacja internetowa (Dostęp: Każdy).'
+                : e.message;
+            box.innerHTML = `<span class="status-pill err">❌ ${esc(msg)}</span>`;
+        }
+    };
+
+    window.saveCustomScriptUrl = function() {
+        const input = document.getElementById('settings-script-url');
+        const hint = document.getElementById('settings-url-hint');
+        const url = (input?.value || '').trim();
+        const showHint = (msg) => {
+            if (!hint) return showToast(msg);
+            hint.style.display = 'block';
+            hint.style.color = 'var(--red)';
+            hint.innerHTML = msg;
+        };
+        if (!url) { resetScriptUrl(); return; }
+        if (/docs\.google\.com\/spreadsheets/i.test(url)) {
+            return showHint('❌ To jest link do <b>arkusza</b>, a nie do wdrożenia. Potrzebny jest adres z <b>Wdróż → Aplikacja internetowa → /exec</b>.');
+        }
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(\?.*)?$/i.test(url)) {
+            return showHint('❌ Wklej pełny adres wdrożenia: <code>https://script.google.com/macros/s/…/exec</code> (musi kończyć się na <code>/exec</code>).');
+        }
+        if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
+        localStorage.setItem(CUSTOM_SCRIPT_URL_KEY, url);
+        SCRIPT_URL = getScriptUrl();
+        submissionsCache = null;
+        hubConfigDraft = null;
+        reportsCache = null;
+        members = [];
+        localStorage.removeItem('sh_members');
+        updateEnvBanner();
+        showToast('✅ Przełączono na kopię testową!');
+        checkBackendHealth();
+        syncMembers();
+    };
+
+    window.resetScriptUrl = function() {
+        localStorage.removeItem(CUSTOM_SCRIPT_URL_KEY);
+        SCRIPT_URL = DEFAULT_SCRIPT_URL;
+        const input = document.getElementById('settings-script-url');
+        if (input) input.value = '';
+        const hint = document.getElementById('settings-url-hint');
+        if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
+        submissionsCache = null;
+        hubConfigDraft = null;
+        reportsCache = null;
+        members = [];
+        localStorage.removeItem('sh_members');
+        updateEnvBanner();
+        showToast('✅ Przywrócono serwer produkcyjny.');
+        checkBackendHealth();
+        syncMembers();
+    };
+
+    // Podpowiedź na żywo: wykrywa wklejenie linku do arkusza zamiast adresu /exec
+    (function initSettingsUrlHint() {
+        const input = document.getElementById('settings-script-url');
+        if (!input) return;
+        const update = () => {
+            const hint = document.getElementById('settings-url-hint');
+            if (!hint) return;
+            const v = input.value.trim();
+            if (v && /docs\.google\.com\/spreadsheets/i.test(v)) {
+                hint.style.display = 'block';
+                hint.style.color = 'var(--red)';
+                hint.innerHTML = '❌ To link do <b>arkusza</b> — potrzebny adres wdrożenia kończący się na <code>/exec</code>.';
+            } else {
+                hint.style.display = 'none';
+                hint.innerHTML = '';
+            }
+        };
+        input.addEventListener('input', update);
+        input.addEventListener('paste', () => setTimeout(update, 0));
+    })();
+
+    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
 </script>
 </body>
 </html>
