@@ -2,8 +2,13 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SHODAN Hub">
     <meta name="description" content="SHODAN Hub - Centrum zgłoszeń i informacji dla klubowiczów Karate Kyokushin">
+    <link rel="manifest" href="./manifest-hub.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E">
     <title>SHODAN Hub | Karate Kyokushin</title>
     <style>
         * {
@@ -13,42 +18,67 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html { color-scheme: light; }
+        body.dark { color-scheme: dark; }
+
         :root {
-            --bg: #f2f2f7;
+            --bg: #eef1f7;
+            --bg-elev: #f7f9fc;
             --card: #ffffff;
-            --text: #000000;
-            --subtext: #666666;
-            --accent: #007aff;
+            --text: #0f172a;
+            --subtext: #5c6577;
+            --accent: #2563eb;
+            --accent-2: #1d4ed8;
+            --accent-soft: #e6eeff;
             --nav: #ffffff;
-            --border: #c6c6c8;
-            --green: #34c759;
-            --red: #ff3b30;
-            --orange: #ff9500;
-            --soft-blue: rgba(0, 122, 255, 0.08);
-            --soft-warn: rgba(255, 149, 0, 0.14);
+            --border: #dde3ee;
+            --green: #16a34a;
+            --green-2: #15803d;
+            --red: #dc2626;
+            --orange: #e8890c;
+            --soft-blue: #e6eeff;
+            --soft-green: #e6f6ec;
+            --soft-red: #fdeaea;
+            --soft-warn: #fdf3dc;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05), 0 2px 6px rgba(15, 23, 42, .05);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, .10);
+            --radius: 16px;
+            --radius-sm: 12px;
         }
 
         body.dark {
-            --bg: #000000;
-            --card: #1c1c1e;
-            --text: #ffffff;
-            --subtext: #98989f;
-            --accent: #0a84ff;
-            --nav: #1c1c1e;
-            --border: #38383a;
-            --soft-blue: rgba(10, 132, 255, 0.15);
-            --soft-warn: rgba(255, 149, 0, 0.2);
+            --bg: #0a0e16;
+            --bg-elev: #0f1522;
+            --card: #141b29;
+            --text: #eef2f9;
+            --subtext: #97a2b5;
+            --accent: #4f8cff;
+            --accent-2: #3b78f0;
+            --accent-soft: #17253f;
+            --nav: #101725;
+            --border: #253043;
+            --green: #37c26a;
+            --green-2: #2aa457;
+            --red: #ff5f57;
+            --orange: #ffa229;
+            --soft-blue: #16233a;
+            --soft-green: #12281b;
+            --soft-red: #2d1a1d;
+            --soft-warn: #2a2214;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, .55);
         }
 
         html, body {
             width: 100%;
             height: 100vh;
             height: 100dvh;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(900px 520px at 12% -10%, var(--soft-blue), transparent 62%), var(--bg);
             color: var(--text);
             transition: background-color 0.25s ease, color 0.25s ease;
             overflow: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         body {
@@ -63,68 +93,99 @@
             overflow: hidden;
         }
 
+        /* HEADER */
         header {
-            background-color: var(--nav);
+            background-color: var(--card);
             border-bottom: 1px solid var(--border);
-            padding: 14px 20px;
+            padding: 12px 18px;
+            flex-shrink: 0;
+            z-index: 10;
+            box-shadow: 0 1px 0 rgba(15, 23, 42, .03);
+        }
+
+        .header-inner {
+            width: 100%;
+            max-width: 660px;
+            margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, var(--accent), var(--accent-2));
+            box-shadow: 0 6px 14px rgba(37, 99, 235, .30);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
             flex-shrink: 0;
-            z-index: 10;
         }
 
         .header-content {
             display: flex;
             flex-direction: column;
-            flex: 1;
-            max-width: 650px;
-            margin: 0 auto;
-        }
-
-        .header-inner {
-            width: 100%;
-            max-width: 650px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
+            min-width: 0;
         }
 
         .header-title {
-            font-size: 22px;
-            font-weight: 800;
+            font-size: 17px;
+            font-weight: 900;
             color: var(--text);
-            margin-bottom: 2px;
-            line-height: 1.2;
+            letter-spacing: -.01em;
+            line-height: 1.15;
         }
 
         .header-subtitle {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--subtext);
+            font-weight: 600;
         }
 
         .theme-toggle {
-            width: 42px;
-            height: 42px;
-            border-radius: 21px;
-            background-color: var(--card);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background-color: var(--bg-elev);
             border: 1px solid var(--border);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
-            transition: transform 0.15s ease, background-color 0.25s ease;
+            font-size: 18px;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
             flex-shrink: 0;
         }
 
-        .theme-toggle:active {
-            transform: scale(0.92);
-        }
+        .theme-toggle:hover { background-color: var(--accent-soft); border-color: var(--accent); }
+        .theme-toggle:active { transform: scale(0.92); }
 
+        .test-banner {
+            display: none;
+            background: var(--soft-warn);
+            color: var(--orange);
+            border-bottom: 1px solid rgba(232, 137, 12, .3);
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .test-banner.visible { display: block; }
+
+        /* CONTENT & VIEWS */
         .content {
             flex: 1;
             display: flex;
@@ -136,8 +197,7 @@
             display: none;
             flex: 1;
             flex-direction: column;
-            padding: 20px;
-            padding-bottom: 40px;
+            padding: 18px 16px 40px;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
@@ -148,7 +208,7 @@
 
         .view-inner {
             width: 100%;
-            max-width: 600px;
+            max-width: 620px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -156,53 +216,20 @@
 
         .view-title {
             font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 6px;
+            font-weight: 800;
+            margin-bottom: 4px;
             color: var(--text);
+            letter-spacing: -.015em;
         }
 
         .view-subtitle {
             font-size: 13px;
             color: var(--subtext);
             margin-bottom: 16px;
+            line-height: 1.4;
         }
 
-        .search-box {
-            position: relative;
-            margin-bottom: 16px;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 12px 38px 12px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background-color: var(--card);
-            color: var(--text);
-            font-size: 14px;
-            font-family: inherit;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-
-        .search-input:focus {
-            border-color: var(--accent);
-        }
-
-        .search-clear {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: var(--subtext);
-            font-size: 16px;
-            cursor: pointer;
-            padding: 4px;
-            display: none;
-        }
-
+        /* KARTY ZGŁOSZEŃ */
         .cards-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -211,74 +238,609 @@
             width: 100%;
         }
 
-        .card {
+        .hub-card {
             background-color: var(--card);
-            border-radius: 14px;
+            border-radius: var(--radius);
             border: 1.5px solid var(--border);
             padding: 16px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
+            transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
             color: var(--text);
             display: flex;
-            flex-direction: column;
-            gap: 10px;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            width: 100%;
+            box-shadow: var(--shadow-sm);
+            font-family: inherit;
+        }
+
+        .hub-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .hub-card:active { transform: scale(0.985); }
+        .hub-card.closed,
+        .hub-card:disabled {
+            opacity: 0.58;
+            filter: grayscale(0.35);
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+        .hub-card.closed:hover,
+        .hub-card:disabled:hover {
+            border-color: var(--border);
+            box-shadow: var(--shadow-sm);
+            transform: none;
+        }
+        .hub-card.closed:active,
+        .hub-card:disabled:active { transform: none; }
+
+        .hub-card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 110px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-        }
-
-        .card:active {
-            transform: scale(0.98);
-        }
-
-        .card:hover {
-            background-color: var(--soft-blue);
-            border-color: var(--accent);
-        }
-
-        .card, .card:visited, .card:hover, .card:active {
-            color: var(--text);
-            text-decoration: none;
-        }
-
-        .card-icon {
-            font-size: 32px;
+            font-size: 26px;
             flex-shrink: 0;
+            background: var(--accent-soft);
+        }
+        .hub-card-icon.amber { background: var(--soft-warn); }
+        .hub-card-icon.green { background: var(--soft-green); }
+        .hub-card-icon.red { background: var(--soft-red); }
+
+        .hub-card-body {
+            flex: 1;
+            min-width: 0;
         }
 
-        .card-content {
-            flex: 1;
-            text-align: center;
+        .hub-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .card-title {
             font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-weight: 800;
             color: var(--text);
         }
 
         .card-description {
+            font-size: 12.5px;
+            color: var(--subtext);
+            line-height: 1.4;
+            margin-top: 3px;
+        }
+
+        .hub-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .hub-badge.open { background: var(--soft-green); color: var(--green); }
+        .hub-badge.closed { background: var(--soft-red); color: var(--red); }
+        .hub-badge.event { background: var(--soft-blue); color: var(--accent); margin-top: 6px; }
+
+        .card-warning {
+            display: inline-block;
+            font-size: 11.5px;
+            color: var(--orange);
+            background-color: var(--soft-warn);
+            border: 1px solid rgba(232, 137, 12, 0.35);
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-top: 6px;
+        }
+
+        .hub-card-arrow {
+            font-size: 22px;
+            color: var(--subtext);
+            flex-shrink: 0;
+        }
+
+        /* PODSTRONY FORMULARZY */
+        .form-back-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
             font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: border-color .15s ease, background .15s ease;
+        }
+        .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .form-hero {
+            background: var(--soft-blue);
+            border: 1px solid rgba(37, 99, 235, .20);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .form-hero.warn {
+            background: var(--soft-warn);
+            border-color: rgba(232, 137, 12, .35);
+        }
+        .form-hero-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--accent);
+        }
+        .form-hero.warn .form-hero-label { color: var(--orange); }
+        .form-hero-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .form-hero-note {
+            font-size: 12px;
             color: var(--subtext);
             line-height: 1.4;
         }
 
-        .card-warning {
-            display: inline-block;
-            font-size: 12px;
-            color: var(--orange);
-            background-color: var(--soft-warn);
-            border: 1px solid rgba(255, 149, 0, 0.35);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: 700;
-            line-height: 1.3;
-            margin-top: 8px;
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
 
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 440px) {
+            .field-row { grid-template-columns: 1fr; }
+        }
+
+        .field label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .req-star { color: var(--red); margin-left: 2px; }
+
+        .field-hint {
+            font-size: 11px;
+            color: var(--subtext);
+            line-height: 1.35;
+        }
+
+        /* Data urodzenia: dzień + lista miesięcy + lista lat */
+        .dob-grid {
+            display: grid;
+            grid-template-columns: 0.8fr 1.3fr 0.95fr;
+            gap: 8px;
+        }
+        .dob-grid .f-input,
+        .dob-grid .f-select {
+            padding-left: 10px;
+            padding-right: 8px;
+        }
+        .dob-grid.invalid .f-input,
+        .dob-grid.invalid .f-select {
+            border-color: var(--red) !important;
+            box-shadow: 0 0 0 3px var(--soft-red) !important;
+        }
+
+        .f-input, .f-select {
+            width: 100%;
+            padding: 12px 13px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            background: var(--bg-elev);
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+        }
+        .f-input:focus, .f-select:focus {
+            background: var(--card);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+        .f-select.invalid {
+            border-color: var(--red) !important;
+            box-shadow: 0 0 0 3px var(--soft-red) !important;
+        }
+
+        /* Wielokrotny wybór turniejów (lista rozwijana z checkboxami) */
+        .multi-dd { position: relative; }
+        .multi-dd-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .multi-dd-btn.placeholder { color: var(--subtext); font-weight: 600; }
+        .multi-dd-btn .multi-dd-caret { font-size: 12px; opacity: .7; transition: transform .15s ease; }
+        .multi-dd.open .multi-dd-caret { transform: rotate(180deg); }
+        .multi-dd-menu {
+            display: none;
+            position: absolute;
+            z-index: 60;
+            left: 0;
+            right: 0;
+            top: calc(100% + 6px);
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 14px 34px rgba(0,0,0,.18);
+            max-height: 250px;
+            overflow: auto;
+        }
+        .multi-dd.open .multi-dd-menu { display: block; }
+        .multi-dd-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+        .multi-dd-opt:hover { background: var(--soft-blue); }
+        .multi-dd-opt input { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+        .multi-dd-opt small { color: var(--subtext); font-weight: 600; }
+        .multi-dd.invalid .multi-dd-btn {
+            border-color: var(--red) !important;
+            box-shadow: 0 0 0 3px var(--soft-red) !important;
+        }
+        .multi-dd-hint { font-size: 11.5px; color: var(--subtext); margin-top: 6px; }
+
+        /* Kafelki wyboru (radio / checkbox) */
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+        }
+
+        .tile-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 10px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            background: var(--bg-elev);
+            color: var(--text);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            text-align: center;
+            transition: all .15s ease;
+        }
+        .tile-option input { display: none; }
+        .tile-option.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, .14);
+        }
+        .tile-option:active { transform: scale(.97); }
+
+        .product-box {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            background: var(--bg-elev);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color .15s ease, background .15s ease;
+        }
+        .product-box.active {
+            border-color: var(--accent);
+            background: var(--card);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, .10);
+        }
+        .product-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .product-head-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .product-head input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        .product-price {
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .product-details {
+            display: none;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+        .product-box.active .product-details { display: flex; flex-direction: column; gap: 8px; }
+
+        .sizechart-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .sizechart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--accent);
+            background: var(--soft-blue);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform .1s ease, filter .15s ease;
+        }
+        .sizechart-btn:hover { filter: brightness(.97); }
+        .sizechart-btn:active { transform: scale(.96); }
+        .sizechart-preview-wrap {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            cursor: zoom-in;
+            text-align: center;
+        }
+        .sizechart-preview-wrap img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+        .sizechart-preview-hint {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .sizechart-modal-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 92vh;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+        }
+        .sizechart-modal-body {
+            flex: 1;
+            overflow: auto;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+        .sizechart-modal-body img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .price-summary {
+            background: var(--soft-green);
+            color: var(--green);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .consent-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+        .consent-box input {
+            width: 20px;
+            height: 20px;
+            margin-top: 1px;
+            accent-color: var(--accent);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, .26);
+            transition: transform .12s ease, filter .15s ease;
+            font-family: inherit;
+        }
+        .btn-primary:hover { filter: brightness(1.04); }
+        .btn-primary:active { transform: scale(.985); }
+        .btn-primary:disabled { opacity: .6; cursor: wait; }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .form-alert {
+            padding: 11px 13px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+            display: none;
+        }
+        .form-alert.error { display: block; background: var(--soft-red); color: var(--red); border: 1px solid rgba(220, 38, 38, .25); }
+        .form-alert.warn { display: block; background: var(--soft-warn); color: var(--orange); border: 1px solid rgba(232, 137, 12, .30); }
+
+        .closed-box {
+            text-align: center;
+            padding: 28px 18px;
+            background: var(--card);
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .success-box {
+            text-align: center;
+            padding: 28px 20px;
+            background: var(--card);
+            border: 1.5px solid var(--green);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .success-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            background: var(--soft-green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+        .success-summary {
+            width: 100%;
+            text-align: left;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .remember-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            color: var(--subtext);
+            padding: 2px 2px;
+        }
+        .remember-bar button {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+            pointer-events: none;
+            height: 0;
+            width: 0;
+        }
+
+        /* SOCIAL MEDIA */
         .social-link {
             color: var(--accent);
             transition: transform 0.2s ease, opacity 0.2s ease;
@@ -287,470 +849,331 @@
             justify-content: center;
             opacity: 0.9;
         }
+        .social-link:hover { opacity: 1; }
+        .social-link:active { transform: scale(0.92); opacity: 1; }
 
-        .social-link:active {
-            transform: scale(0.92);
-            opacity: 1;
+        /* WYMAGANIA & KATA */
+        .search-box { position: relative; margin-bottom: 16px; }
+        .search-input {
+            width: 100%;
+            padding: 12px 38px 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            background-color: var(--card);
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-
-        .social-link:hover {
-            opacity: 1;
+        .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+        .search-clear {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--subtext); font-size: 16px;
+            cursor: pointer; padding: 4px; display: none;
         }
 
         .category-tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
+            display: flex; gap: 8px; margin-bottom: 16px;
             background-color: rgba(128, 128, 128, 0.12);
-            padding: 4px;
-            border-radius: 10px;
+            padding: 4px; border-radius: 12px;
         }
-
         .category-tab {
-            flex: 1;
-            padding: 10px 12px;
-            border-radius: 8px;
-            border: 1px solid transparent;
-            background-color: transparent;
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-            opacity: 0.65;
+            flex: 1; padding: 10px 12px; border-radius: 9px;
+            border: 1px solid transparent; background-color: transparent;
+            color: var(--text); font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s ease; text-align: center; opacity: 0.65;
         }
-
         .category-tab.active {
-            background-color: var(--card);
-            opacity: 1;
-            border-color: var(--border);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            background-color: var(--card); opacity: 1;
+            border-color: var(--border); box-shadow: var(--shadow-sm);
         }
 
-        .category-tab:active {
-            transform: scale(0.98);
-        }
-
-        .accordion-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
+        .accordion-list { display: flex; flex-direction: column; gap: 10px; }
         .accordion-item {
             background-color: var(--card);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius);
             overflow: hidden;
-            transition: border-color 0.2s ease;
+            box-shadow: var(--shadow-sm);
         }
-
         .accordion-header {
-            padding: 14px 16px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
+            padding: 14px 16px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
             transition: background-color 0.2s ease;
         }
+        .accordion-header:hover { background-color: var(--soft-blue); }
+        .accordion-header-title { display: flex; flex-direction: column; gap: 3px; flex: 1; text-align: left; }
+        .accordion-header-top { display: flex; align-items: center; gap: 10px; }
+        .accordion-header-name { font-size: 16px; font-weight: 800; color: var(--text); }
+        .accordion-header-belt { font-size: 12px; color: var(--subtext); }
 
-        .accordion-header:hover {
-            background-color: var(--soft-blue);
-        }
-
-        .accordion-header-title {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            flex: 1;
-            text-align: left;
-        }
-
-        .accordion-header-top {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .accordion-header-name {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .accordion-header-belt {
-            font-size: 12px;
-            color: var(--subtext);
-        }
-
-        /* WIZUALNA IKONA PASA Z PAGONAMI */
         .belt-visual {
-            width: 54px;
-            height: 14px;
-            border-radius: 3px;
-            position: relative;
-            display: inline-flex;
-            align-items: stretch;
-            justify-content: flex-end;
-            padding-right: 5px;
-            gap: 2px;
-            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
-            flex-shrink: 0;
+            width: 54px; height: 14px; border-radius: 3px; position: relative;
+            display: inline-flex; align-items: stretch; justify-content: flex-end;
+            padding-right: 5px; gap: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25); flex-shrink: 0;
         }
-
-        .belt-stripe {
-            width: 4px;
-            height: 100%;
-            box-shadow: 0 0 1px rgba(0,0,0,0.4);
-        }
+        .belt-stripe { width: 4px; height: 100%; box-shadow: 0 0 1px rgba(0,0,0,0.4); }
 
         .accordion-toggle {
-            width: 24px;
-            height: 24px;
+            width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+            color: var(--accent); font-size: 14px; transition: transform 0.3s ease; flex-shrink: 0;
+        }
+        .accordion-item.open .accordion-toggle { transform: rotate(180deg); }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background-color: rgba(128, 128, 128, 0.03); }
+        .accordion-body { padding: 12px 16px 16px 16px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); }
+        .requirement-section { display: flex; flex-direction: column; gap: 4px; }
+        .requirement-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+        .requirement-text { font-size: 13px; line-height: 1.5; color: var(--text); opacity: 0.92; }
+
+        /* PROFILE WIELODZIECIĘCE, HISTORIA I CHECKLISTA WYMAGAŃ */
+        .hub-profile-bar {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            justify-content: center;
-            color: var(--accent);
-            font-size: 14px;
-            transition: transform 0.3s ease;
-            flex-shrink: 0;
+            gap: 6px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
         }
-
-        .accordion-item.open .accordion-toggle {
-            transform: rotate(180deg);
-        }
-
-        .accordion-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-            background-color: rgba(128, 128, 128, 0.03);
-        }
-
-        .accordion-body {
-            padding: 12px 16px 16px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            border-top: 1px solid var(--border);
-        }
-
-        .requirement-section {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .requirement-label {
+        .hub-profile-title {
             font-size: 11px;
-            font-weight: 700;
-            color: var(--accent);
+            font-weight: 800;
+            color: var(--subtext);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            margin-right: 4px;
         }
-
-        .requirement-text {
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--text);
-            opacity: 0.9;
-        }
-
-        .kata-link-chip {
+        .profile-chip {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background-color: var(--soft-blue);
-            color: var(--accent);
-            border: 1px solid var(--accent);
-            border-radius: 6px;
-            padding: 4px 10px;
+            padding: 5px 10px;
+            border-radius: 999px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
             cursor: pointer;
-            margin-right: 6px;
-            margin-top: 4px;
-            transition: transform 0.15s ease, background-color 0.2s ease;
+            font-family: inherit;
         }
-
-        .kata-link-chip:active {
-            transform: scale(0.95);
+        .profile-chip.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
         }
-
-        .badge-kiai {
-            display: inline-block;
-            background-color: rgba(255, 59, 48, 0.15);
-            color: var(--red);
-            border: 1px solid rgba(255, 59, 48, 0.35);
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            margin: 0 2px;
+        .profile-chip-del {
+            background: none;
+            border: none;
+            color: inherit;
+            opacity: 0.75;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 0 2px;
+            line-height: 1;
         }
-
-        .badge-ibuki {
-            display: inline-block;
-            background-color: var(--soft-blue);
-            color: var(--accent);
-            border: 1px solid rgba(0, 122, 255, 0.35);
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            margin: 0 2px;
-        }
-
-        .badge-slow {
-            color: var(--orange);
-            font-weight: 600;
-        }
-
-        .action-buttons-row {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .history-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 13px 15px;
             margin-top: 6px;
         }
-
-        .trainer-button {
-            padding: 11px 14px;
-            background-color: var(--accent);
-            border: none;
-            border-radius: 8px;
-            color: #ffffff;
+        .history-card summary {
+            cursor: pointer;
             font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s ease;
-            display: block;
-            width: 100%;
-        }
-
-        .trainer-button:active {
-            transform: scale(0.98);
-        }
-
-        .ai-button {
-            padding: 10px 14px;
-            background-color: var(--soft-blue);
-            border: 1px solid var(--accent);
-            border-radius: 8px;
-            color: var(--accent);
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            text-align: center;
-            transition: all 0.2s ease;
-            display: block;
-        }
-
-        .ai-button:active {
-            transform: scale(0.98);
-        }
-
-        .nav-bar {
-            background-color: var(--nav);
-            border-top: 1px solid var(--border);
-            padding: 6px 0;
-            padding-bottom: max(6px, env(safe-area-inset-bottom));
+            font-weight: 800;
+            color: var(--text);
             display: flex;
-            justify-content: space-around;
+            justify-content: space-between;
             align-items: center;
+            list-style: none;
+        }
+        .history-card summary::-webkit-details-marker { display: none; }
+        .history-row {
+            padding: 9px 0;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 12.5px;
+        }
+        .history-row:first-child { margin-top: 8px; }
+        .req-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: var(--bg-elev);
+            color: var(--subtext);
+            border: 1px solid var(--border);
+            margin-left: auto;
+            margin-right: 6px;
+        }
+        .req-badge.done {
+            background: var(--soft-green);
+            color: var(--green);
+            border-color: rgba(22, 163, 74, .3);
+        }
+        .req-progress-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--subtext);
+        }
+        .req-progress-track {
+            flex: 1;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        .req-progress-fill {
+            height: 100%;
+            background: var(--green);
+            border-radius: 999px;
+            transition: width .2s ease;
+        }
+        .req-check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .req-check-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--green);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .requirement-section.checked .requirement-text {
+            opacity: 0.6;
+            text-decoration: line-through;
+            text-decoration-color: rgba(22, 163, 74, .45);
+        }
+
+        .kata-link-chip {
+            display: inline-flex; align-items: center; gap: 5px;
+            background-color: var(--soft-blue); color: var(--accent);
+            border: 1px solid var(--accent); border-radius: 8px;
+            padding: 4px 10px; font-size: 12px; font-weight: 700;
+            cursor: pointer; margin-right: 6px; margin-top: 4px;
+        }
+        .badge-kiai { display: inline-block; background-color: var(--soft-red); color: var(--red); border: 1px solid rgba(220,38,38,.3); font-weight: 700; padding: 1px 6px; border-radius: 5px; font-size: 11px; margin: 0 2px; }
+        .badge-ibuki { display: inline-block; background-color: var(--soft-blue); color: var(--accent); border: 1px solid rgba(37,99,235,.3); font-weight: 700; padding: 1px 6px; border-radius: 5px; font-size: 11px; margin: 0 2px; }
+        .badge-slow { color: var(--orange); font-weight: 600; }
+
+        .action-buttons-row { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+        .trainer-button {
+            padding: 12px 14px; background: linear-gradient(180deg, var(--accent), var(--accent-2));
+            border: none; border-radius: 12px; color: #fff; font-size: 13.5px; font-weight: 800;
+            cursor: pointer; text-align: center; display: block; width: 100%;
+        }
+        .ai-button {
+            padding: 10px 14px; background-color: var(--soft-blue); border: 1px solid var(--accent);
+            border-radius: 12px; color: var(--accent); font-size: 12px; font-weight: 700;
+            cursor: pointer; text-decoration: none; text-align: center; display: block;
+        }
+
+        /* DOLNA NAWIGACJA */
+        .nav-bar {
+            background-color: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 8px;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: center;
+            gap: 6px;
             flex-shrink: 0;
             z-index: 20;
+            box-shadow: 0 -8px 24px rgba(15, 23, 42, .05);
         }
 
         .nav-tab {
             flex: 1;
-            max-width: 200px;
-            padding: 8px 12px;
+            max-width: 190px;
+            padding: 8px 10px;
             border: none;
+            border-radius: 14px;
             background-color: transparent;
             color: var(--subtext);
             cursor: pointer;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 3px;
             text-align: center;
-            transition: color 0.2s ease, transform 0.15s ease;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
         }
+        .nav-tab:hover { background-color: var(--bg-elev); color: var(--text); }
+        .nav-tab.active { background-color: var(--accent-soft); color: var(--accent); }
+        .nav-tab:active { transform: scale(0.95); }
+        .nav-icon { font-size: 21px; line-height: 1; }
+        .nav-label { font-size: 11px; }
 
-        .nav-tab.active {
-            color: var(--accent);
-        }
-
-        .nav-tab:active {
-            transform: scale(0.94);
-        }
-
-        .nav-icon {
-            font-size: 22px;
-        }
-
-        .nav-label {
-            font-size: 11px;
-        }
-
-        /* MODAL TRYBU ĆWICZENIA KATA KROK PO KROKU */
+        /* MODAL KATA TRAINER */
         .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
+            position: fixed; inset: 0;
+            background: rgba(8, 12, 20, 0.65);
+            backdrop-filter: blur(5px);
             z-index: 100;
             display: none;
             align-items: center;
             justify-content: center;
             padding: 16px;
         }
-
-        .modal-overlay.open {
-            display: flex;
-        }
+        .modal-overlay.open { display: flex; }
 
         .trainer-modal {
             background-color: var(--card);
             border: 1px solid var(--border);
-            border-radius: 18px;
-            width: 100%;
-            max-width: 500px;
+            border-radius: 22px;
+            width: 100%; max-width: 500px;
             padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+            display: flex; flex-direction: column; gap: 14px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
         }
-
-        .trainer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
-        }
-
-        .trainer-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .trainer-close {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            width: 32px;
-            height: 32px;
-            border-radius: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .trainer-progress-bar {
-            width: 100%;
-            height: 6px;
-            background-color: var(--bg);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .trainer-progress-fill {
-            height: 100%;
-            background-color: var(--accent);
-            width: 0%;
-            transition: width 0.2s ease;
-        }
-
+        .trainer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .trainer-title { font-size: 17px; font-weight: 800; color: var(--text); }
+        .trainer-close { background: var(--bg-elev); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; border-radius: 12px; font-weight: 800; cursor: pointer; }
+        .trainer-progress-bar { width: 100%; height: 6px; background-color: var(--bg-elev); border-radius: 3px; overflow: hidden; }
+        .trainer-progress-fill { height: 100%; background-color: var(--accent); width: 0%; transition: width 0.2s ease; }
         .trainer-step-box {
-            background-color: var(--bg);
-            border-radius: 14px;
-            padding: 22px 18px;
-            min-height: 190px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            gap: 12px;
-            border: 1px solid var(--border);
+            background-color: var(--bg-elev); border-radius: 16px; padding: 22px 18px; min-height: 190px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; gap: 12px; border: 1px solid var(--border);
         }
-
-        .trainer-count-badge {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--subtext);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .trainer-command {
-            font-size: 28px;
-            font-weight: 800;
-            color: var(--orange);
-        }
-
-        .trainer-movement {
-            font-size: 15px;
-            line-height: 1.55;
-            color: var(--text);
-        }
-
-        .trainer-controls {
-            display: flex;
-            gap: 10px;
-        }
-
+        .trainer-count-badge { font-size: 12px; font-weight: 700; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px; }
+        .trainer-command { font-size: 28px; font-weight: 800; color: var(--orange); }
+        .trainer-movement { font-size: 15px; line-height: 1.55; color: var(--text); }
+        .trainer-controls { display: flex; gap: 10px; }
         .trainer-nav-btn {
-            flex: 1;
-            padding: 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background-color: var(--bg);
-            color: var(--text);
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s ease;
+            flex: 1; padding: 13px; border-radius: 12px; border: 1px solid var(--border);
+            background-color: var(--bg-elev); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
         }
+        .trainer-nav-btn.primary { background: linear-gradient(180deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
+        .trainer-nav-btn:disabled { opacity: 0.35; cursor: default; }
 
-        .trainer-nav-btn.primary {
-            background-color: var(--accent);
-            color: #ffffff;
-            border-color: var(--accent);
-        }
-
-        .trainer-nav-btn:disabled {
-            opacity: 0.35;
-            cursor: default;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 30px 16px;
-            color: var(--subtext);
-            font-size: 14px;
-        }
+        .empty-state { text-align: center; padding: 30px 16px; color: var(--subtext); font-size: 14px; }
 
         @media (min-width: 600px) {
-            .header-title { font-size: 26px; }
-            .view-title { font-size: 26px; }
+            .header-title { font-size: 19px; }
+            .view-title { font-size: 25px; }
         }
     </style>
 </head>
 <body>
     <script>
-        // Natychmiastowa inicjalizacja motywu (brak białego błysku przy odświeżaniu)
         (function() {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -762,61 +1185,88 @@
     <div class="container">
         <header>
             <div class="header-inner">
-                <div class="header-content">
-                    <div class="header-title">Klub Karate Kyokushin SHODAN</div>
-                    <div class="header-subtitle">Centrum informacji klubu</div>
+                <div class="brand" onclick="switchView('signup')">
+                    <span class="brand-mark">🥋</span>
+                    <div class="header-content">
+                        <div class="header-title">SHODAN Hub</div>
+                        <div class="header-subtitle">Karate Kyokushin · Strefa Klubowicza</div>
+                    </div>
                 </div>
-                <button class="theme-toggle" onclick="toggleTheme()" title="Przełącz motyw">🌓</button>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Przełącz motyw" aria-label="Przełącz motyw">🌓</button>
             </div>
         </header>
 
+        <div id="hub-test-banner" class="test-banner">🧪 TRYB TESTOWY — formularze zapisują się w testowej kopii arkusza</div>
+
         <div class="content">
-            <!-- WIDOK 1: STREFA ZGŁOSZEŃ -->
+            <!-- WIDOK 1: STREFA ZGŁOSZEŃ (MENU FORMULARZY) -->
             <div id="view-signup" class="view active">
                 <div class="view-inner">
                     <h2 class="view-title">Strefa Zgłoszeń</h2>
-                    <p class="view-subtitle">Centrum zgłoszeń i informacji dla klubowiczów i rodziców</p>
-                    
-                    <div class="cards-grid">
-                        <a href="https://forms.gle/R6p6uDZjpkvvtFcL9" target="_blank" rel="noopener" class="card">
-                            <div class="card-icon">🏆</div>
-                            <div class="card-content">
-                                <div class="card-title">Zapisy na Zawody</div>
-                                <div class="card-description">Formularz rejestracji na turnieje</div>
-                            </div>
-                        </a>
+                    <p class="view-subtitle">Wypełnij zgłoszenie bezpośrednio tutaj — trafia prosto do bazy klubu i panelu trenera.</p>
 
-                        <a href="https://forms.gle/CRaMjX3RcUogmibSA" target="_blank" rel="noopener" class="card">
-                            <div class="card-icon">🥋</div>
-                            <div class="card-content">
-                                <div class="card-title">Zgłoszenie na Egzamin</div>
-                                <div class="card-description">Zapisy na sesję egzaminacyjną</div>
+                    <div class="cards-grid">
+                        <button type="button" id="card-zawody" class="hub-card" onclick="openFormView('zawody')">
+                            <div class="hub-card-icon amber">🏆</div>
+                            <div class="hub-card-body">
+                                <div class="hub-card-top">
+                                    <div class="card-title">Zapisy na Zawody</div>
+                                    <span id="badge-zawody" class="hub-badge open">Otwarte</span>
+                                </div>
+                                <div id="desc-zawody" class="card-description">Formularz rejestracji na turnieje</div>
+                                <div id="event-zawody" class="hub-badge event" style="display:none;"></div>
+                            </div>
+                            <span class="hub-card-arrow">›</span>
+                        </button>
+
+                        <button type="button" id="card-egzamin" class="hub-card" onclick="openFormView('egzamin')">
+                            <div class="hub-card-icon">🥋</div>
+                            <div class="hub-card-body">
+                                <div class="hub-card-top">
+                                    <div class="card-title">Zgłoszenie na Egzamin</div>
+                                    <span id="badge-egzamin" class="hub-badge open">Otwarte</span>
+                                </div>
+                                <div id="desc-egzamin" class="card-description">Zapisy na sesję egzaminacyjną</div>
+                                <div id="event-egzamin" class="hub-badge event" style="display:none;"></div>
                                 <div class="card-warning">⚠️ UWAGA: Zgłoszenie dopiero po zgodzie trenera!</div>
                             </div>
-                        </a>
+                            <span class="hub-card-arrow">›</span>
+                        </button>
 
-                        <a href="https://forms.gle/4VVDcKkghji7GPsc8" target="_blank" rel="noopener" class="card">
-                            <div class="card-icon">🛍️</div>
-                            <div class="card-content">
-                                <div class="card-title">Zamówienia</div>
-                                <div class="card-description">Zamówienia Karate-gi i pasów</div>
+                        <button type="button" id="card-zamowienia" class="hub-card" onclick="openFormView('zamowienia')">
+                            <div class="hub-card-icon green">🛍️</div>
+                            <div class="hub-card-body">
+                                <div class="hub-card-top">
+                                    <div class="card-title">Zamówienia sprzętu</div>
+                                    <span id="badge-zamowienia" class="hub-badge open">Otwarte</span>
+                                </div>
+                                <div id="desc-zamowienia" class="card-description">Karate-Gi Basic (180 zł), Premium (400 zł) i pasy (50 zł)</div>
+                                <div id="event-zamowienia" class="hub-badge event" style="display:none;"></div>
                             </div>
-                        </a>
+                            <span class="hub-card-arrow">›</span>
+                        </button>
 
-                        <a href="https://forms.gle/fxakC718W98CoJHD8" target="_blank" rel="noopener" class="card">
-                            <div class="card-icon">📞</div>
-                            <div class="card-content">
-                                <div class="card-title">Dodaj / Zaktualizuj dane kontaktowe</div>
-                                <div class="card-description">Zmieniłeś numer telefonu lub e-mail? Daj nam znać, aby zachować ciągłość informacji.</div>
+                        <button type="button" id="card-kontakt" class="hub-card" onclick="openFormView('kontakt')">
+                            <div class="hub-card-icon red">📞</div>
+                            <div class="hub-card-body">
+                                <div class="hub-card-top">
+                                    <div class="card-title">Dodaj / Zaktualizuj kontakt</div>
+                                    <span id="badge-kontakt" class="hub-badge open">Otwarte</span>
+                                </div>
+                                <div id="desc-kontakt" class="card-description">Zmieniłeś numer telefonu lub e-mail? Prześlij aktualne dane do bazy klubu.</div>
+                                <div id="event-kontakt" class="hub-badge event" style="display:none;"></div>
                             </div>
-                        </a>
+                            <span class="hub-card-arrow">›</span>
+                        </button>
                     </div>
 
+                    <div id="hub-history-box"></div>
+
                     <!-- SEKCJA SOCIAL MEDIA I KONTAKT -->
-                    <div style="margin-top: 12px; padding-top: 22px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; align-items: center; gap: 16px;">
+                    <div style="margin-top: 10px; padding-top: 20px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; align-items: center; gap: 14px;">
                         <div style="font-size: 11px; font-weight: 700; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px;">Znajdź nas w sieci</div>
-                        
-                        <div style="display: flex; gap: 30px; justify-content: center; align-items: center;">
+
+                        <div style="display: flex; gap: 28px; justify-content: center; align-items: center;">
                             <a href="https://www.instagram.com/shodan_karate/" target="_blank" rel="noopener" class="social-link" title="Instagram">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
                                     <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.036 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/>
@@ -833,13 +1283,344 @@
                                 </svg>
                             </a>
                         </div>
-                        
-                        <a href="tel:+48729967148" class="social-link" style="display: flex; gap: 8px; align-items: center; background-color: var(--soft-blue); padding: 10px 18px; border-radius: 20px; text-decoration: none; font-weight: 700; font-size: 14px; margin-top: 4px; border: 1px solid rgba(0, 122, 255, 0.25);">
+
+                        <a href="tel:+48729967148" class="social-link" style="display: flex; gap: 8px; align-items: center; background-color: var(--soft-blue); padding: 10px 18px; border-radius: 20px; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid rgba(37, 99, 235, 0.25);">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                 <path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/>
                             </svg>
                             729 967 148 - Sensei Wiktor
                         </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PODSTRONA FORMULARZA 1: ZAWODY -->
+            <div id="view-form-zawody" class="view">
+                <div class="view-inner">
+                    <div class="form-back-row">
+                        <button type="button" class="back-btn" onclick="switchView('signup')">← Powrót do zgłoszeń</button>
+                    </div>
+                    <h2 class="view-title">🏆 Zapisy na Zawody</h2>
+                    <p class="view-subtitle">Zgłoszenie trafi od razu do bazy zawodów i panelu trenera.</p>
+
+                    <div id="closed-zawody" class="closed-box" style="display:none;">
+                        <div style="font-size:38px;">🔒</div>
+                        <b>Zapisy na zawody są obecnie zamknięte</b>
+                        <div style="font-size:13px; color:var(--subtext);">Wróć, gdy trener ogłosi kolejny turniej.</div>
+                        <button type="button" class="btn-secondary" style="max-width:220px; margin-top:6px;" onclick="switchView('signup')">Wróć do Hub</button>
+                    </div>
+
+                    <form id="form-zawody" class="form-card" onsubmit="submitZawodyForm(event)">
+                        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off">
+                        <div class="hub-profile-bar" data-profile-bar style="display:none;"></div>
+
+                        <div class="form-hero">
+                            <span class="form-hero-label">Aktywny turniej</span>
+                            <span id="fz-event-title" class="form-hero-title">Spartakiada 06.12.2026r.</span>
+                            <span id="fz-event-note" class="form-hero-note"></span>
+                        </div>
+
+                        <div id="fz-turniej-field" class="field">
+                            <label>Turnieje, na które zapisujesz<span class="req-star">*</span></label>
+                            <div class="multi-dd" id="fz-turniej-dd">
+                                <button type="button" class="f-select multi-dd-btn placeholder" id="fz-turniej-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleTournamentMenu(event)">
+                                    <span id="fz-turniej-btn-label">— Wybierz turniej —</span>
+                                    <span class="multi-dd-caret">▾</span>
+                                </button>
+                                <div class="multi-dd-menu" id="fz-turniej-menu" role="listbox" aria-multiselectable="true"></div>
+                            </div>
+                            <div class="multi-dd-hint">Możesz zaznaczyć jeden lub kilka turniejów — każdy zapisze się osobno.</div>
+                        </div>
+
+                        <div class="field">
+                            <label for="fz-imie">Imię i Nazwisko zawodnika<span class="req-star">*</span></label>
+                            <input id="fz-imie" class="f-input" type="text" placeholder="np. Jan Kowalski" autocomplete="name" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Formuła startu<span class="req-star">*</span></label>
+                            <div class="tile-grid" id="fz-formula-group">
+                                <label class="tile-option selected"><input type="radio" name="fz-formula" value="Kumite" checked onchange="syncTiles(this)">🥊 Kumite</label>
+                                <label class="tile-option"><input type="radio" name="fz-formula" value="Kata" onchange="syncTiles(this)">🥋 Kata</label>
+                                <label class="tile-option"><input type="radio" name="fz-formula" value="Kumite, Kata" onchange="syncTiles(this)">🔥 Kumite + Kata</label>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="fz-dob-day">Data urodzenia<span class="req-star">*</span></label>
+                            <div class="dob-grid" id="fz-dob-grid">
+                                <input id="fz-dob-day" class="f-input" type="text" inputmode="numeric" maxlength="2" placeholder="Dzień" autocomplete="bday-day" oninput="onDobDayInput(this); syncDob('fz')">
+                                <select id="fz-dob-month" class="f-select" data-dob-month aria-label="Miesiąc urodzenia" onchange="syncDob('fz')"></select>
+                                <select id="fz-dob-year" class="f-select" data-dob-year aria-label="Rok urodzenia" onchange="syncDob('fz')"></select>
+                            </div>
+                            <input id="fz-dob" type="hidden">
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="fz-stopien">Stopień (pas)<span class="req-star">*</span></label>
+                                <select id="fz-stopien" class="f-select rank-select" required></select>
+                            </div>
+                            <div class="field">
+                                <label for="fz-waga">Aktualna waga (kg)<span class="req-star">*</span></label>
+                                <input id="fz-waga" class="f-input" type="number" step="0.1" min="15" max="160" placeholder="np. 42.5" required>
+                            </div>
+                        </div>
+                        <div class="field-hint" style="margin-top:-4px;">Kategorię wiekową i wagową ustala trener.</div>
+
+                        <div class="field">
+                            <label for="fz-telefon">Numer telefonu (rodzica lub pełnoletniego zawodnika)<span class="req-star">*</span></label>
+                            <input id="fz-telefon" class="f-input" type="tel" placeholder="np. 501 234 567" autocomplete="tel" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Czy zawodnik posiada ważne badanie lekarskie od lekarza sportowego?<span class="req-star">*</span></label>
+                            <div class="tile-grid">
+                                <label class="tile-option selected"><input type="radio" name="fz-badania" value="Tak" checked onchange="syncTiles(this); toggleMedWarning()">✅ Tak, ważne</label>
+                                <label class="tile-option"><input type="radio" name="fz-badania" value="Nie" onchange="syncTiles(this); toggleMedWarning()">⚠️ Nie / brak</label>
+                            </div>
+                            <div id="fz-med-warn" class="form-alert warn" style="margin-top:4px;">
+                                Przypomnienie: ważne badanie od lekarza sportowego jest wymagane do startu w turnieju. Skontaktuj się z trenerem.
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>Czy zawodnik ma własny transport na zawody?<span class="req-star">*</span></label>
+                            <div class="tile-grid">
+                                <label class="tile-option selected"><input type="radio" name="fz-transport" value="Tak" checked onchange="syncTiles(this); toggleTransportSeats()">🚗 Tak, własny</label>
+                                <label class="tile-option"><input type="radio" name="fz-transport" value="Nie" onchange="syncTiles(this); toggleTransportSeats()">🚌 Nie, potrzebuję</label>
+                            </div>
+                        </div>
+
+                        <div id="fz-seats-field" class="field" style="display:none;">
+                            <label for="fz-ile-osob">Ile osób trzeba przewieźć?<span class="req-star">*</span></label>
+                            <select id="fz-ile-osob" class="f-select">
+                                <option value="1 osoba">1 osoba (tylko zawodnik)</option>
+                                <option value="2 osoby">2 osoby (zawodnik + 1 opiekun)</option>
+                                <option value="3 osoby">3 osoby</option>
+                                <option value="4 osoby">4 osoby</option>
+                            </select>
+                        </div>
+
+                        <div class="remember-bar">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                <input type="checkbox" id="fz-remember" checked style="accent-color:var(--accent);"> Zapamiętaj moje dane na tym urządzeniu
+                            </label>
+                            <button type="button" onclick="clearSavedProfile()">Wyczyść</button>
+                        </div>
+
+                        <div id="fz-error" class="form-alert"></div>
+                        <button type="submit" id="fz-submit" class="btn-primary">🏆 Wyślij zgłoszenie na zawody</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PODSTRONA FORMULARZA 2: EGZAMIN -->
+            <div id="view-form-egzamin" class="view">
+                <div class="view-inner">
+                    <div class="form-back-row">
+                        <button type="button" class="back-btn" onclick="switchView('signup')">← Powrót do zgłoszeń</button>
+                    </div>
+                    <h2 class="view-title">🥋 Zgłoszenie na Egzamin</h2>
+                    <p class="view-subtitle">Zapisz się na najbliższą sesję egzaminacyjną na stopnie Kyu.</p>
+
+                    <div id="closed-egzamin" class="closed-box" style="display:none;">
+                        <div style="font-size:38px;">🔒</div>
+                        <b>Zapisy na egzamin są obecnie zamknięte</b>
+                        <div style="font-size:13px; color:var(--subtext);">Informację o kolejnej sesji ogłosi trener na treningach.</div>
+                        <button type="button" class="btn-secondary" style="max-width:220px; margin-top:6px;" onclick="switchView('signup')">Wróć do Hub</button>
+                    </div>
+
+                    <form id="form-egzamin" class="form-card" onsubmit="submitEgzaminForm(event)">
+                        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off">
+                        <div class="hub-profile-bar" data-profile-bar style="display:none;"></div>
+
+                        <div class="form-hero warn">
+                            <span class="form-hero-label">Sesja egzaminacyjna</span>
+                            <span id="fe-event-title" class="form-hero-title">Egzamin 17.12.2026r.</span>
+                            <span id="fe-event-note" class="form-hero-note">⚠️ Zgłoszenie należy wysyłać dopiero po uzyskaniu zgody trenera!</span>
+                        </div>
+
+                        <div id="fe-egzamin-field" class="field" style="display:none;">
+                            <label for="fe-egzamin">Wybierz sesję egzaminacyjną<span class="req-star">*</span></label>
+                            <select id="fe-egzamin" class="f-select" onchange="updateSelectedEventBanner('egzamin')" required></select>
+                        </div>
+
+                        <div class="field">
+                            <label for="fe-imie">Imię i Nazwisko zdającego<span class="req-star">*</span></label>
+                            <input id="fe-imie" class="f-input" type="text" placeholder="np. Jan Kowalski" autocomplete="name" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="fe-dob-day">Data urodzenia<span class="req-star">*</span></label>
+                            <div class="dob-grid" id="fe-dob-grid">
+                                <input id="fe-dob-day" class="f-input" type="text" inputmode="numeric" maxlength="2" placeholder="Dzień" autocomplete="bday-day" oninput="onDobDayInput(this); syncDob('fe')">
+                                <select id="fe-dob-month" class="f-select" data-dob-month aria-label="Miesiąc urodzenia" onchange="syncDob('fe')"></select>
+                                <select id="fe-dob-year" class="f-select" data-dob-year aria-label="Rok urodzenia" onchange="syncDob('fe')"></select>
+                            </div>
+                            <input id="fe-dob" type="hidden">
+                        </div>
+
+                        <div class="field">
+                            <label for="fe-stopien">Zdaję na stopień<span class="req-star">*</span></label>
+                            <select id="fe-stopien" class="f-select rank-select-exam" required></select>
+                        </div>
+
+                        <label class="consent-box">
+                            <input type="checkbox" id="fe-zgoda" required>
+                            <span>Potwierdzam, że <b>otrzymałem/am zgodę trenera</b> na przystąpienie do egzaminu na wybrany stopień.<span class="req-star">*</span></span>
+                        </label>
+
+                        <div class="remember-bar">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                <input type="checkbox" id="fe-remember" checked style="accent-color:var(--accent);"> Zapamiętaj moje dane na tym urządzeniu
+                            </label>
+                            <button type="button" onclick="clearSavedProfile()">Wyczyść</button>
+                        </div>
+
+                        <div id="fe-error" class="form-alert"></div>
+                        <button type="submit" id="fe-submit" class="btn-primary">🥋 Wyślij zgłoszenie na egzamin</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PODSTRONA FORMULARZA 3: ZAMÓWIENIA SPRZĘTU -->
+            <div id="view-form-zamowienia" class="view">
+                <div class="view-inner">
+                    <div class="form-back-row">
+                        <button type="button" class="back-btn" onclick="switchView('signup')">← Powrót do zgłoszeń</button>
+                    </div>
+                    <h2 class="view-title">🛍️ Zamówienia sprzętu</h2>
+                    <p class="view-subtitle">Zamów Karate-Gi (Basic lub Premium) oraz pasy. Zamówienie od razu pojawi się u trenera.</p>
+
+                    <div id="closed-zamowienia" class="closed-box" style="display:none;">
+                        <div style="font-size:38px;">🔒</div>
+                        <b>Zamówienia sprzętu są chwilowo wstrzymane</b>
+                        <div style="font-size:13px; color:var(--subtext);">Skontaktuj się z trenerem na zajęciach.</div>
+                        <button type="button" class="btn-secondary" style="max-width:220px; margin-top:6px;" onclick="switchView('signup')">Wróć do Hub</button>
+                    </div>
+
+                    <form id="form-zamowienia" class="form-card" onsubmit="submitZamowieniaForm(event)">
+                        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off">
+                        <div class="hub-profile-bar" data-profile-bar style="display:none;"></div>
+
+                        <div class="form-hero warn">
+                            <span class="form-hero-label">Informacja o płatności</span>
+                            <span class="form-hero-note" style="color:var(--text); font-weight:600;">💵 Płatność za stroje oraz pasy przyjmujemy wyłącznie w gotówce. Zamówienie jest realizowane dopiero po uregulowaniu płatności.</span>
+                            <span id="fo-deadline-note" class="form-hero-note" style="display:none; color:var(--accent); font-weight:800; margin-top:4px;"></span>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="fo-imie">Imię i Nazwisko<span class="req-star">*</span></label>
+                                <input id="fo-imie" class="f-input" type="text" placeholder="np. Jan Kowalski" autocomplete="name" required>
+                            </div>
+                            <div class="field">
+                                <label for="fo-telefon">Nr telefonu do kontaktu<span class="req-star">*</span></label>
+                                <input id="fo-telefon" class="f-input" type="tel" placeholder="np. 501 234 567" autocomplete="tel" required>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>Co zamawiasz? (możesz zaznaczyć kilka pozycji z oferty klubu)<span class="req-star">*</span></label>
+                            <div id="fo-products-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+                        </div>
+
+                        <div id="fo-summary" class="price-summary" style="display:none;">
+                            <span>Suma orientacyjna:</span>
+                            <span id="fo-total-price">0 zł</span>
+                        </div>
+
+                        <div class="remember-bar">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                <input type="checkbox" id="fo-remember" checked style="accent-color:var(--accent);"> Zapamiętaj moje dane na tym urządzeniu
+                            </label>
+                            <button type="button" onclick="clearSavedProfile()">Wyczyść</button>
+                        </div>
+
+                        <div id="fo-error" class="form-alert"></div>
+                        <button type="submit" id="fo-submit" class="btn-primary">🛍️ Złóż zamówienie</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PODSTRONA FORMULARZA 4: DANE KONTAKTOWE -->
+            <div id="view-form-kontakt" class="view">
+                <div class="view-inner">
+                    <div class="form-back-row">
+                        <button type="button" class="back-btn" onclick="switchView('signup')">← Powrót do zgłoszeń</button>
+                    </div>
+                    <h2 class="view-title">📞 Dane kontaktowe</h2>
+                    <p class="view-subtitle">Dodaj lub zaktualizuj numer telefonu i e-mail, aby otrzymywać informacje klubowe.</p>
+
+                    <div id="closed-kontakt" class="closed-box" style="display:none;">
+                        <div style="font-size:38px;">🔒</div>
+                        <b>Formularz kontaktowy jest chwilowo wyłączony</b>
+                        <div style="font-size:13px; color:var(--subtext);">Przekaż nowe dane bezpośrednio trenerowi.</div>
+                        <button type="button" class="btn-secondary" style="max-width:220px; margin-top:6px;" onclick="switchView('signup')">Wróć do Hub</button>
+                    </div>
+
+                    <form id="form-kontakt" class="form-card" onsubmit="submitKontaktForm(event)">
+                        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off">
+                        <div class="hub-profile-bar" data-profile-bar style="display:none;"></div>
+
+                        <div class="field">
+                            <label for="fk-imie">Imię i Nazwisko uczestnika zajęć<span class="req-star">*</span></label>
+                            <input id="fk-imie" class="f-input" type="text" placeholder="np. Jan Kowalski" autocomplete="name" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Kontakt do:<span class="req-star">*</span></label>
+                            <div class="tile-grid">
+                                <label class="tile-option selected"><input type="radio" name="fk-who" value="Rodzica" checked onchange="syncTiles(this); toggleParentField()">👨‍👩‍👧 Rodzica / Opiekuna</label>
+                                <label class="tile-option"><input type="radio" name="fk-who" value="Członka klubu" onchange="syncTiles(this); toggleParentField()">🥋 Członka klubu (pełnoletni)</label>
+                            </div>
+                        </div>
+
+                        <div id="fk-parent-field" class="field">
+                            <label for="fk-rodzic">Imię i Nazwisko Rodzica / Opiekuna Prawnego<span class="req-star">*</span></label>
+                            <input id="fk-rodzic" class="f-input" type="text" placeholder="np. Anna Kowalska">
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="fk-telefon">Numer telefonu<span class="req-star">*</span></label>
+                                <input id="fk-telefon" class="f-input" type="tel" placeholder="np. 501 234 567" autocomplete="tel" required>
+                            </div>
+                            <div class="field">
+                                <label for="fk-email">Adres e-mail<span class="req-star">*</span></label>
+                                <input id="fk-email" class="f-input" type="email" placeholder="np. jan@poczta.pl" autocomplete="email" required>
+                            </div>
+                        </div>
+
+                        <label class="consent-box">
+                            <input type="checkbox" id="fk-zgoda" required>
+                            <span>Wyrażam zgodę na przetwarzanie podanych danych kontaktowych przez Klub Karate Kyokushin SHODAN w celach organizacyjnych i informacyjnych.<span class="req-star">*</span></span>
+                        </label>
+
+                        <div class="remember-bar">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                                <input type="checkbox" id="fk-remember" checked style="accent-color:var(--accent);"> Zapamiętaj moje dane na tym urządzeniu
+                            </label>
+                            <button type="button" onclick="clearSavedProfile()">Wyczyść</button>
+                        </div>
+
+                        <div id="fk-error" class="form-alert"></div>
+                        <button type="submit" id="fk-submit" class="btn-primary">📞 Wyślij dane kontaktowe</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- EKRAN POTWIERDZENIA WYSŁANIA FORMULARZA -->
+            <div id="view-form-success" class="view">
+                <div class="view-inner">
+                    <div class="success-box">
+                        <div class="success-icon">✅</div>
+                        <h2 id="success-title" style="font-size:21px; font-weight:900;">Zgłoszenie wysłane!</h2>
+                        <p id="success-subtitle" style="font-size:13.5px; color:var(--subtext);">Twoje dane trafiły bezpośrednio do bazy klubu i są już widoczne u trenera.</p>
+                        <div id="success-ref" class="hub-badge open" style="font-size:12px;"></div>
+                        <div id="success-summary" class="success-summary"></div>
+                        <button type="button" class="btn-primary" onclick="switchView('signup')">← Wróć do Strefy Zgłoszeń</button>
                     </div>
                 </div>
             </div>
@@ -881,6 +1662,20 @@
         </div>
     </div>
 
+    <!-- MODAL PODGLĄDU TABELI ROZMIARÓW -->
+    <div id="sizechart-modal" class="modal-overlay" onclick="if(event.target===this) closeSizeChart()">
+        <div class="sizechart-modal-box">
+            <div class="trainer-header" style="padding-bottom:10px;">
+                <div id="sizechart-modal-title" class="trainer-title">📏 Tabela rozmiarów</div>
+                <button type="button" class="trainer-close" onclick="closeSizeChart()">✕</button>
+            </div>
+            <div class="sizechart-modal-body">
+                <img id="sizechart-modal-img" src="" alt="Tabela rozmiarów">
+            </div>
+            <div style="text-align:center; font-size:11.5px; color:var(--subtext);">Wymiary A i B podane są w centymetrach (cm).</div>
+        </div>
+    </div>
+
     <!-- MODAL TRYBU LICZENIA KATA -->
     <div id="kata-trainer-overlay" class="modal-overlay" onclick="if(event.target===this) closeKataTrainer()">
         <div class="trainer-modal">
@@ -891,7 +1686,7 @@
             <div class="trainer-progress-bar">
                 <div id="trainer-progress" class="trainer-progress-fill"></div>
             </div>
-            <div class="trainer-step-box">
+            <div class="trainer-step-box" id="trainer-step-box">
                 <div id="trainer-step-counter" class="trainer-count-badge">KROK 1 / 20</div>
                 <div id="trainer-step-command" class="trainer-command">Ichi</div>
                 <div id="trainer-step-desc" class="trainer-movement">Opis ruchu...</div>
@@ -900,6 +1695,8 @@
                 <button id="trainer-prev-btn" class="trainer-nav-btn" onclick="changeTrainerStep(-1)">◀ Poprzedni</button>
                 <button id="trainer-next-btn" class="trainer-nav-btn primary" onclick="changeTrainerStep(1)">Następny ▶</button>
             </div>
+            <button id="trainer-speak-btn" class="trainer-nav-btn" onclick="speakTrainerStep()">🔊 Czytaj krok</button>
+            <div style="text-align:center; font-size:11px; color:var(--subtext);">Przesuń palcem w lewo / prawo, aby zmienić krok</div>
         </div>
     </div>
 
@@ -919,6 +1716,1214 @@
     </nav>
 
     <script>
+        // --- KONFIGURACJA POŁĄCZENIA Z APPS SCRIPT ---
+        const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyP8HDAmRxFgmBRohVd1OaEoKp9wfDN4GM5Vt3rfrzztLzoC6lV8Rdf7OfWtvN-VWc/exec";
+        const PROFILE_STORAGE_KEY = "shodan_hub_saved_profile";
+
+        function resolveScriptUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const apiParam = (params.get('api') || '').trim();
+                if (apiParam && apiParam.startsWith('https://script.google.com/')) return apiParam;
+                // Ta sama przeglądarka co Manager: bierzemy adres testowy wybrany w ⚙️
+                const saved = (localStorage.getItem('sh_custom_script_url') || '').trim();
+                if (saved && saved.startsWith('https://script.google.com/')) return saved;
+            } catch (e) {}
+            return DEFAULT_SCRIPT_URL;
+        }
+        const SCRIPT_URL = resolveScriptUrl();
+        if (SCRIPT_URL !== DEFAULT_SCRIPT_URL) {
+            const testBanner = document.getElementById('hub-test-banner');
+            if (testBanner) testBanner.classList.add('visible');
+        }
+
+        // Domyślna konfiguracja formularzy (aktualizowana z serwera przy starcie)
+        let publicConfig = {
+            forms: {
+                zawody: {
+                    active: true,
+                    eventName: 'Spartakiada 06.12.2026r.',
+                    note: 'Formularz rejestracji na turnieje',
+                    deadline: '',
+                    events: [{ id: 't_default', name: 'Spartakiada 06.12.2026r.', active: true, deadline: '' }]
+                },
+                egzamin: {
+                    active: true,
+                    eventName: 'Egzamin 17.12.2026r.',
+                    note: 'UWAGA: Zgłoszenie dopiero po zgodzie trenera!',
+                    deadline: '',
+                    events: [{ id: 'e_default', name: 'Egzamin 17.12.2026r.', active: true, deadline: '' }]
+                },
+                zamowienia: {
+                    active: true,
+                    eventName: 'Karate-Gi i pasy',
+                    note: 'Wybierz sprzęt klubowy — zamówienie trafi od razu do trenera',
+                    deadline: '',
+                    products: [
+                        { id: 'basic', kind: 'basic', name: 'Karate - Gi Basic', desc: 'Gramatura 9 oz, wzmocniony kołnierz, spodnie z gumką i sznurkiem, haft kanji', price: 180, active: true, variants: ['100 cm','110 cm','120 cm','130 cm','140 cm','150 cm','160 cm','170 cm','180 cm','190 cm','200 cm'], sizeChart: 'sizechart-basic.png' },
+                        { id: 'premium', kind: 'premium', name: 'Karate - Gi Premium', desc: 'Bawełna premium: bluza 12 oz, spodnie 10 oz ze sznurkiem, hafty najwyższej jakości', price: 400, active: true, variants: ['XS','S','M','L','XL','XXL'], sizeChart: 'sizechart-premium.png' },
+                        { id: 'belt', kind: 'belt', name: 'Pas (Obi)', desc: 'Wybierz kolor i długość pasa (200–320 cm)', price: 50, active: true, colors: ['Biały','Pomarańczowy','Niebieski','Żółty','Zielony','Brązowy','Czarny'], variants: ['200 cm','220 cm','240 cm','260 cm','280 cm','300 cm','320 cm'], sizeChart: '' }
+                    ]
+                },
+                kontakt: { active: true, eventName: 'Dane kontaktowe', note: 'Aktualizacja numeru telefonu i e-maila', deadline: '' }
+            }
+        };
+
+        const RANKS_ALL = [
+            "Biały pas",
+            "10 Kyu", "10.1 Kyu", "10.2 Kyu",
+            "9 Kyu", "9.1 Kyu", "9.2 Kyu",
+            "8 Kyu", "8.1 Kyu", "8.2 Kyu",
+            "7 Kyu", "7.1 Kyu", "7.2 Kyu",
+            "6 Kyu", "6.1 Kyu", "6.2 Kyu",
+            "5 Kyu", "5.1 Kyu", "5.2 Kyu",
+            "4 Kyu", "4.1 Kyu", "4.2 Kyu",
+            "3 Kyu", "3.1 Kyu", "3.2 Kyu",
+            "2 Kyu", "2.1 Kyu", "2.2 Kyu",
+            "1 Kyu", "1.1 Kyu", "1.2 Kyu",
+            "1 Dan", "2 Dan", "3 Dan"
+        ];
+
+        function esc(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function formatDatePL(isoDate) {
+            if (!isoDate) return '';
+            const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+            return String(isoDate);
+        }
+
+        // --- DATA URODZENIA: DZIEŃ + LISTA MIESIĘCY + LISTA LAT ---
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function initDobPickers() {
+            const months = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
+                'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+            const monthOpts = '<option value="">Miesiąc</option>' +
+                months.map((name, i) => `<option value="${pad2(i + 1)}">${name}</option>`).join('');
+            document.querySelectorAll('select[data-dob-month]').forEach(sel => {
+                sel.innerHTML = monthOpts;
+            });
+
+            const nowYear = new Date().getFullYear();
+            let yearOpts = '<option value="">Rok</option>';
+            for (let y = nowYear; y >= 1920; y--) {
+                yearOpts += `<option value="${y}">${y}</option>`;
+            }
+            document.querySelectorAll('select[data-dob-year]').forEach(sel => {
+                sel.innerHTML = yearOpts;
+            });
+        }
+
+        function onDobDayInput(el) {
+            const digits = String(el.value || '').replace(/\D/g, '').slice(0, 2);
+            if (el.value !== digits) el.value = digits;
+        }
+
+        function syncDob(prefix) {
+            const dayEl = document.getElementById(prefix + '-dob-day');
+            const monthEl = document.getElementById(prefix + '-dob-month');
+            const yearEl = document.getElementById(prefix + '-dob-year');
+            const hidden = document.getElementById(prefix + '-dob');
+            const grid = document.getElementById(prefix + '-dob-grid');
+            if (!dayEl || !monthEl || !yearEl || !hidden) return;
+
+            const d = parseInt(dayEl.value, 10);
+            const m = parseInt(monthEl.value, 10);
+            const y = parseInt(yearEl.value, 10);
+            let iso = '';
+            if (d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= 2100) {
+                const dt = new Date(Date.UTC(y, m - 1, d));
+                if (dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d) {
+                    iso = `${y}-${pad2(m)}-${pad2(d)}`;
+                }
+            }
+            hidden.value = iso;
+            if (grid) grid.classList.remove('invalid');
+        }
+
+        function setDobFields(prefix, iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+            if (!m) { clearDob(prefix); return; }
+            const dayEl = document.getElementById(prefix + '-dob-day');
+            const monthEl = document.getElementById(prefix + '-dob-month');
+            const yearEl = document.getElementById(prefix + '-dob-year');
+            const hidden = document.getElementById(prefix + '-dob');
+            if (!dayEl || !monthEl || !yearEl || !hidden) return;
+            dayEl.value = String(parseInt(m[3], 10));
+            monthEl.value = m[2];
+            yearEl.value = m[1];
+            hidden.value = `${m[1]}-${m[2]}-${m[3]}`;
+        }
+
+        function clearDob(prefix) {
+            ['-dob-day', '-dob-month', '-dob-year', '-dob'].forEach(suffix => {
+                const el = document.getElementById(prefix + suffix);
+                if (el) el.value = '';
+            });
+        }
+
+        function isDobEmpty(prefix) {
+            return !document.getElementById(prefix + '-dob-day').value &&
+                !document.getElementById(prefix + '-dob-month').value &&
+                !document.getElementById(prefix + '-dob-year').value;
+        }
+
+        function setDobInvalid(prefix, invalid) {
+            const grid = document.getElementById(prefix + '-dob-grid');
+            if (grid) grid.classList.toggle('invalid', !!invalid);
+        }
+
+        // --- INICJALIZACJA LIST STOPNI ---
+        function initFormRankSelects() {
+            const allOpts = RANKS_ALL.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+            document.querySelectorAll('.rank-select').forEach(sel => { sel.innerHTML = allOpts; });
+
+            const seniorOpts = ["10 Kyu","9 Kyu","8 Kyu","7 Kyu","6 Kyu","5 Kyu","4 Kyu","3 Kyu","2 Kyu","1 Kyu","1 Dan","2 Dan"]
+                .map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+            const juniorOpts = ["10.1 Kyu","10.2 Kyu","9.1 Kyu","9.2 Kyu","8.1 Kyu","8.2 Kyu","7.1 Kyu","7.2 Kyu","6.1 Kyu","6.2 Kyu","5.1 Kyu","5.2 Kyu","4.1 Kyu","4.2 Kyu","3.1 Kyu","3.2 Kyu","2.1 Kyu","2.2 Kyu","1.1 Kyu","1.2 Kyu"]
+                .map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+            document.querySelectorAll('.rank-select-exam').forEach(sel => {
+                sel.innerHTML = `<option value="">-- Wybierz stopień --</option><optgroup label="Seniorzy (+16 lat)">${seniorOpts}</optgroup><optgroup label="Juniorzy (-16 lat)">${juniorOpts}</optgroup>`;
+            });
+        }
+
+        // --- POBIERANIE PUBLICZNEJ KONFIGURACJI FORMULARZY Z SERWERA ---
+        async function loadPublicConfig() {
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 12000);
+                const res = await fetch(`${SCRIPT_URL}?action=getPublicConfig&_=${Date.now()}`, { signal: ctrl.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.ok && data.forms) {
+                    publicConfig.forms = { ...publicConfig.forms, ...data.forms };
+                    if (data.prices) publicConfig.prices = { ...publicConfig.prices, ...data.prices };
+                    applyPublicConfigToUI();
+                }
+            } catch (e) {
+                // Jeśli serwer jest jeszcze w wersji v1 — działają sensowne wartości domyślne.
+            }
+        }
+
+        // --- TERMINY (DEADLINE) I ODLICZANIE ---
+        function parseDeadlineEnd(dlStr) {
+            const s = String(dlStr || '').trim();
+            if (!s) return null;
+            let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+            if (m) {
+                const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 23, 59, 59, 999);
+                return isNaN(d.getTime()) ? null : d;
+            }
+            m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})r?\.?$/i.exec(s);
+            if (m) {
+                const d = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10), 23, 59, 59, 999);
+                return isNaN(d.getTime()) ? null : d;
+            }
+            return null;
+        }
+
+        function isDeadlinePassed(dlStr) {
+            const end = parseDeadlineEnd(dlStr);
+            if (!end) return false;
+            return Date.now() > end.getTime();
+        }
+
+        function getDeadlineInfo(dlStr) {
+            const raw = String(dlStr || '').trim();
+            if (!raw) return null;
+            const end = parseDeadlineEnd(raw);
+            if (!end) return { raw, dateLabel: raw, passed: false, countdown: '' };
+            const dd = String(end.getDate()).padStart(2, '0');
+            const mm = String(end.getMonth() + 1).padStart(2, '0');
+            const yyyy = end.getFullYear();
+            const dateLabel = `${dd}.${mm}.${yyyy}`;
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const endDayStart = new Date(yyyy, end.getMonth(), end.getDate()).getTime();
+            const diffDays = Math.round((endDayStart - todayStart) / 86400000);
+            if (diffDays < 0 || Date.now() > end.getTime()) {
+                return { raw, dateLabel, passed: true, countdown: '🔒 Po terminie' };
+            }
+            if (diffDays === 0) return { raw, dateLabel, passed: false, countdown: '⏰ Ostatni dzień (dziś!)' };
+            if (diffDays === 1) return { raw, dateLabel, passed: false, countdown: '⏳ Został 1 dzień' };
+            if (diffDays <= 4) return { raw, dateLabel, passed: false, countdown: `⏳ Zostały ${diffDays} dni` };
+            return { raw, dateLabel, passed: false, countdown: `⏳ Zostało ${diffDays} dni` };
+        }
+
+        function formatDeadlineText(dlStr) {
+            const info = getDeadlineInfo(dlStr);
+            if (!info) return '';
+            return info.countdown ? `do ${info.dateLabel} · ${info.countdown}` : `do ${info.dateLabel}`;
+        }
+
+        function getActiveEvents(formKey) {
+            const cfg = (publicConfig.forms && publicConfig.forms[formKey]) || {};
+            if (Array.isArray(cfg.events)) {
+                return cfg.events.filter(ev => ev && ev.active !== false && String(ev.name || '').trim() && !isDeadlinePassed(ev.deadline));
+            }
+            if (cfg.eventName && !isDeadlinePassed(cfg.deadline)) return [{ id: formKey + '_1', name: cfg.eventName, active: true, deadline: cfg.deadline || '' }];
+            return [];
+        }
+
+        function getActiveProducts() {
+            const cfg = (publicConfig.forms && publicConfig.forms.zamowienia) || {};
+            if (Array.isArray(cfg.products)) {
+                return cfg.products.filter(p => p && p.active !== false && String(p.name || '').trim());
+            }
+            return [];
+        }
+
+        // --- WYBÓR TURNIEJÓW (wielokrotny, lista rozwijana z checkboxami) ---
+        const selectedTournaments = new Set();
+
+        function renderTournamentPicker() {
+            const events = getActiveEvents('zawody');
+            const menu = document.getElementById('fz-turniej-menu');
+            const field = document.getElementById('fz-turniej-field');
+            if (!menu) return;
+
+            // Usuwamy zaznaczenia turniejów, które trener wyłączył lub usunął
+            [...selectedTournaments].forEach(n => {
+                if (!events.some(ev => ev.name === n)) selectedTournaments.delete(n);
+            });
+
+            menu.innerHTML = events.length
+                ? events.map(ev => {
+                    const dlTxt = formatDeadlineText(ev.deadline);
+                    return `
+                    <label class="multi-dd-opt">
+                        <input type="checkbox" value="${esc(ev.name)}" ${selectedTournaments.has(ev.name) ? 'checked' : ''} onchange="onTournamentToggle(this)">
+                        <span>${esc(ev.name)}${dlTxt ? ` <small>(${esc(dlTxt)})</small>` : ''}</span>
+                    </label>`;
+                }).join('')
+                : '<div style="padding:10px; font-size:13px; color:var(--subtext);">Brak aktywnych turniejów.</div>';
+
+            if (field) field.style.display = events.length > 0 ? 'flex' : 'none';
+            updateTournamentButtonLabel();
+            updateSelectedEventBanner('zawody');
+        }
+
+        function updateTournamentButtonLabel() {
+            const btn = document.getElementById('fz-turniej-btn');
+            const label = document.getElementById('fz-turniej-btn-label');
+            if (!btn || !label) return;
+            const names = [...selectedTournaments];
+            if (names.length === 0) {
+                btn.classList.add('placeholder');
+                label.textContent = '— Wybierz turniej —';
+            } else {
+                btn.classList.remove('placeholder');
+                label.textContent = names.length === 1 ? names[0] : `${names.length} turnieje: ${names.join(' + ')}`;
+                const dd = document.getElementById('fz-turniej-dd');
+                if (dd) dd.classList.remove('invalid');
+            }
+        }
+
+        function onTournamentToggle(cb) {
+            if (!cb) return;
+            if (cb.checked) selectedTournaments.add(cb.value);
+            else selectedTournaments.delete(cb.value);
+            updateTournamentButtonLabel();
+            updateSelectedEventBanner('zawody');
+        }
+
+        function toggleTournamentMenu(ev) {
+            if (ev) ev.stopPropagation();
+            const dd = document.getElementById('fz-turniej-dd');
+            const btn = document.getElementById('fz-turniej-btn');
+            if (!dd) return;
+            const willOpen = !dd.classList.contains('open');
+            dd.classList.toggle('open', willOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function closeTournamentMenu() {
+            const dd = document.getElementById('fz-turniej-dd');
+            const btn = document.getElementById('fz-turniej-btn');
+            if (dd) dd.classList.remove('open');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (ev) => {
+            const dd = document.getElementById('fz-turniej-dd');
+            if (dd && dd.classList.contains('open') && !dd.contains(ev.target)) closeTournamentMenu();
+        });
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') closeTournamentMenu();
+        });
+
+        function updateSelectedEventBanner(formKey) {
+            const events = getActiveEvents(formKey);
+            const cfg = (publicConfig.forms && publicConfig.forms[formKey]) || {};
+            const titleEl = document.getElementById(formKey === 'zawody' ? 'fz-event-title' : 'fe-event-title');
+            const noteEl = document.getElementById(formKey === 'zawody' ? 'fz-event-note' : 'fe-event-note');
+
+            let title = '';
+            let deadlines = [];
+
+            if (formKey === 'zawody') {
+                const names = [...selectedTournaments].filter(n => events.some(ev => ev.name === n));
+                if (names.length === 0) title = 'Wybierz turniej z listy';
+                else if (names.length === 1) title = names[0];
+                else title = `${names.length} turnieje: ${names.join(' + ')}`;
+                deadlines = events
+                    .filter(ev => names.includes(ev.name) && (ev.deadline || cfg.deadline))
+                    .map(ev => `${ev.name}: ${formatDeadlineText(ev.deadline || cfg.deadline)}`);
+                if (deadlines.length === 0 && cfg.deadline) {
+                    deadlines = [formatDeadlineText(cfg.deadline)];
+                }
+            } else {
+                const sel = document.getElementById('fe-egzamin');
+                const chosenName = sel ? sel.value : (events[0] ? events[0].name : '');
+                const ev = events.find(x => x.name === chosenName) || events[0];
+                title = ev ? ev.name : (cfg.eventName || 'Wydarzenie');
+                const dl = (ev && ev.deadline) || cfg.deadline || '';
+                if (dl) deadlines = [formatDeadlineText(dl)];
+            }
+
+            if (titleEl) titleEl.innerText = title;
+            const defaultNote = formKey === 'egzamin' ? '⚠️ Zgłoszenie dopiero po zgodzie trenera!' : '';
+            if (noteEl) noteEl.innerText = [cfg.note || defaultNote, deadlines.join(' · ')].filter(Boolean).join(' · ');
+        }
+
+        function renderEventSelector(formKey) {
+            if (formKey === 'zawody') {
+                renderTournamentPicker();
+                return;
+            }
+
+            const events = getActiveEvents(formKey);
+            const fieldEl = document.getElementById('fe-egzamin-field');
+            const selEl = document.getElementById('fe-egzamin');
+            if (!selEl) return;
+
+            const prev = selEl.value;
+            selEl.innerHTML = events.map(ev => {
+                const dlTxt = formatDeadlineText(ev.deadline);
+                const label = ev.name + (dlTxt ? ` (${dlTxt})` : '');
+                return `<option value="${esc(ev.name)}" ${prev === ev.name ? 'selected' : ''}>${esc(label)}</option>`;
+            }).join('');
+            if (events.length > 0 && !selEl.value) selEl.value = events[0].name;
+
+            if (fieldEl) fieldEl.style.display = events.length > 1 ? 'flex' : 'none';
+            updateSelectedEventBanner(formKey);
+        }
+
+        function resolveProductSizeChart(p) {
+            if (p && p.sizeChart && String(p.sizeChart).trim()) return String(p.sizeChart).trim();
+            if (p && p.kind === 'basic') return 'sizechart-basic.png';
+            if (p && p.kind === 'premium') return 'sizechart-premium.png';
+            return '';
+        }
+
+        function openSizeChart(title, imgUrl) {
+            if (!imgUrl) return;
+            const modal = document.getElementById('sizechart-modal');
+            const img = document.getElementById('sizechart-modal-img');
+            const titleEl = document.getElementById('sizechart-modal-title');
+            if (titleEl) titleEl.innerText = '📏 Tabela rozmiarów — ' + title;
+            if (img) img.src = imgUrl;
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeSizeChart() {
+            const modal = document.getElementById('sizechart-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        const DEFAULT_BASIC_SIZES = ['100 cm','110 cm','120 cm','130 cm','140 cm','150 cm','160 cm','170 cm','180 cm','190 cm','200 cm'];
+        const DEFAULT_PREMIUM_SIZES = ['XS','S','M','L','XL','XXL'];
+        const DEFAULT_BELT_COLORS = ['Biały','Pomarańczowy','Niebieski','Żółty','Zielony','Brązowy','Czarny'];
+        const DEFAULT_BELT_SIZES = ['200 cm','220 cm','240 cm','260 cm','280 cm','300 cm','320 cm'];
+
+        function getProductColors(p) {
+            if (Array.isArray(p.colors) && p.colors.length > 0) return p.colors;
+            if (p.kind === 'belt') return DEFAULT_BELT_COLORS;
+            return [];
+        }
+
+        function getProductVariants(p) {
+            if (Array.isArray(p.variants) && p.variants.length > 0) return p.variants;
+            if (p.kind === 'basic') return DEFAULT_BASIC_SIZES;
+            if (p.kind === 'premium') return DEFAULT_PREMIUM_SIZES;
+            if (p.kind === 'belt') return DEFAULT_BELT_SIZES;
+            return [];
+        }
+
+        function renderHubProductsCatalog() {
+            const container = document.getElementById('fo-products-list');
+            if (!container) return;
+            const products = getActiveProducts();
+            if (products.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:var(--subtext); font-size:13px; padding:12px;">Brak dostępnych produktów w ofercie.</div>';
+                updateOrderBuilder();
+                return;
+            }
+
+            container.innerHTML = products.map((p, idx) => {
+                const pid = String(p.id || ('p_' + idx));
+                const priceNum = Number(p.price || 0);
+                const priceTxt = priceNum > 0 ? `${priceNum} zł` : 'Do wyceny';
+                const colors = getProductColors(p);
+                const variants = getProductVariants(p);
+                const hasColors = colors.length > 0;
+                const hasVariants = variants.length > 0;
+                const icon = p.kind === 'belt' ? '🎗️' : (p.kind === 'basic' || p.kind === 'premium' ? '🥋' : '📦');
+                const chartUrl = resolveProductSizeChart(p);
+                const safeTitleAttr = esc(p.name).replace(/'/g, '&#39;');
+                const safeUrlAttr = esc(chartUrl).replace(/'/g, '&#39;');
+
+                const chartBlock = chartUrl ? `
+                    <div class="sizechart-row">
+                        <span style="font-size:12px; font-weight:700; color:var(--text);">Nie wiesz jaki rozmiar wybrać?</span>
+                        <button type="button" class="sizechart-btn" onclick="openSizeChart('${safeTitleAttr}', '${safeUrlAttr}')">📏 Powiększ tabelę rozmiarów</button>
+                    </div>
+                    <div class="sizechart-preview-wrap" onclick="openSizeChart('${safeTitleAttr}', '${safeUrlAttr}')">
+                        <img src="${esc(chartUrl)}" alt="Tabela rozmiarów ${esc(p.name)}" loading="lazy">
+                        <div class="sizechart-preview-hint">🔍 Kliknij tabelę, aby powiększyć wymiary (A, B w cm)</div>
+                    </div>` : '';
+
+                const colorLabel = p.kind === 'belt' ? 'Kolor pasa' : 'Kolor';
+                const sizeLabel = p.kind === 'belt' ? 'Rozmiar (długość) pasa' : (p.kind === 'basic' ? 'Rozmiar Karate-Gi Basic' : (p.kind === 'premium' ? 'Rozmiar Karate-Gi Premium' : 'Rozmiar / wariant'));
+
+                let detailsHtml = '';
+                if (hasColors && hasVariants) {
+                    detailsHtml = `
+                        <div class="product-details">
+                            ${chartBlock}
+                            <div class="field-row">
+                                <div class="field">
+                                    <label style="font-size:12px;">${esc(colorLabel)}<span class="req-star">*</span></label>
+                                    <select class="f-select fo-prod-color" data-pid="${esc(pid)}" onchange="this.classList.remove('invalid'); updateOrderBuilder()">
+                                        <option value="">-- Wybierz kolor (wymagane) --</option>
+                                        ${colors.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label style="font-size:12px;">${esc(sizeLabel)}<span class="req-star">*</span></label>
+                                    <select class="f-select fo-prod-variant" data-pid="${esc(pid)}" onchange="this.classList.remove('invalid'); updateOrderBuilder()">
+                                        <option value="">-- Wybierz rozmiar (wymagane) --</option>
+                                        ${variants.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>`;
+                } else if (hasVariants) {
+                    detailsHtml = `
+                        <div class="product-details">
+                            ${chartBlock}
+                            <label style="font-size:12px;">${esc(sizeLabel)}<span class="req-star">*</span></label>
+                            <select class="f-select fo-prod-variant" data-pid="${esc(pid)}" onchange="this.classList.remove('invalid'); updateOrderBuilder()">
+                                <option value="">-- Wybierz rozmiar (wymagane) --</option>
+                                ${variants.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}
+                            </select>
+                        </div>`;
+                } else if (hasColors) {
+                    detailsHtml = `
+                        <div class="product-details">
+                            ${chartBlock}
+                            <label style="font-size:12px;">${esc(colorLabel)}<span class="req-star">*</span></label>
+                            <select class="f-select fo-prod-color" data-pid="${esc(pid)}" onchange="this.classList.remove('invalid'); updateOrderBuilder()">
+                                <option value="">-- Wybierz kolor (wymagane) --</option>
+                                ${colors.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+                            </select>
+                        </div>`;
+                } else if (chartBlock) {
+                    detailsHtml = `<div class="product-details">${chartBlock}</div>`;
+                }
+
+                return `
+                    <div class="product-box" data-prod-box="${esc(pid)}">
+                        <label class="product-head">
+                            <span class="product-head-left">
+                                <input type="checkbox" class="fo-prod-check" data-pid="${esc(pid)}" data-price="${priceNum}" onchange="updateOrderBuilder()">
+                                <span>
+                                    <b>${icon} ${esc(p.name)}</b>
+                                    ${p.desc ? `<br><span style="font-size:11.5px; color:var(--subtext);">${esc(p.desc)}</span>` : ''}
+                                </span>
+                            </span>
+                            <span class="product-price">${esc(priceTxt)}</span>
+                        </label>
+                        ${detailsHtml}
+                    </div>`;
+            }).join('');
+
+            updateOrderBuilder();
+        }
+
+        function isFormOpen(key) {
+            const cfg = (publicConfig.forms && publicConfig.forms[key]) || {};
+            if (!cfg.active) return false;
+            if (cfg.closedByDeadline || isDeadlinePassed(cfg.deadline)) return false;
+            if (key === 'zawody' || key === 'egzamin') return getActiveEvents(key).length > 0;
+            if (key === 'zamowienia') return getActiveProducts().length > 0;
+            return true;
+        }
+
+        function setFormControlsDisabled(formEl, disabled) {
+            if (!formEl) return;
+            formEl.querySelectorAll('input, select, textarea, button').forEach(el => {
+                if (el.classList.contains('hp-field')) return;
+                el.disabled = !!disabled;
+            });
+        }
+
+        function applyPublicConfigToUI() {
+            const forms = publicConfig.forms || {};
+            ['zawody', 'egzamin', 'zamowienia', 'kontakt'].forEach(key => {
+                const cfg = forms[key] || { active: true };
+                const card = document.getElementById('card-' + key);
+                const badge = document.getElementById('badge-' + key);
+                const desc = document.getElementById('desc-' + key);
+                const evBadge = document.getElementById('event-' + key);
+                const arrow = card ? card.querySelector('.hub-card-arrow') : null;
+
+                const isOpen = isFormOpen(key);
+                const byDeadline = !!(cfg.closedByDeadline || isDeadlinePassed(cfg.deadline));
+                if (key === 'zawody' || key === 'egzamin') {
+                    const evs = getActiveEvents(key);
+                    if (evBadge) {
+                        if (isOpen && evs.length > 0) {
+                            evBadge.style.display = 'inline-flex';
+                            const dl0 = evs[0].deadline || cfg.deadline || '';
+                            const dlTxt = formatDeadlineText(dl0);
+                            const label = evs.length === 1
+                                ? evs[0].name + (dlTxt ? ' · ' + dlTxt : '')
+                                : `${evs.length} aktywne terminy do wyboru`;
+                            evBadge.innerText = '📅 ' + label;
+                        } else {
+                            evBadge.style.display = 'none';
+                        }
+                    }
+                } else if (key === 'zamowienia') {
+                    const prods = getActiveProducts();
+                    if (desc) {
+                        desc.innerText = cfg.note || prods.map(p => `${p.name}${p.price > 0 ? ' (' + p.price + ' zł)' : ''}`).join(' · ');
+                    }
+                    const dlTxt = formatDeadlineText(cfg.deadline);
+                    if (evBadge) {
+                        if (isOpen && dlTxt) {
+                            evBadge.style.display = 'inline-flex';
+                            evBadge.innerText = '📅 Zamówienia ' + dlTxt;
+                        } else {
+                            evBadge.style.display = 'none';
+                        }
+                    }
+                    const foDl = document.getElementById('fo-deadline-note');
+                    if (foDl) {
+                        if (dlTxt) {
+                            foDl.style.display = 'block';
+                            foDl.innerText = '📅 Zamówienia przyjmujemy ' + dlTxt;
+                        } else {
+                            foDl.style.display = 'none';
+                        }
+                    }
+                } else {
+                    if (desc && cfg.note) desc.innerText = cfg.note;
+                    if (evBadge) {
+                        const dlTxt = formatDeadlineText(cfg.deadline);
+                        if (isOpen && dlTxt) {
+                            evBadge.style.display = 'inline-flex';
+                            evBadge.innerText = '📅 ' + dlTxt;
+                        } else {
+                            evBadge.style.display = 'none';
+                        }
+                    }
+                }
+
+                if (card) {
+                    card.classList.toggle('closed', !isOpen);
+                    card.disabled = !isOpen;
+                    card.setAttribute('aria-disabled', String(!isOpen));
+                }
+                if (arrow) {
+                    arrow.innerText = isOpen ? '›' : '🔒';
+                    arrow.style.fontSize = isOpen ? '22px' : '16px';
+                }
+                if (badge) {
+                    badge.className = 'hub-badge ' + (isOpen ? 'open' : 'closed');
+                    badge.innerText = isOpen ? 'Otwarte' : (byDeadline ? '🔒 Po terminie' : '🔒 Wyłączony');
+                }
+                if ((key === 'zawody' || key === 'egzamin') && desc && cfg.note) desc.innerText = cfg.note;
+
+                const formEl = document.getElementById('form-' + key);
+                const closedEl = document.getElementById('closed-' + key);
+                if (formEl && closedEl) {
+                    formEl.style.display = isOpen ? 'flex' : 'none';
+                    closedEl.style.display = isOpen ? 'none' : 'flex';
+                    setFormControlsDisabled(formEl, !isOpen);
+                }
+            });
+
+            renderEventSelector('zawody');
+            renderEventSelector('egzamin');
+            renderHubProductsCatalog();
+        }
+
+        // --- ZAPAMIĘTYWANIE DANYCH NA URZĄDZENIU RODZICA / KLUBOWICZA (WIELE PROFILI + HISTORIA) ---
+        const PROFILES_LIST_KEY = 'shodan_hub_profiles_v1';
+        const HISTORY_STORAGE_KEY = 'shodan_hub_history_v1';
+
+        function loadProfilesState() {
+            try {
+                const raw = localStorage.getItem(PROFILES_LIST_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.profiles)) return parsed;
+                }
+                // Migracja z pojedynczego starego profilu
+                const legacyRaw = localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (legacyRaw) {
+                    const leg = JSON.parse(legacyRaw);
+                    if (leg && leg.imie) {
+                        const state = { activeId: 'p_1', profiles: [{ id: 'p_1', ...leg }] };
+                        localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(state));
+                        return state;
+                    }
+                }
+            } catch (e) {}
+            return { activeId: '', profiles: [] };
+        }
+
+        function saveProfilesState(state) {
+            try {
+                localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(state));
+                const active = state.profiles.find(p => p.id === state.activeId) || state.profiles[0];
+                if (active) localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(active));
+                else localStorage.removeItem(PROFILE_STORAGE_KEY);
+            } catch (e) {}
+        }
+
+        function loadSavedProfile() {
+            const st = loadProfilesState();
+            return st.profiles.find(p => p.id === st.activeId) || {};
+        }
+
+        function saveProfileFields(partial) {
+            try {
+                const st = loadProfilesState();
+                const name = String(partial.imie || '').trim();
+                let target = null;
+                if (name) {
+                    target = st.profiles.find(p => String(p.imie || '').trim().toLowerCase() === name.toLowerCase());
+                } else if (st.activeId) {
+                    target = st.profiles.find(p => p.id === st.activeId);
+                }
+                if (!target) {
+                    target = { id: 'p_' + Date.now().toString(36) };
+                    st.profiles.push(target);
+                }
+                Object.entries(partial).forEach(([k, v]) => { if (v) target[k] = v; });
+                st.activeId = target.id;
+                saveProfilesState(st);
+                renderProfileSwitchers();
+            } catch (e) {}
+        }
+
+        function clearFormPersonFields() {
+            ['fz-imie','fz-dob','fz-telefon','fe-imie','fe-dob','fo-imie','fo-telefon','fk-imie','fk-rodzic','fk-telefon','fk-email'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            clearDob('fz');
+            clearDob('fe');
+        }
+
+        function applyProfileToForms(p, overwrite = false) {
+            const setField = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el || !val) return;
+                if (overwrite || !el.value) el.value = val;
+            };
+            setField('fz-imie', p.imie);
+            if (p.dob && (overwrite || isDobEmpty('fz'))) setDobFields('fz', p.dob);
+            setField('fz-telefon', p.telefon);
+            setField('fz-stopien', p.stopien);
+            setField('fe-imie', p.imie);
+            if (p.dob && (overwrite || isDobEmpty('fe'))) setDobFields('fe', p.dob);
+            setField('fo-imie', p.imie);
+            setField('fo-telefon', p.telefon);
+            setField('fk-imie', p.imie);
+            setField('fk-rodzic', p.rodzic);
+            setField('fk-telefon', p.telefon);
+            setField('fk-email', p.email);
+        }
+
+        function prefillFormsFromSaved() {
+            const p = loadSavedProfile();
+            if (p && p.imie) applyProfileToForms(p, false);
+            renderProfileSwitchers();
+        }
+
+        function renderProfileSwitchers() {
+            const st = loadProfilesState();
+            const bars = document.querySelectorAll('[data-profile-bar]');
+            bars.forEach(bar => {
+                if (st.profiles.length === 0) {
+                    bar.style.display = 'none';
+                    bar.innerHTML = '';
+                    return;
+                }
+                bar.style.display = 'flex';
+                const chips = st.profiles.map(p => {
+                    const isAct = p.id === st.activeId;
+                    const firstName = String(p.imie || 'Profil').split(/\s+/)[0];
+                    return `
+                        <span class="profile-chip ${isAct ? 'active' : ''}" onclick="selectChildProfile('${esc(p.id)}')">
+                            🥋 ${esc(p.imie || firstName)}
+                            <button type="button" class="profile-chip-del" title="Usuń zapisany profil" onclick="event.stopPropagation(); deleteChildProfile('${esc(p.id)}')">✕</button>
+                        </span>`;
+                }).join('');
+                bar.innerHTML = `
+                    <span class="hub-profile-title">👤 Zapisane osoby:</span>
+                    ${chips}
+                    <button type="button" class="profile-chip" onclick="startNewChildProfile()">➕ Inna osoba</button>`;
+            });
+        }
+
+        function selectChildProfile(id) {
+            const st = loadProfilesState();
+            const p = st.profiles.find(x => x.id === id);
+            if (!p) return;
+            st.activeId = p.id;
+            saveProfilesState(st);
+            clearFormPersonFields();
+            applyProfileToForms(p, true);
+            renderProfileSwitchers();
+        }
+
+        function startNewChildProfile() {
+            const st = loadProfilesState();
+            st.activeId = '';
+            saveProfilesState(st);
+            clearFormPersonFields();
+            renderProfileSwitchers();
+        }
+
+        function deleteChildProfile(id) {
+            const st = loadProfilesState();
+            const target = st.profiles.find(x => x.id === id);
+            if (!target) return;
+            if (!confirm(`Usunąć zapisany profil "${target.imie || 'uczestnika'}" z tego urządzenia?`)) return;
+            st.profiles = st.profiles.filter(x => x.id !== id);
+            if (st.activeId === id) {
+                st.activeId = st.profiles[0] ? st.profiles[0].id : '';
+            }
+            saveProfilesState(st);
+            clearFormPersonFields();
+            const next = st.profiles.find(x => x.id === st.activeId);
+            if (next) applyProfileToForms(next, true);
+            renderProfileSwitchers();
+        }
+
+        function clearSavedProfile() {
+            try {
+                localStorage.removeItem(PROFILE_STORAGE_KEY);
+                localStorage.removeItem(PROFILES_LIST_KEY);
+            } catch (e) {}
+            clearFormPersonFields();
+            renderProfileSwitchers();
+            alert('Usunięto wszystkie zapamiętane profile z tego urządzenia.');
+        }
+
+        // --- LOKALNA HISTORIA MOICH ZGŁOSZEŃ ---
+        function loadSubmissionHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function addSubmissionHistory(entry) {
+            try {
+                const list = loadSubmissionHistory();
+                list.unshift({
+                    id: entry.id || '',
+                    formType: entry.formType || '',
+                    icon: entry.icon || '📋',
+                    title: entry.title || 'Zgłoszenie',
+                    who: entry.who || '',
+                    summary: entry.summary || '',
+                    datePL: new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                });
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
+                renderSubmissionHistory();
+            } catch (e) {}
+        }
+
+        function clearSubmissionHistory() {
+            if (!confirm('Wyczyścić historię ostatnich zgłoszeń zapisanych na tym urządzeniu?')) return;
+            try { localStorage.removeItem(HISTORY_STORAGE_KEY); } catch (e) {}
+            renderSubmissionHistory();
+        }
+
+        function renderSubmissionHistory() {
+            const box = document.getElementById('hub-history-box');
+            if (!box) return;
+            const list = loadSubmissionHistory();
+            if (list.length === 0) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = `
+                <details class="history-card">
+                    <summary>
+                        <span>🕘 Moje ostatnie zgłoszenia z tego urządzenia (${list.length})</span>
+                        <span style="font-size:11px; color:var(--accent);">Pokaż / ukryj ▾</span>
+                    </summary>
+                    <div>
+                        ${list.map(h => `
+                            <div class="history-row">
+                                <div style="display:flex; justify-content:space-between; gap:8px;">
+                                    <b>${esc(h.icon)} ${esc(h.title)}${h.who ? ' — ' + esc(h.who) : ''}</b>
+                                    <span style="font-size:11px; color:var(--subtext); white-space:nowrap;">${esc(h.datePL)}</span>
+                                </div>
+                                ${h.summary ? `<div style="color:var(--subtext); font-size:12px;">${esc(h.summary)}</div>` : ''}
+                                ${h.id ? `<div style="font-size:10.5px; color:var(--accent); font-weight:700;">Nr: ${esc(h.id)}</div>` : ''}
+                            </div>`).join('')}
+                        <button type="button" class="btn-secondary" style="margin-top:10px; padding:8px 12px; font-size:12px;" onclick="clearSubmissionHistory()">🗑️ Wyczyść historię</button>
+                    </div>
+                </details>`;
+        }
+
+        // --- POMOCNIKI UI FORMULARZY ---
+        function syncTiles(inputEl) {
+            const name = inputEl.name;
+            if (!name) return;
+            document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+                const tile = inp.closest('.tile-option');
+                if (tile) tile.classList.toggle('selected', inp.checked);
+            });
+        }
+
+        function toggleMedWarning() {
+            const val = document.querySelector('input[name="fz-badania"]:checked')?.value;
+            const box = document.getElementById('fz-med-warn');
+            if (box) box.style.display = (val === 'Nie') ? 'block' : 'none';
+        }
+
+        function toggleTransportSeats() {
+            const val = document.querySelector('input[name="fz-transport"]:checked')?.value;
+            const field = document.getElementById('fz-seats-field');
+            if (field) field.style.display = (val === 'Nie') ? 'flex' : 'none';
+        }
+
+        function toggleParentField() {
+            const val = document.querySelector('input[name="fk-who"]:checked')?.value;
+            const field = document.getElementById('fk-parent-field');
+            const input = document.getElementById('fk-rodzic');
+            const isParent = val === 'Rodzica';
+            if (field) field.style.display = isParent ? 'flex' : 'none';
+            if (input) input.required = isParent;
+        }
+
+        function updateOrderBuilder() {
+            let total = 0;
+            let checkedCount = 0;
+            let hasUnpriced = false;
+            document.querySelectorAll('.fo-prod-check').forEach(chk => {
+                const pid = chk.getAttribute('data-pid');
+                const box = document.querySelector(`[data-prod-box="${CSS.escape(pid)}"]`);
+                if (box) {
+                    box.classList.toggle('active', chk.checked);
+                    // Listy rozwijane rozmiaru i koloru są obowiązkowe dla każdego zaznaczonego produktu
+                    box.querySelectorAll('select.fo-prod-variant, select.fo-prod-color').forEach(sel => {
+                        sel.required = chk.checked;
+                        if (!chk.checked) sel.classList.remove('invalid');
+                    });
+                }
+                if (chk.checked) {
+                    checkedCount++;
+                    const price = parseFloat(chk.getAttribute('data-price') || '0');
+                    if (price > 0) total += price;
+                    else hasUnpriced = true;
+                }
+            });
+            const sumBox = document.getElementById('fo-summary');
+            const totalEl = document.getElementById('fo-total-price');
+            if (sumBox) sumBox.style.display = checkedCount > 0 ? 'flex' : 'none';
+            if (totalEl) {
+                if (total > 0 && hasUnpriced) totalEl.innerText = `${total.toFixed(0)} zł + do wyceny`;
+                else if (total > 0) totalEl.innerText = `${total.toFixed(0)} zł`;
+                else totalEl.innerText = 'Do wyceny u trenera';
+            }
+        }
+
+        function showFormError(errId, msg) {
+            const el = document.getElementById(errId);
+            if (!el) return;
+            if (!msg) {
+                el.className = 'form-alert';
+                el.innerText = '';
+            } else {
+                el.className = 'form-alert error';
+                el.innerText = '❌ ' + msg;
+            }
+        }
+
+        function showSuccessScreen(title, refId, rows) {
+            document.getElementById('success-title').innerText = title;
+            document.getElementById('success-ref').innerText = refId ? `Potwierdzenie: ${refId}` : 'Zapisano w bazie';
+            document.getElementById('success-summary').innerHTML = rows
+                .filter(([, v]) => v)
+                .map(([k, v]) => `<div><span style="color:var(--subtext);">${esc(k)}:</span> <b>${esc(v)}</b></div>`)
+                .join('');
+            switchView('form-success');
+        }
+
+        async function postPublicForm(formType, data, websiteVal, btnId, errId) {
+            showFormError(errId, '');
+            if (!isFormOpen(formType)) {
+                showFormError(errId, 'Ten formularz jest obecnie wyłączony przez trenera.');
+                return null;
+            }
+            const btn = document.getElementById(btnId);
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = 'Wysyłanie... ⏳'; }
+
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 25000);
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ type: 'submitForm', formType, data, website: websiteVal || '' }),
+                    signal: ctrl.signal
+                });
+                const text = await res.text();
+                let parsed;
+                try { parsed = JSON.parse(text); } catch (e) { throw new Error('Serwer nie obsługuje jeszcze formularzy v2 (wdroż nowy shodan-backend.gs).'); }
+                if (!res.ok || parsed.ok === false) {
+                    throw new Error(parsed.error || 'Nie udało się wysłać formularza.');
+                }
+                return parsed;
+            } catch (err) {
+                const msg = err.name === 'AbortError'
+                    ? 'Przekroczono czas oczekiwania na odpowiedź serwera. Spróbuj ponownie.'
+                    : (err.message || 'Błąd połączenia z serwerem.');
+                showFormError(errId, msg);
+                return null;
+            } finally {
+                clearTimeout(timer);
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
+            }
+        }
+
+        // --- WYSYŁANIE 4 FORMULARZY ---
+        async function submitZawodyForm(e) {
+            e.preventDefault();
+            const imie = document.getElementById('fz-imie').value.trim();
+            const formula = document.querySelector('input[name="fz-formula"]:checked')?.value || 'Kumite';
+            const dob = document.getElementById('fz-dob').value;
+            const stopien = document.getElementById('fz-stopien').value;
+            const wagaRaw = document.getElementById('fz-waga').value.trim();
+            const telefon = document.getElementById('fz-telefon').value.trim();
+            const badania = document.querySelector('input[name="fz-badania"]:checked')?.value || 'Tak';
+            const transport = document.querySelector('input[name="fz-transport"]:checked')?.value || 'Tak';
+            const ileOsob = transport === 'Nie' ? document.getElementById('fz-ile-osob').value : '';
+            const activeTours = getActiveEvents('zawody');
+            const turnieje = [...selectedTournaments].filter(n => activeTours.some(ev => ev.name === n));
+            const hp = e.target.querySelector('input[name="website"]')?.value || '';
+
+            if (turnieje.length === 0) {
+                const dd = document.getElementById('fz-turniej-dd');
+                if (dd) dd.classList.add('invalid');
+                closeTournamentMenu();
+                return showFormError('fz-error', 'Zaznacz co najmniej jeden turniej z listy.');
+            }
+            if (imie.length < 3) return showFormError('fz-error', 'Podaj pełne imię i nazwisko.');
+            if (!dob) { setDobInvalid('fz', true); return showFormError('fz-error', 'Podaj poprawną datę urodzenia (dzień, miesiąc, rok).'); }
+            setDobInvalid('fz', false);
+            if (telefon.replace(/\D/g, '').length < 9) return showFormError('fz-error', 'Podaj poprawny 9-cyfrowy numer telefonu.');
+
+            const res = await postPublicForm('zawody', {
+                turnieje, turniej: turnieje[0], imie, formula, dataUr: formatDatePL(dob),
+                waga: wagaRaw ? (wagaRaw + ' kg') : '', stopien, telefon,
+                badania, transport, ileOsob
+            }, hp, 'fz-submit', 'fz-error');
+
+            if (!res) return;
+            if (document.getElementById('fz-remember')?.checked) {
+                saveProfileFields({ imie, dob, telefon, stopien });
+            }
+            addSubmissionHistory({
+                id: res.id, formType: 'zawody', icon: '🏆', title: 'Zawody',
+                who: imie, summary: `${turnieje.join(', ')} (${formula})`
+            });
+            showSuccessScreen('Zgłoszenie na zawody przyjęte!', res.id, [
+                ['Turnieje', turnieje.join(', ')],
+                ['Zawodnik', imie],
+                ['Formuła', formula],
+                ['Waga', wagaRaw + ' kg'],
+                ['Transport', transport === 'Nie' ? `Potrzebny (${ileOsob})` : 'Własny']
+            ]);
+        }
+
+        async function submitEgzaminForm(e) {
+            e.preventDefault();
+            const imie = document.getElementById('fe-imie').value.trim();
+            const dob = document.getElementById('fe-dob').value;
+            const stopien = document.getElementById('fe-stopien').value;
+            const potwierdzenieZgody = document.getElementById('fe-zgoda').checked;
+            const dataEgzaminu = document.getElementById('fe-egzamin')?.value || (getActiveEvents('egzamin')[0]?.name) || '';
+            const hp = e.target.querySelector('input[name="website"]')?.value || '';
+
+            if (!dataEgzaminu) return showFormError('fe-error', 'Wybierz sesję egzaminacyjną z listy.');
+            if (imie.length < 3) return showFormError('fe-error', 'Podaj pełne imię i nazwisko.');
+            if (!dob) { setDobInvalid('fe', true); return showFormError('fe-error', 'Podaj poprawną datę urodzenia (dzień, miesiąc, rok).'); }
+            setDobInvalid('fe', false);
+            if (!stopien) return showFormError('fe-error', 'Wybierz stopień, na który zdajesz.');
+            if (!potwierdzenieZgody) return showFormError('fe-error', 'Potwierdź zgodę trenera na przystąpienie do egzaminu.');
+
+            const res = await postPublicForm('egzamin', {
+                dataEgzaminu, imie, stopien, dataUr: formatDatePL(dob), potwierdzenieZgody
+            }, hp, 'fe-submit', 'fe-error');
+
+            if (!res) return;
+            if (document.getElementById('fe-remember')?.checked) {
+                saveProfileFields({ imie, dob });
+            }
+            addSubmissionHistory({
+                id: res.id, formType: 'egzamin', icon: '🥋', title: 'Egzamin',
+                who: imie, summary: `${dataEgzaminu} · na ${stopien}`
+            });
+            document.getElementById('fe-zgoda').checked = false;
+            showSuccessScreen('Zgłoszenie na egzamin przyjęte!', res.id, [
+                ['Sesja', dataEgzaminu],
+                ['Zdający', imie],
+                ['Zdaje na stopień', stopien],
+                ['Data urodzenia', formatDatePL(dob)]
+            ]);
+        }
+
+        async function submitZamowieniaForm(e) {
+            e.preventDefault();
+            const imie = document.getElementById('fo-imie').value.trim();
+            const telefon = document.getElementById('fo-telefon').value.trim();
+            const hp = e.target.querySelector('input[name="website"]')?.value || '';
+
+            if (imie.length < 3) return showFormError('fo-error', 'Podaj pełne imię i nazwisko.');
+            if (telefon.replace(/\D/g, '').length < 9) return showFormError('fo-error', 'Podaj poprawny numer telefonu.');
+
+            const catalog = getActiveProducts();
+            const selectedItems = [];
+            const summaryItems = [];
+
+            for (const chk of document.querySelectorAll('.fo-prod-check:checked')) {
+                const pid = chk.getAttribute('data-pid');
+                const prod = catalog.find(x => String(x.id) === String(pid));
+                if (!prod) continue;
+
+                const varEl = document.querySelector(`.fo-prod-variant[data-pid="${CSS.escape(pid)}"]`);
+                const colEl = document.querySelector(`.fo-prod-color[data-pid="${CSS.escape(pid)}"]`);
+                const variant = varEl ? varEl.value : '';
+                const color = colEl ? colEl.value : '';
+                const reqColors = getProductColors(prod).length > 0;
+                const reqVariants = getProductVariants(prod).length > 0;
+
+                if (reqColors && !color) {
+                    if (colEl) { colEl.classList.add('invalid'); colEl.focus(); colEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    return showFormError('fo-error', `Wybierz kolor z listy dla: ${prod.name}`);
+                }
+                if (reqVariants && !variant) {
+                    if (varEl) { varEl.classList.add('invalid'); varEl.focus(); varEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    return showFormError('fo-error', `Wybierz rozmiar z listy dla: ${prod.name}`);
+                }
+
+                selectedItems.push({ id: prod.id, variant, color });
+                const extra = [color, variant].filter(Boolean).join(' - ');
+                summaryItems.push(extra ? `${prod.name} (${extra})` : prod.name);
+            }
+
+            if (selectedItems.length === 0) {
+                return showFormError('fo-error', 'Zaznacz przynajmniej jeden produkt z listy.');
+            }
+
+            const res = await postPublicForm('zamowienia', {
+                imie, telefon, items: selectedItems
+            }, hp, 'fo-submit', 'fo-error');
+
+            if (!res) return;
+            if (document.getElementById('fo-remember')?.checked) {
+                saveProfileFields({ imie, telefon });
+            }
+            const totalTxt = document.getElementById('fo-total-price')?.innerText || '';
+            addSubmissionHistory({
+                id: res.id, formType: 'zamowienia', icon: '🛍️', title: 'Zamówienie sprzętu',
+                who: imie, summary: `${summaryItems.join(', ')}${totalTxt ? ' · ' + totalTxt : ''}`
+            });
+            document.querySelectorAll('.fo-prod-check').forEach(c => c.checked = false);
+            updateOrderBuilder();
+
+            showSuccessScreen('Zamówienie zostało złożone!', res.id, [
+                ['Zamawiający', imie],
+                ['Telefon', telefon],
+                ['Produkty', summaryItems.join(', ')],
+                ['Kwota orientacyjna', totalTxt]
+            ]);
+        }
+
+        async function submitKontaktForm(e) {
+            e.preventDefault();
+            const imie = document.getElementById('fk-imie').value.trim();
+            const kontaktDo = document.querySelector('input[name="fk-who"]:checked')?.value || 'Rodzica';
+            const rodzic = kontaktDo === 'Rodzica' ? document.getElementById('fk-rodzic').value.trim() : '';
+            const telefon = document.getElementById('fk-telefon').value.trim();
+            const email = document.getElementById('fk-email').value.trim();
+            const zgoda = document.getElementById('fk-zgoda').checked;
+            const hp = e.target.querySelector('input[name="website"]')?.value || '';
+
+            if (imie.length < 3) return showFormError('fk-error', 'Podaj pełne imię i nazwisko uczestnika.');
+            if (kontaktDo === 'Rodzica' && rodzic.length < 3) return showFormError('fk-error', 'Podaj imię i nazwisko rodzica/opiekuna.');
+            if (telefon.replace(/\D/g, '').length < 9) return showFormError('fk-error', 'Podaj poprawny numer telefonu.');
+            if (!zgoda) return showFormError('fk-error', 'Wymagana jest zgoda na przetwarzanie danych kontaktowych.');
+
+            const res = await postPublicForm('kontakt', {
+                imie, kontaktDo, rodzic, telefon, email, zgoda
+            }, hp, 'fk-submit', 'fk-error');
+
+            if (!res) return;
+            if (document.getElementById('fk-remember')?.checked) {
+                saveProfileFields({ imie, rodzic, telefon, email });
+            }
+            addSubmissionHistory({
+                id: res.id, formType: 'kontakt', icon: '📞', title: 'Aktualizacja kontaktu',
+                who: imie, summary: `${telefon}${email ? ' · ' + email : ''}`
+            });
+            document.getElementById('fk-zgoda').checked = false;
+            showSuccessScreen('Dane kontaktowe przesłane!', res.id, [
+                ['Uczestnik', imie],
+                ['Kontakt do', kontaktDo + (rodzic ? ` (${rodzic})` : '')],
+                ['Telefon', telefon],
+                ['E-mail', email]
+            ]);
+        }
+
+        function openFormView(formKey, fromHash = false) {
+            applyPublicConfigToUI();
+            if (!isFormOpen(formKey)) {
+                // Zablokowany formularz: z menu w ogóle nie wpuszczamy; z bezpośredniego linku #form-... pokazujemy tylko ekran blokady.
+                if (!fromHash) return;
+            }
+            prefillFormsFromSaved();
+            toggleParentField();
+            toggleMedWarning();
+            toggleTransportSeats();
+            updateOrderBuilder();
+            switchView('form-' + formKey);
+        }
+
+        // ==================== BAZA WYMAGAŃ I KATA ====================
         const C = {
             orange: '#ff9500',
             blue: '#0a84ff',
@@ -1088,6 +3093,7 @@
             { match: /sushiho/i, id: 'k_sushiho' }
         ];
 
+
         let currentCategory = 'seniors';
         let trainerState = { kata: null, entries: [], index: 0 };
 
@@ -1097,18 +3103,41 @@
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
         }
 
-        function switchView(viewName, btnEl) {
+        function switchView(viewName, btnEl, pushHash = true) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             const targetView = document.getElementById('view-' + viewName);
-            if (targetView) targetView.classList.add('active');
-            
+            if (targetView) {
+                targetView.classList.add('active');
+                targetView.scrollTop = 0;
+            }
+
             document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
-            const activeTab = btnEl || document.getElementById('nav-tab-' + viewName);
+            const tabKey = viewName.startsWith('form-') ? 'signup' : viewName;
+            const activeTab = btnEl || document.getElementById('nav-tab-' + tabKey);
             if (activeTab) activeTab.classList.add('active');
+
+            if (pushHash) {
+                try {
+                    if (location.hash !== '#' + viewName) history.replaceState(null, '', '#' + viewName);
+                } catch (e) {}
+            }
 
             if (viewName === 'requirements') renderRequirements();
             if (viewName === 'kata') renderKata();
         }
+
+        function restoreViewFromHash() {
+            const raw = (location.hash || '').replace('#', '');
+            const allowed = ['signup', 'form-zawody', 'form-egzamin', 'form-zamowienia', 'form-kontakt', 'requirements', 'kata'];
+            if (allowed.includes(raw)) {
+                if (raw.startsWith('form-')) {
+                    openFormView(raw.replace('form-', ''), true);
+                } else {
+                    switchView(raw, null, false);
+                }
+            }
+        }
+        window.addEventListener('hashchange', restoreViewFromHash);
 
         function switchCategory(catName, btnEl) {
             currentCategory = catName;
@@ -1131,22 +3160,82 @@
         }
 
         function renderRequirementValue(key, value) {
-            if (key !== 'Kata') return value;
+            if (key !== 'Kata') return esc(value);
             const parts = value.split(',').map(s => s.trim());
             return parts.map(part => {
                 const found = KATA_LOOKUP.find(k => k.match.test(part));
                 if (found && found.id) {
-                    return `<button type="button" class="kata-link-chip" onclick="jumpToKata('${found.id}')">🥋 ${part} ➔</button>`;
+                    return `<button type="button" class="kata-link-chip" onclick="jumpToKata('${found.id}')">🥋 ${esc(part)} ➔</button>`;
                 }
-                return `<span style="display:inline-block; margin-right:8px;">${part}</span>`;
+                return `<span style="display:inline-block; margin-right:8px;">${esc(part)}</span>`;
             }).join('');
         }
 
         function formatKataStepText(text) {
-            return text
+            return esc(text)
                 .replace(/z kiai/gi, 'z <span class="badge-kiai">🔥 KIAI!</span>')
                 .replace(/z ibuki/gi, 'z <span class="badge-ibuki">💨 IBUKI</span>')
                 .replace(/\(([^)]*zwolnion[^)]*)\)/gi, '<span class="badge-slow">($1)</span>');
+        }
+
+        const REQ_CHECKLIST_KEY = 'shodan_hub_req_checklist_v1';
+
+        function loadReqChecklist() {
+            try {
+                const raw = localStorage.getItem(REQ_CHECKLIST_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) { return {}; }
+        }
+
+        function saveReqChecklist(map) {
+            try { localStorage.setItem(REQ_CHECKLIST_KEY, JSON.stringify(map)); } catch (e) {}
+        }
+
+        function updateBeltProgressUI(beltId) {
+            const belts = [...seniorsBelts, ...juniorsBelts];
+            const belt = belts.find(b => b.id === beltId);
+            if (!belt) return;
+            const keys = Object.keys(belt.data);
+            const map = loadReqChecklist();
+            const done = keys.filter(k => !!map[beltId + '::' + k]).length;
+            const total = keys.length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            const badge = document.getElementById('req-badge-' + beltId);
+            if (badge) {
+                badge.textContent = done === total && total > 0 ? `✓ ${done}/${total}` : `${done}/${total}`;
+                badge.classList.toggle('done', done === total && total > 0);
+            }
+            const label = document.getElementById('req-prog-label-' + beltId);
+            if (label) label.textContent = `Opanowano: ${done}/${total}`;
+            const fill = document.getElementById('req-prog-fill-' + beltId);
+            if (fill) fill.style.width = pct + '%';
+        }
+
+        function toggleReqCheck(beltId, sectionKey, cb) {
+            const map = loadReqChecklist();
+            const key = beltId + '::' + sectionKey;
+            if (cb && cb.checked) map[key] = true;
+            else delete map[key];
+            saveReqChecklist(map);
+            const sec = cb ? cb.closest('.requirement-section') : null;
+            if (sec) sec.classList.toggle('checked', !!(cb && cb.checked));
+            updateBeltProgressUI(beltId);
+        }
+
+        function resetBeltChecklist(beltId) {
+            const belts = [...seniorsBelts, ...juniorsBelts];
+            const belt = belts.find(b => b.id === beltId);
+            if (!belt) return;
+            const map = loadReqChecklist();
+            Object.keys(belt.data).forEach(k => delete map[beltId + '::' + k]);
+            saveReqChecklist(map);
+            const item = document.getElementById('accordion-' + beltId);
+            if (item) {
+                item.querySelectorAll('.req-check-input').forEach(inp => { inp.checked = false; });
+                item.querySelectorAll('.requirement-section').forEach(sec => sec.classList.remove('checked'));
+            }
+            updateBeltProgressUI(beltId);
         }
 
         function renderRequirements() {
@@ -1155,7 +3244,8 @@
             const searchInput = document.getElementById('req-search');
             const clearBtn = document.getElementById('req-search-clear');
             const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-            
+            const checkMap = loadReqChecklist();
+
             if (clearBtn) clearBtn.style.display = query.length > 0 ? 'block' : 'none';
             list.innerHTML = '';
 
@@ -1167,7 +3257,7 @@
             });
 
             if (filtered.length === 0) {
-                list.innerHTML = `<div class="empty-state">Brak stopni lub technik pasujących do: <b>"${query}"</b></div>`;
+                list.innerHTML = `<div class="empty-state">Brak stopni lub technik pasujących do: <b>"${esc(query)}"</b></div>`;
                 return;
             }
 
@@ -1176,26 +3266,46 @@
                 item.className = 'accordion-item';
                 item.id = 'accordion-' + belt.id;
                 item.style.borderLeft = `5px solid ${belt.color}`;
-                
+
+                const entries = Object.entries(belt.data);
+                const total = entries.length;
+                const done = entries.filter(([k]) => !!checkMap[belt.id + '::' + k]).length;
+                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                const safeBeltId = esc(belt.id).replace(/'/g, '&#39;');
+
                 item.innerHTML = `
                     <div class="accordion-header" onclick="toggleAccordion('${belt.id}')">
                         <div class="accordion-header-title">
                             <div class="accordion-header-top">
                                 ${renderBeltVisual(belt)}
-                                <div class="accordion-header-name">${belt.name}</div>
+                                <div class="accordion-header-name">${esc(belt.name)}</div>
                             </div>
-                            <div class="accordion-header-belt">${belt.belt}</div>
+                            <div class="accordion-header-belt">${esc(belt.belt)}</div>
                         </div>
+                        <span id="req-badge-${esc(belt.id)}" class="req-badge ${done === total && total > 0 ? 'done' : ''}">${done === total && total > 0 ? `✓ ${done}/${total}` : `${done}/${total}`}</span>
                         <div class="accordion-toggle">▼</div>
                     </div>
                     <div class="accordion-content">
                         <div class="accordion-body">
-                            ${Object.entries(belt.data).map(([key, value]) => `
-                                <div class="requirement-section">
-                                    <div class="requirement-label">${key}</div>
-                                    <div class="requirement-text">${renderRequirementValue(key, value)}</div>
+                            <div class="req-progress-wrap">
+                                <span id="req-prog-label-${esc(belt.id)}">Opanowano: ${done}/${total}</span>
+                                <div class="req-progress-track">
+                                    <div id="req-prog-fill-${esc(belt.id)}" class="req-progress-fill" style="width:${pct}%"></div>
                                 </div>
-                            `).join('')}
+                                <button type="button" onclick="resetBeltChecklist('${safeBeltId}')" style="background:none; border:none; color:var(--subtext); font-size:11px; font-weight:700; cursor:pointer;">Reset</button>
+                            </div>
+                            ${entries.map(([key, value]) => {
+                                const isChecked = !!checkMap[belt.id + '::' + key];
+                                const safeKey = esc(key).replace(/'/g, '&#39;');
+                                return `
+                                <div class="requirement-section ${isChecked ? 'checked' : ''}">
+                                    <label class="req-check-row">
+                                        <input type="checkbox" class="req-check-input" ${isChecked ? 'checked' : ''} onchange="toggleReqCheck('${safeBeltId}', '${safeKey}', this)">
+                                        <span class="requirement-label">${esc(key)}</span>
+                                    </label>
+                                    <div class="requirement-text">${renderRequirementValue(key, value)}</div>
+                                </div>`;
+                            }).join('')}
                             <a href="https://notebooklm.google.com/notebook/936262ea-2096-405a-b092-9afa8332f6e2" target="_blank" rel="noopener" class="ai-button">
                                 🤖 Zapytaj Asystenta AI (wymagane konto Google)
                             </a>
@@ -1229,7 +3339,7 @@
             });
 
             if (filtered.length === 0) {
-                list.innerHTML = `<div class="empty-state">Brak układów Kata pasujących do: <b>"${query}"</b></div>`;
+                list.innerHTML = `<div class="empty-state">Brak układów Kata pasujących do: <b>"${esc(query)}"</b></div>`;
                 return;
             }
 
@@ -1241,7 +3351,7 @@
 
                 const stepsHtml = Object.entries(kata.steps).map(([count, movement]) => `
                     <div class="requirement-section" style="border-bottom: 1px solid var(--border); padding-bottom: 8px;">
-                        <div class="requirement-label" style="color: var(--orange);">${count}</div>
+                        <div class="requirement-label" style="color: var(--orange);">${esc(count)}</div>
                         <div class="requirement-text">${formatKataStepText(movement)}</div>
                     </div>
                 `).join('');
@@ -1249,7 +3359,7 @@
                 item.innerHTML = `
                     <div class="accordion-header" onclick="toggleAccordion('${kata.id}')">
                         <div class="accordion-header-title">
-                            <div class="accordion-header-name">${kata.name}</div>
+                            <div class="accordion-header-name">${esc(kata.name)}</div>
                             <div class="accordion-header-belt">Układ formalny · ${stepsCount} temp</div>
                         </div>
                         <div class="accordion-toggle">▼</div>
@@ -1308,21 +3418,18 @@
             }, 80);
         }
 
-        // --- TRYB LICZENIA KATA KROK PO KROKU ---
+        // --- TRYB LICZENIA KATA (KLAWIATURA + GŁOS + SWIPE) ---
         function openKataTrainer(kataId) {
             const kata = kataData.find(k => k.id === kataId);
             if (!kata) return;
-            trainerState = {
-                kata: kata,
-                entries: Object.entries(kata.steps),
-                index: 0
-            };
+            trainerState = { kata, entries: Object.entries(kata.steps), index: 0 };
             document.getElementById('trainer-kata-name').innerText = kata.name;
             document.getElementById('kata-trainer-overlay').classList.add('open');
             updateTrainerView();
         }
 
         function closeKataTrainer() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('kata-trainer-overlay').classList.remove('open');
         }
 
@@ -1331,6 +3438,16 @@
             if (nextIdx < 0 || nextIdx >= trainerState.entries.length) return;
             trainerState.index = nextIdx;
             updateTrainerView();
+        }
+
+        function speakTrainerStep() {
+            if (!('speechSynthesis' in window) || !trainerState.entries.length) return;
+            const [cmd, desc] = trainerState.entries[trainerState.index];
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(`${cmd}. ${desc}`);
+            utter.lang = 'pl-PL';
+            utter.rate = 0.96;
+            window.speechSynthesis.speak(utter);
         }
 
         function updateTrainerView() {
@@ -1356,13 +3473,58 @@
             }
         }
 
+        // Swipe w trybie liczenia Kata
+        let touchStartX = null;
+        const stepBox = document.getElementById('trainer-step-box');
+        if (stepBox) {
+            stepBox.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+            stepBox.addEventListener('touchend', (e) => {
+                if (touchStartX === null) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                touchStartX = null;
+                if (dx < -45) changeTrainerStep(1);
+                if (dx > 45) changeTrainerStep(-1);
+            }, { passive: true });
+        }
+
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const sc = document.getElementById('sizechart-modal');
+                if (sc && sc.classList.contains('open')) { closeSizeChart(); return; }
+            }
             const overlay = document.getElementById('kata-trainer-overlay');
             if (!overlay.classList.contains('open')) return;
             if (e.key === 'ArrowRight') changeTrainerStep(1);
             if (e.key === 'ArrowLeft') changeTrainerStep(-1);
             if (e.key === 'Escape') closeKataTrainer();
         });
+
+        // --- START ---
+        initFormRankSelects();
+        initDobPickers();
+        applyPublicConfigToUI();
+        prefillFormsFromSaved();
+        renderSubmissionHistory();
+        loadPublicConfig();
+        restoreViewFromHash();
+
+        if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        // Odśwież listę turniejów/egzaminów po powrocie do ekranu głównego Hub
+        // (np. gdy trener dodał nowy termin). Nie ruszamy otwartego formularza,
+        // żeby nie skasować tego, co rodzic już wpisał.
+        const refreshHubIfHome = () => {
+            const activeView = document.querySelector('.view.active');
+            if (!activeView || activeView.id === 'view-signup') loadPublicConfig();
+        };
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') refreshHubIfHome();
+        });
+        window.addEventListener('focus', refreshHubIfHome);
     </script>
 </body>
 </html>
