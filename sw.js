@@ -2,8 +2,8 @@
 // Cache'uje wyłącznie pliki powłoki (index.html, manifest.json).
 // Nigdy nie cache'uje zapytań API (Apps Script, Firebase), aby nie przechowywać danych osobowych.
 
-const CACHE_NAME = 'shodan-shell-v4';
-const SHELL_URLS = ['./', './index.html', './hub.html', './manifest.json', './manifest-hub.json', './sizechart-basic.png', './sizechart-premium.png'];
+const CACHE_NAME = 'shodan-shell-v5';
+const SHELL_URLS = ['./', './index.html', './hub.html', './manifest.json', './manifest-hub.json', './sizechart-basic.png', './sizechart-premium.png', './cennik-gi-pasy.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
