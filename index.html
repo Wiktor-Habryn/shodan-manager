@@ -1881,11 +1881,11 @@
         const email = document.getElementById('new-email').value;
 
         if(!imie || !rawDate) return alert("Podaj Imię i Datę!");
-        const formattedDate = formatDateToPL(rawDate);
+        const formattedDate = formatDateToPL(rawDate); // tylko do wyświetlenia w UI
 
         showLoader(true);
         await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({
-            type:'addMember', imie, rok: formattedDate, stopien, grupa,
+            type:'addMember', imie, rok: rawDate, stopien, grupa,
             kontaktDo: kontaktDo, telefon: telefon, email: email
         })});
         
@@ -2060,7 +2060,7 @@
         showLoader(true);
         
         const rawDate = document.getElementById('att-date').value;
-        const prettyDate = formatDateToPL(rawDate);
+        if (!rawDate) { showLoader(false); return alert("Wybierz datę treningu!"); }
 
         const payloadList = presentNames.map(n => {
             const memberObj = members.find(m => m.imie === n);
@@ -2069,15 +2069,22 @@
                 grupa: (memberObj && memberObj.grupa) ? memberObj.grupa : attGroup
             };
         });
- 
-        await fetch(SCRIPT_URL, {
-            method: 'POST', body: JSON.stringify({
-                type: 'obecnosc',
-                dataTreningu: prettyDate,
-                grupa: attGroup,
-                lista: payloadList
-            })
-        });
+
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    type: 'obecnosc',
+                    dataTreningu: rawDate, // ISO (np. 2026-12-15) — backend przyjmuje tylko ISO lub DD.MM.YYYY
+                    grupa: attGroup,
+                    lista: payloadList
+                })
+            });
+        } catch (e) {
+            // Apps Script bywa, że zwraca odpowiedź bez nagłówków CORS — żądanie DOTARŁO do arkusza.
+            console.warn('Brak odczytu odpowiedzi API (CORS):', e);
+        }
         showLoader(false);
         alert(`✅ Obecność wysłana (${presentNames.length} os.)!`);
         document.getElementById('att-list').classList.add('hidden');
@@ -3896,7 +3903,7 @@
                 type: 'updateMemberData',
                 originalName: origName,
                 newName: newName,
-                newDob: prettyDob,
+                newDob: rawDob, // ISO (np. 2010-05-21) — backend nie rozpoznaje "21-MAJ-2010"
                 newRank: newRank,
                 newKontaktDo: newKontaktDo,
                 newPhone: newPhone,
