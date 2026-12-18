@@ -368,6 +368,73 @@
 .exam-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--subtext); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
 .exam-or::before, .exam-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
+/* Podgląd listy pobranej z Excela (excel-like, mobile-friendly) */
+.exam-preview { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); padding: 12px; }
+.exam-preview-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.exam-preview-title { font-weight: 800; font-size: 15px; }
+.exam-preview-meta { font-size: 12px; color: var(--subtext); margin-top: 2px; }
+.exam-preview-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card); }
+.exam-preview-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 96px; gap: 8px; align-items: center; padding: 10px 10px; border-top: 1px solid var(--border); font-size: 14px; }
+.exam-preview-row:first-child { border-top: none; }
+.exam-preview-row-head { background: var(--bg); font-size: 10px; font-weight: 800; color: var(--subtext); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; }
+.exam-preview-row:nth-child(even):not(.exam-preview-row-head) { background: #fafafa; }
+[data-theme="dark"] .exam-preview-row:nth-child(even):not(.exam-preview-row-head) { background: #252528; }
+.exam-preview-cell { min-width: 0; }
+.exam-preview-lp { color: var(--subtext); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.exam-preview-name { font-weight: 600; line-height: 1.3; word-break: break-word; }
+.exam-preview-rank { text-align: right; }
+.exam-rank-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; background: var(--soft-blue); color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.exam-preview-empty { padding: 16px; text-align: center; color: var(--subtext); font-size: 13px; }
+.tour-preview-row { grid-template-columns: 34px minmax(0, 1fr) 70px 72px; }
+.tour-preview-lp { text-align: center; }
+.tour-preview-year { color: var(--subtext); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tour-preview-weight { text-align: right; color: var(--subtext); font-weight: 700; }
+
+/* Czytelne listy zgłoszeń (excel-like na telefonie) */
+.data-hero { margin-bottom: 12px; padding: 14px; border-left: 4px solid #ff9500; }
+.data-hero-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.data-hero-sub { font-size: 11.5px; color: var(--subtext); margin-bottom: 10px; }
+.data-group { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+.data-group-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 11px 12px; background: var(--bg); cursor: pointer; }
+.data-group-title { font-weight: 800; font-size: 14px; }
+.data-group-meta { font-size: 11px; color: var(--subtext); font-weight: 600; margin-top: 2px; }
+.data-group-arrow { color: var(--subtext); font-size: 12px; }
+.data-group-body { padding: 8px; }
+.data-group-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.data-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.data-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 9px; border-top: 1px solid var(--border); font-size: 13px; }
+.data-row:first-child { border-top: none; }
+.data-row-head { background: var(--bg); font-size: 10px; font-weight: 800; color: var(--subtext); text-transform: uppercase; padding: 7px 9px; letter-spacing: 0.4px; }
+.data-row:nth-child(even):not(.data-row-head) { background: #fafafa; }
+[data-theme="dark"] .data-row:nth-child(even):not(.data-row-head) { background: #252528; }
+.data-row.done-row { opacity: 0.65; }
+.data-cell { min-width: 0; }
+.data-lp { color: var(--subtext); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.data-name { font-weight: 700; line-height: 1.35; word-break: break-word; }
+.data-detail { font-size: 11.5px; color: var(--subtext); margin-top: 3px; line-height: 1.4; }
+.data-right { text-align: right; flex-shrink: 0; }
+.data-detail-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.data-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.data-note { font-size: 11px; color: var(--subtext); }
+.data-group[open] .data-group-arrow { transform: rotate(90deg); }
+.hub-sticky-save { position: sticky; bottom: 10px; z-index: 4; margin-top: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+.cfg-section { margin-bottom: 10px; }
+.cfg-section > summary { list-style: none; cursor: pointer; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cfg-section > summary::-webkit-details-marker { display: none; }
+.cfg-section > summary:hover { border-color: var(--accent); }
+.cfg-section-body { padding: 10px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; }
+.cfg-product { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.cfg-product > summary { cursor: pointer; padding: 10px; list-style: none; font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cfg-product > summary::-webkit-details-marker { display: none; }
+.cfg-product-body { padding: 10px; border-top: 1px dashed var(--border); }
+.cfg-section[open] .cfg-section-arrow, .cfg-product[open] .cfg-product-arrow { transform: rotate(90deg); }
+.cfg-section-arrow, .cfg-product-arrow { display: inline-block; transition: transform 0.15s ease; color: var(--subtext); }
+.cfg-summary-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.cfg-summary-meta { font-size: 10.5px; color: var(--subtext); font-weight: 600; }
+.cfg-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.cfg-pill-on { background: var(--soft-green); color: var(--green); }
+.cfg-pill-off { background: var(--soft-red); color: var(--red); }
+
 .exam-session-card { cursor: pointer; padding: 16px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .exam-session-card:active { transform: scale(0.985); }
 .exam-session-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -828,13 +895,62 @@
             <div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Kliknij „Odśwież”, aby pobrać zgłoszenia z bazy...</div>
         </div>
 
+        <!-- IMPORT LISTY ZAWODÓW Z EXCELA (widoczny w podzakładce Zawody) -->
+        <div id="sub-tour-import-wrap" style="display:none; margin-top:16px;">
+            <div class="exam-hero">
+                <div class="exam-hero-title">🏆 Lista startowa z Excela</div>
+                <div class="exam-hero-sub">Pobierz listę z zakładki „Zawody”. Od razu zobaczysz zawodników poniżej — bez tworzenia turnieju. Zapisz jako turniej tylko wtedy, gdy chcesz prowadzić listę startową w aplikacji.</div>
+                <button class="btn exam-import-btn" onclick="importTournamentFromExcel()">📥 Pobierz z Excela („Zawody”)</button>
+
+                <div id="tour-import-preview" class="exam-preview" style="display:none;">
+                    <div class="exam-preview-head">
+                        <div>
+                            <div class="exam-preview-title">Pobrana lista zawodników</div>
+                            <div id="tour-preview-meta" class="exam-preview-meta"></div>
+                        </div>
+                        <button class="mini-btn" onclick="clearImportedTournamentPreview()">Wyczyść</button>
+                    </div>
+                    <div class="exam-preview-table">
+                        <div class="exam-preview-row exam-preview-row-head tour-preview-row">
+                            <div class="exam-preview-cell exam-preview-lp">#</div>
+                            <div class="exam-preview-cell">Zawodnik</div>
+                            <div class="exam-preview-cell tour-preview-year">Rocznik</div>
+                            <div class="exam-preview-cell tour-preview-weight">Waga</div>
+                        </div>
+                        <div id="tour-preview-body"></div>
+                    </div>
+                    <button class="btn btn-outline" style="margin-top:12px; border-color:var(--accent); color:var(--accent);" onclick="saveImportedTournamentAsSession()">💾 Zapisz tę listę jako turniej</button>
+                </div>
+            </div>
+        </div>
+
         <!-- SESJE EGZAMINACYJNE (widoczne w podzakładce Egzaminy) -->
         <div id="sub-exam-sessions-wrap" style="margin-top:16px;">
             <div class="exam-hero">
                 <div class="exam-hero-title">🥋 Sesje egzaminacyjne</div>
-                <div class="exam-hero-sub">Osoby ze zgodą trenera automatycznie trafiają do zakładki „Egzaminy” — stamtąd pobiera je przycisk poniżej</div>
+                <div class="exam-hero-sub">Pobierz listę z Excela, aby od razu zobaczyć kandydatów. Możesz też zapisać ją jako sesję egzaminacyjną do przeprowadzenia egzaminu.</div>
                 <button class="btn exam-import-btn" onclick="importExamFromExcel()">📥 Pobierz z Excela („Egzaminy")</button>
-                <div class="exam-or">lub</div>
+
+                <div id="exam-import-preview" class="exam-preview" style="display:none;">
+                    <div class="exam-preview-head">
+                        <div>
+                            <div class="exam-preview-title">Pobrana lista z Excela</div>
+                            <div id="exam-preview-meta" class="exam-preview-meta"></div>
+                        </div>
+                        <button class="mini-btn" onclick="clearImportedExamPreview()">Wyczyść</button>
+                    </div>
+                    <div class="exam-preview-table">
+                        <div class="exam-preview-row exam-preview-row-head">
+                            <div class="exam-preview-cell exam-preview-lp">#</div>
+                            <div class="exam-preview-cell">Imię i nazwisko</div>
+                            <div class="exam-preview-cell exam-preview-rank">Zdaje na</div>
+                        </div>
+                        <div id="exam-preview-body"></div>
+                    </div>
+                    <button class="btn btn-outline" style="margin-top:12px; border-color:var(--accent); color:var(--accent);" onclick="saveImportedExamAsSession()">💾 Zapisz tę listę jako sesję</button>
+                </div>
+
+                <div class="exam-or">lub utwórz sesję ręcznie</div>
                 <div class="row">
                     <input id="exam-session-name" placeholder="Np. Zima 2026" style="margin-bottom:0">
                     <button class="btn" style="width:auto; margin:0; padding:0 20px" onclick="createExamSession()">+</button>
@@ -2880,31 +2996,94 @@
         alert("📤 Dane wysłane!");
     }
  
+    let importedTournamentPreview = [];
+
+    function renderImportedTournamentPreview() {
+        const wrap = document.getElementById('tour-import-preview');
+        const body = document.getElementById('tour-preview-body');
+        const meta = document.getElementById('tour-preview-meta');
+        if (!wrap || !body || !meta) return;
+
+        if (!importedTournamentPreview.length) {
+            wrap.style.display = 'none';
+            body.innerHTML = '';
+            meta.textContent = '';
+            return;
+        }
+
+        const n = importedTournamentPreview.length;
+        meta.textContent = n === 1 ? '1 zawodnik' : (n + ' zawodników');
+        body.innerHTML = importedTournamentPreview.map((c, i) => `
+            <div class="exam-preview-row tour-preview-row">
+                <div class="exam-preview-cell exam-preview-lp">${i + 1}</div>
+                <div class="exam-preview-cell exam-preview-name">${esc(c.imie || '—')}</div>
+                <div class="exam-preview-cell tour-preview-year">${esc(c.year || '—')}</div>
+                <div class="exam-preview-cell tour-preview-weight">${esc(c.weight || '—')}</div>
+            </div>
+        `).join('');
+        wrap.style.display = 'block';
+    }
+
+    window.clearImportedTournamentPreview = function() {
+        importedTournamentPreview = [];
+        renderImportedTournamentPreview();
+    };
+
     window.importTournamentFromExcel = async function() {
-        let defaultName = "Turniej " + formatDateToPL(new Date());
-        let sessionName = prompt("Podaj nazwę dla importowanego turnieju:", defaultName);
-        if (!sessionName) return;
- 
         showLoader(true);
         try {
             const res = await fetch(SCRIPT_URL + "?action=importTournaments");
             const candidates = await res.json();
-            
-            if(candidates.length === 0) { 
-                alert("Pusto lub brak zakładki 'Zawody' w Excelu!"); 
-                showLoader(false); return; 
+
+            if (!Array.isArray(candidates) || candidates.length === 0) {
+                showToast('⚠️ Pusto lub brak zakładki „Zawody” w Excelu.', 'error');
+                return;
             }
- 
+
+            importedTournamentPreview = candidates.map(c => ({
+                imie: String((c && (c.imie || c.name)) || '').trim(),
+                year: String((c && (c.rocznik || c.year)) || '').trim(),
+                weight: String((c && (c.waga || c.weight)) || '').trim()
+            })).filter(c => c.imie);
+
+            if (importedTournamentPreview.length === 0) {
+                showToast('⚠️ Nie znaleziono poprawnych imion na liście z Excela.', 'error');
+                renderImportedTournamentPreview();
+                return;
+            }
+
+            renderImportedTournamentPreview();
+            const wrap = document.getElementById('tour-import-preview');
+            if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast(`✅ Pobrano ${importedTournamentPreview.length} zawodników z Excela.`);
+        } catch(e) {
+            console.error('importTournamentFromExcel error:', e);
+            showToast('❌ Błąd pobierania listy: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.saveImportedTournamentAsSession = async function() {
+        if (!importedTournamentPreview.length) {
+            showToast('⚠️ Najpierw pobierz listę z Excela.', 'error');
+            return;
+        }
+        let defaultName = "Turniej " + formatDateToPL(new Date());
+        let sessionName = prompt("Podaj nazwę dla tego turnieju:", defaultName);
+        if (!sessionName) return;
+
+        showLoader(true);
+        try {
             const newRef = push(ref(db, 'tournaments'), { name: sessionName });
             const tournamentId = newRef.key;
             const updates = {};
-            
-            candidates.forEach(c => {
+            importedTournamentPreview.forEach(c => {
                 const newCandRef = push(ref(db, `tournaments/${tournamentId}/competitors`));
                 updates[`tournaments/${tournamentId}/competitors/${newCandRef.key}`] = {
                     name: c.imie,
-                    year: c.rocznik,
-                    weight: c.waga,
+                    year: c.year,
+                    weight: c.weight,
                     kataMat: "", kataNum: "",
                     kumiteMat: "", kumiteNum: "",
                     placeKata: 0,
@@ -2912,13 +3091,14 @@
                 };
             });
             await update(ref(db), updates);
-            showLoader(false);
-            alert(`✅ Zaimportowano ${candidates.length} zawodników!`);
+            showToast(`✅ Zapisano turniej: "${sessionName}" (${importedTournamentPreview.length} zawodników)`);
         } catch(e) {
+            console.error('saveImportedTournamentAsSession error:', e);
+            showToast('❌ Błąd zapisu turnieju: ' + e.message, 'error');
+        } finally {
             showLoader(false);
-            alert("Błąd importu: " + e);
         }
-    }
+    };
  
     window.showTourSuggestions = function(val) {
         const box = document.getElementById('tour-suggestions');
@@ -2969,25 +3149,87 @@
         }
     }
 
-    window.importExamFromExcel = async function() {
-        let defaultName = "Egzamin " + formatDateToPL(new Date());
-        let sessionName = prompt("Podaj nazwę dla tej listy egzaminacyjnej:", defaultName);
-        if (!sessionName) return;
+    let importedExamPreview = [];
 
+    function renderImportedExamPreview() {
+        const wrap = document.getElementById('exam-import-preview');
+        const body = document.getElementById('exam-preview-body');
+        const meta = document.getElementById('exam-preview-meta');
+        if (!wrap || !body || !meta) return;
+
+        if (!importedExamPreview.length) {
+            wrap.style.display = 'none';
+            body.innerHTML = '';
+            meta.textContent = '';
+            return;
+        }
+
+        const n = importedExamPreview.length;
+        meta.textContent = n === 1 ? '1 kandydat' : (n + ' kandydatów');
+        body.innerHTML = importedExamPreview.map((c, i) => `
+            <div class="exam-preview-row">
+                <div class="exam-preview-cell exam-preview-lp">${i + 1}</div>
+                <div class="exam-preview-cell exam-preview-name">${esc(c.imie || '—')}</div>
+                <div class="exam-preview-cell exam-preview-rank"><span class="exam-rank-pill">${esc(c.targetRank || '10 Kyu')}</span></div>
+            </div>
+        `).join('');
+        wrap.style.display = 'block';
+    }
+
+    window.clearImportedExamPreview = function() {
+        importedExamPreview = [];
+        renderImportedExamPreview();
+    };
+
+    window.importExamFromExcel = async function() {
         showLoader(true);
         try {
             const res = await fetch(SCRIPT_URL + "?action=importExamList");
             const candidates = await res.json();
-            
-            if(candidates.length === 0) { 
-                alert("Pusto! Sprawdź zakładkę Egzaminy w Excelu."); 
-                showLoader(false); return; 
+
+            if (!Array.isArray(candidates) || candidates.length === 0) {
+                showToast('⚠️ Pusto! Sprawdź zakładkę "Egzaminy" w Excelu.', 'error');
+                return;
             }
 
+            importedExamPreview = candidates.map(c => ({
+                imie: String((c && c.imie) || '').trim(),
+                targetRank: String((c && c.targetRank) || '10 Kyu').trim() || '10 Kyu'
+            })).filter(c => c.imie);
+
+            if (importedExamPreview.length === 0) {
+                showToast('⚠️ Nie znaleziono poprawnych imion na liście z Excela.', 'error');
+                renderImportedExamPreview();
+                return;
+            }
+
+            renderImportedExamPreview();
+            const wrap = document.getElementById('exam-import-preview');
+            if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast(`✅ Pobrano ${importedExamPreview.length} osób z Excela.`);
+        } catch(e) {
+            console.error('importExamFromExcel error:', e);
+            showToast('❌ Błąd pobierania listy: ' + e.message, 'error');
+        } finally {
+            showLoader(false);
+        }
+    };
+
+    window.saveImportedExamAsSession = async function() {
+        if (!importedExamPreview.length) {
+            showToast('⚠️ Najpierw pobierz listę z Excela.', 'error');
+            return;
+        }
+        let defaultName = "Egzamin " + formatDateToPL(new Date());
+        let sessionName = prompt("Podaj nazwę dla tej sesji egzaminacyjnej:", defaultName);
+        if (!sessionName) return;
+
+        showLoader(true);
+        try {
             const newRef = push(ref(db, 'exams'), { name: sessionName });
             const sessionId = newRef.key;
             const updates = {};
-            candidates.forEach(c => {
+            importedExamPreview.forEach(c => {
                 const newCandRef = push(ref(db, `exams/${sessionId}/candidates`));
                 updates[`exams/${sessionId}/candidates/${newCandRef.key}`] = {
                     imie: c.imie,
@@ -2996,13 +3238,14 @@
                 };
             });
             await update(ref(db), updates);
-            showLoader(false);
-            alert(`✅ Utworzono listę: "${sessionName}"`);
+            showToast(`✅ Zapisano sesję: "${sessionName}" (${importedExamPreview.length} osób)`);
         } catch(e) {
+            console.error('saveImportedExamAsSession error:', e);
+            showToast('❌ Błąd zapisu sesji: ' + e.message, 'error');
+        } finally {
             showLoader(false);
-            alert("Błąd: " + e);
         }
-    }
+    };
 
     window.importApprovedFromHubToSession = async function() {
         if (!currentExamSessionId) return;
@@ -4188,6 +4431,7 @@
     let submissionsCache = null;
     let activeSubTab = 'egzaminy';
     let hubConfigDraft = null;
+    let hubAdminUiState = { sections: {}, products: {} };
     let examListCollapsed = false;
     try { examListCollapsed = localStorage.getItem('sh_exam_list_collapsed') === '1'; } catch (e) {}
 
@@ -4246,11 +4490,15 @@
         const filterBar = document.getElementById('sub-filter-bar');
         const eventSelect = document.getElementById('sub-event-filter');
         const examSessionsWrap = document.getElementById('sub-exam-sessions-wrap');
+        const tourImportWrap = document.getElementById('sub-tour-import-wrap');
         if (!container) return;
 
-        // Moduł sesji egzaminacyjnych widoczny wyłącznie w podzakładce "Egzaminy"
+        // Moduły importu widoczne tylko w swoich podzakładkach
         if (examSessionsWrap) {
             examSessionsWrap.style.display = (activeSubTab === 'egzaminy') ? 'block' : 'none';
+        }
+        if (tourImportWrap) {
+            tourImportWrap.style.display = (activeSubTab === 'zawody') ? 'block' : 'none';
         }
 
         const isSettings = activeSubTab === 'ustawienia';
@@ -4385,48 +4633,92 @@
                     </div>
                 </details>` : '';
 
-            container.innerHTML = supplierBox + list.map(o => {
-                const paid = o.oplacone === 'TAK';
-                const issued = o.wydane === 'TAK';
-                const allDone = paid && issued;
-                const przedmiot = String(o.przedmiot || '').trim() || 'Zamówienie';
-                const rozmiar = String(o.rozmiar || '').trim();
-                const price = priceForItem(przedmiot);
-                const itemIcon = /^pas\b/i.test(przedmiot) ? '🎗️' : '📦';
-                const dataISO = String(o.data || '').slice(0, 10);
-                const dataPL = /^\d{4}-\d{2}-\d{2}$/.test(dataISO)
-                    ? `${dataISO.slice(8, 10)}.${dataISO.slice(5, 7)}.${dataISO.slice(0, 4)}`
-                    : dataISO;
+            // Sortowanie/grupowanie według rodzaju: Gi Basic, Gi Premium, pasy, ochraniacze, inne
+            const orderKind = (label) => {
+                const name = String(label || '').trim().toLowerCase();
+                if (/basic/i.test(name)) return { key: 'Gi Basic', idx: 0, icon: '🥋' };
+                if (/premium/i.test(name)) return { key: 'Gi Premium', idx: 1, icon: '🥋' };
+                if (/pas\b|obi/i.test(name)) return { key: 'Pasy', idx: 2, icon: '🎗️' };
+                if (/ochraniacz|protect/i.test(name)) return { key: 'Ochraniacze', idx: 3, icon: '🛡️' };
+                return { key: 'Inne', idx: 4, icon: '📦' };
+            };
+            const sorted = [...list].sort((a, b) => {
+                const ka = orderKind(a.przedmiot);
+                const kb = orderKind(b.przedmiot);
+                return ka.idx - kb.idx
+                    || String(a.przedmiot || '').localeCompare(String(b.przedmiot || ''), 'pl')
+                    || String(a.rozmiar || '').localeCompare(String(b.rozmiar || ''), 'pl')
+                    || String(a.imie || '').localeCompare(String(b.imie || ''), 'pl');
+            });
+            window._lastOrdersSorted = sorted;
+
+            const kindGroups = [];
+            sorted.forEach(o => {
+                const k = orderKind(o.przedmiot);
+                let g = kindGroups.find(x => x.key === k.key);
+                if (!g) { g = { key: k.key, icon: k.icon, items: [] }; kindGroups.push(g); }
+                g.items.push(o);
+            });
+
+            let rowNo = 0;
+            const groupsHtml = kindGroups.map(g => {
+                const groupRows = g.items.map(o => {
+                    rowNo++;
+                    const paid = o.oplacone === 'TAK';
+                    const issued = o.wydane === 'TAK';
+                    const allDone = paid && issued;
+                    const przedmiot = String(o.przedmiot || '').trim() || 'Zamówienie';
+                    const rozmiar = String(o.rozmiar || '').trim();
+                    const price = priceForItem(przedmiot);
+                    const dataISO = String(o.data || '').slice(0, 10);
+                    const dataPL = /^\d{4}-\d{2}-\d{2}$/.test(dataISO)
+                        ? `${dataISO.slice(8, 10)}.${dataISO.slice(5, 7)}.${dataISO.slice(0, 4)}`
+                        : dataISO;
+                    return `
+                    <div class="data-row ${allDone ? 'done-row' : ''}">
+                        <div class="data-cell data-lp">${rowNo}</div>
+                        <div class="data-cell">
+                            <div class="data-name">${esc(o.imie)}</div>
+                            <div class="data-detail">${esc(przedmiot)}${rozmiar ? ` · rozmiar <b>${esc(rozmiar)}</b>` : ''}${o.telefon ? ` · 📞 ${esc(o.telefon)}` : ''}</div>
+                            <div class="data-actions">
+                                <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia', ${o.row}, ${!paid})">${paid ? '↩️ Cofnij wpłatę' : '✅ Opłacone'}</button>
+                                <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia_wydane', ${o.row}, ${!issued})">${issued ? '↩️ Cofnij wydanie' : '📦 Wydano'}</button>
+                                <button class="mini-btn mini-btn-danger" title="Usuń zamówienie" onclick="deleteSubmissionRow('zamowienia', ${o.row}, '${escapeAttr(o.imie)}', '${escapeAttr(przedmiot + (rozmiar ? ' ' + rozmiar : ''))}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="data-cell data-right">
+                            <div class="data-name" style="color:${paid ? 'var(--green)' : 'var(--red)'}">${price > 0 ? price + ' zł' : 'Do wyceny'}</div>
+                            <div class="data-detail">${esc(dataPL)}</div>
+                            <div class="data-detail-row" style="justify-content:flex-end;">
+                                <span class="status-pill ${paid ? 'ok' : 'err'}">${paid ? '✅ Opłacone' : '❌ Czeka'}</span>
+                                <span class="status-pill ${issued ? 'ok' : 'warn'}">${issued ? '📦 Wydane' : '⏳ Do wydania'}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
                 return `
-                <div class="sub-card ${allDone ? 'done' : ''}" style="border-left-color:${allDone ? 'var(--green)' : (paid ? 'var(--orange)' : 'var(--red)')};">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <details class="data-group" data-open="1" open>
+                    <summary class="data-group-head">
                         <div>
-                            <div style="font-weight:800; font-size:15px;">${esc(o.imie)}</div>
-                            <div style="font-size:13px; font-weight:700; margin-top:4px;">${itemIcon} ${esc(przedmiot)}${rozmiar ? `<span class="sub-tag" style="margin-left:6px;">📏 ${esc(rozmiar)}</span>` : ''}</div>
-                            <div style="font-size:11px; color:var(--subtext); margin-top:6px;">📞 ${esc(o.telefon || '—')}</div>
+                            <div class="data-group-title">${g.icon} ${esc(g.key)}</div>
+                            <div class="data-group-meta">${g.items.length} ${g.items.length === 1 ? 'zamówienie' : 'zamówień'}</div>
                         </div>
-                        <div style="text-align:right; flex-shrink:0;">
-                            <div style="font-size:17px; font-weight:800; color:${paid ? 'var(--green)' : 'var(--red)'};">${price > 0 ? price + ' zł' : 'Do wyceny'}</div>
-                            <div style="font-size:10px; color:var(--subtext); margin-top:2px;">${esc(dataPL)}</div>
+                        <span class="data-group-arrow">▸</span>
+                    </summary>
+                    <div class="data-group-body">
+                        <div class="data-table">
+                            <div class="data-row data-row-head">
+                                <div class="data-cell data-lp">#</div>
+                                <div class="data-cell">Kto / zamówienie</div>
+                                <div class="data-cell data-right">Kwota / status</div>
+                            </div>
+                            ${groupRows}
                         </div>
                     </div>
-                    <div class="sub-meta-row">
-                        <span class="status-pill ${paid ? 'ok' : 'err'}">${paid ? '✅ OPŁACONE' : '❌ OCZEKUJE NA WPŁATĘ'}</span>
-                        <span class="status-pill ${issued ? 'ok' : 'warn'}">${issued ? '📦 WYDANE' : '⏳ DO WYDANIA'}</span>
-                    </div>
-                    <div class="sub-actions">
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia', ${o.row}, ${!paid})">
-                                ${paid ? '↩️ Cofnij wpłatę' : '✅ Opłacone'}
-                            </button>
-                            <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia_wydane', ${o.row}, ${!issued})">
-                                ${issued ? '↩️ Cofnij wydanie' : '📦 Wydano'}
-                            </button>
-                        </div>
-                        <button class="mini-btn mini-btn-danger" title="Usuń zamówienie" onclick="deleteSubmissionRow('zamowienia', ${o.row}, '${escapeAttr(o.imie)}', '${escapeAttr(przedmiot + (rozmiar ? ' ' + rozmiar : ''))}')">🗑️</button>
-                    </div>
-                </div>`;
+                </details>`;
             }).join('');
+
+            container.innerHTML = supplierBox + groupsHtml;
             return;
         }
 
@@ -4473,42 +4765,83 @@
                     </div>
                 </div>`;
 
-            container.innerHTML = summaryBar + list.map(z => {
-                const needTransport = String(z.transport || '').toLowerCase() === 'nie';
-                const noMed = String(z.badania || '').toLowerCase() === 'nie';
+            const groups = [];
+            list.forEach(z => {
+                const name = String(z.turniej || '').trim() || 'Turniej (bez nazwy)';
+                let g = groups.find(x => x.name === name);
+                if (!g) { g = { name, items: [] }; groups.push(g); }
+                g.items.push(z);
+            });
+            window._zawodyGroups = groups.map(g => g.items);
+
+            const groupsHtml = groups.map((g, gi) => {
+                const gPending = g.items.filter(z => !z.zgloszony).length;
+                const gNoMed = g.items.filter(z => String(z.badania || '').toLowerCase() === 'nie').length;
+                const gTransport = g.items.reduce((sum, z) => {
+                    if (String(z.transport || '').toLowerCase() !== 'nie') return sum;
+                    const m = String(z.ileOsob || '').match(/\d+/);
+                    return sum + (m ? parseInt(m[0], 10) : 1);
+                }, 0);
+                const rowsHtml = g.items.map((z, i) => {
+                    const needTransport = String(z.transport || '').toLowerCase() === 'nie';
+                    const noMed = String(z.badania || '').toLowerCase() === 'nie';
+                    return `
+                    <div class="data-row ${z.zgloszony ? 'done-row' : ''}">
+                        <div class="data-cell data-lp">${i + 1}</div>
+                        <div class="data-cell">
+                            <div class="data-name">${esc(z.imie)}</div>
+                            <div class="data-detail">
+                                🥋 ${esc(z.formula || '—')}
+                                ${z.katWiek ? ` · 👤 ${esc(z.katWiek)}` : ' · 🪪 uzupełnij kategorię'}
+                                ${z.waga ? ` · ⚖️ ${esc(z.waga)}${z.katWag ? ' (' + esc(z.katWag) + ')' : ''}` : ''}
+                                ${z.stopien ? ` · 🎗️ ${esc(z.stopien)}` : ''}
+                                ${z.dataUr ? ` · 🎂 ${esc(z.dataUr)}` : ''}
+                            </div>
+                            <div class="data-detail">
+                                <span class="status-pill ${noMed ? 'err' : 'ok'}">${noMed ? '⚠️ Brak badań!' : '🩺 Badania OK'}</span>
+                                <span class="status-pill ${needTransport ? 'warn' : ''}">${needTransport ? '🚌 Transport: ' + esc(z.ileOsob || 'potrzebny') : '🚗 Własny transport'}</span>
+                                ${z.telefon ? `<a href="tel:${esc(String(z.telefon).replace(/\s+/g,''))}" style="color:var(--accent); font-weight:700; text-decoration:none;">📞 ${esc(z.telefon)}</a>` : ''}
+                                ${esc(z.data)}
+                            </div>
+                            <div class="data-actions">
+                                <button class="mini-btn" onclick="openSubmissionEditor(${z.row})">✏️ Kategorie</button>
+                                <button class="mini-btn" onclick="toggleSubmissionCheck('zawody', ${z.row}, ${!z.zgloszony})">${z.zgloszony ? '↩️ Cofnij status' : '✅ Oznacz jako zgłoszony'}</button>
+                                <button class="mini-btn mini-btn-danger" title="Usuń zgłoszenie" onclick="deleteSubmissionRow('zawody', ${z.row}, '${escapeAttr(z.imie)}', '${escapeAttr(z.turniej || 'zawody')}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="data-cell data-right">
+                            <span class="status-pill ${z.zgloszony ? 'ok' : 'warn'}">${z.zgloszony ? '✅ Zgłoszony' : '⏳ Nowe'}</span>
+                        </div>
+                    </div>`;
+                }).join('');
                 return `
-                <div class="sub-card ${z.zgloszony ? 'done' : ''}">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <details class="data-group" ${gPending > 0 ? 'open' : ''}>
+                    <summary class="data-group-head">
                         <div>
-                            <div style="font-weight:800; font-size:15px;">${esc(z.imie)}</div>
-                            <div style="font-size:12px; color:var(--accent); font-weight:700;">🏆 ${esc(z.turniej || 'Turniej')}</div>
+                            <div class="data-group-title">🏆 ${esc(g.name)}</div>
+                            <div class="data-group-meta">${g.items.length} zgł.${gPending ? ' · ' + gPending + ' nowych' : ' · wszystko zgłoszone'} · ${gNoMed ? '⚠️ brak badań: ' + gNoMed : '🩺 badania OK'}${gTransport ? ' · 🚌 ' + gTransport + ' os.' : ''}</div>
                         </div>
-                        <span class="status-pill ${z.zgloszony ? 'ok' : 'warn'}">${z.zgloszony ? '✅ Zgłoszony' : '⏳ Nowe'}</span>
-                    </div>
-                    <div class="sub-meta-row">
-                        <span class="sub-tag">🥋 ${esc(z.formula || '—')}</span>
-                        ${z.katWiek ? `<span class="sub-tag">👤 ${esc(z.katWiek)}</span>` : '<span class="sub-tag warn">🪪 Uzupełnij kategorię</span>'}
-                        ${z.waga ? `<span class="sub-tag">⚖️ ${esc(z.waga)}${z.katWag ? ' (' + esc(z.katWag) + ')' : ''}</span>` : ''}
-                        ${z.stopien ? `<span class="sub-tag">🎗️ ${esc(z.stopien)}</span>` : ''}
-                        ${z.dataUr ? `<span class="sub-tag">🎂 ${esc(z.dataUr)}</span>` : ''}
-                        <span class="sub-tag ${noMed ? 'danger' : 'ok'}">${noMed ? '⚠️ Brak badań!' : '🩺 Badania OK'}</span>
-                        <span class="sub-tag ${needTransport ? 'warn' : ''}">${needTransport ? '🚌 Transport: ' + esc(z.ileOsob || 'potrzebny') : '🚗 Własny transport'}</span>
-                    </div>
-                    <div class="sub-actions">
-                        <div style="font-size:11px; color:var(--subtext);">
-                            ${z.telefon ? `<a href="tel:${esc(String(z.telefon).replace(/\s+/g,''))}" style="color:var(--accent); font-weight:700; text-decoration:none;">📞 ${esc(z.telefon)}</a> · ` : ''}
-                            ${esc(z.data)}
+                        <span class="data-group-arrow">▸</span>
+                    </summary>
+                    <div class="data-group-body">
+                        <div class="data-group-actions">
+                            ${gPending > 0 ? `<button class="mini-btn" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="bulkApproveZawodyGroup(${gi})">✅ Zgłoś wszystkich (${gPending})</button>` : ''}
+                            <button class="mini-btn" onclick="copyZawodyGroup(${gi})">📋 Kopiuj listę</button>
+                            <button class="mini-btn" onclick="exportZawodyGroup(${gi})">📥 Eksport CSV</button>
                         </div>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="mini-btn" onclick="openSubmissionEditor(${z.row})">✏️ Kategorie</button>
-                            <button class="mini-btn" onclick="toggleSubmissionCheck('zawody', ${z.row}, ${!z.zgloszony})">
-                                ${z.zgloszony ? '↩️ Cofnij status' : '✅ Oznacz jako zgłoszony'}
-                            </button>
-                            <button class="mini-btn mini-btn-danger" title="Usuń zgłoszenie" onclick="deleteSubmissionRow('zawody', ${z.row}, '${escapeAttr(z.imie)}', '${escapeAttr(z.turniej || 'zawody')}')">🗑️</button>
+                        <div class="data-table">
+                            <div class="data-row data-row-head">
+                                <div class="data-cell data-lp">#</div>
+                                <div class="data-cell">Zawodnik / kategorie</div>
+                                <div class="data-cell data-right">Status</div>
+                            </div>
+                            ${rowsHtml}
                         </div>
                     </div>
-                </div>`;
+                </details>`;
             }).join('');
+
+            container.innerHTML = summaryBar + groupsHtml;
             return;
         }
 
@@ -4520,30 +4853,41 @@
                 container.innerHTML = '<div class="card" style="text-align:center; color:var(--subtext); font-size:13px;">Brak zgłoszeń kontaktowych dla wybranego filtra.</div>';
                 return;
             }
-            container.innerHTML = list.map(k => `
-                <div class="sub-card ${k.wpisane ? 'done' : ''}">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                        <div>
-                            <div style="font-weight:800; font-size:15px;">${esc(k.imie)}</div>
-                            <div style="font-size:12px; color:var(--subtext);">Kontakt do: <b>${esc(k.kontaktDo || '—')}</b>${k.rodzic ? ' (' + esc(k.rodzic) + ')' : ''}</div>
+            const pendingCount = all.filter(x => !x.wpisane).length;
+            const rowsHtml = list.map((k, i) => `
+                <div class="data-row ${k.wpisane ? 'done-row' : ''}">
+                    <div class="data-cell data-lp">${i + 1}</div>
+                    <div class="data-cell">
+                        <div class="data-name">${esc(k.imie)}</div>
+                        <div class="data-detail">Kontakt do: <b>${esc(k.kontaktDo || '—')}</b>${k.rodzic ? ' · rodzic: ' + esc(k.rodzic) : ''}</div>
+                        <div class="data-detail">
+                            ${k.telefon ? `<a href="tel:${esc(String(k.telefon).replace(/\s+/g,''))}" style="color:var(--accent); font-weight:700; text-decoration:none;">📞 ${esc(k.telefon)}</a>` : ''}
+                            ${k.email ? `<a href="mailto:${esc(k.email)}" style="color:var(--accent); font-weight:700; text-decoration:none;">✉️ ${esc(k.email)}</a>` : ''}
+                            ${esc(k.data)}
                         </div>
-                        <span class="status-pill ${k.wpisane ? 'ok' : 'warn'}">${k.wpisane ? '✅ Wpisane' : '⏳ Nowe'}</span>
-                    </div>
-                    <div class="sub-meta-row">
-                        ${k.telefon ? `<a class="sub-tag" href="tel:${esc(String(k.telefon).replace(/\s+/g,''))}" style="text-decoration:none; color:var(--accent);">📞 ${esc(k.telefon)}</a>` : ''}
-                        ${k.email ? `<a class="sub-tag" href="mailto:${esc(k.email)}" style="text-decoration:none; color:var(--accent);">✉️ ${esc(k.email)}</a>` : ''}
-                    </div>
-                    <div class="sub-actions">
-                        <span style="font-size:11px; color:var(--subtext);">${esc(k.data)}</span>
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <div class="data-actions">
                             ${!k.wpisane ? `<button class="mini-btn" style="background:var(--soft-green); border-color:transparent; color:var(--green);" onclick="applyContactToMembers(${k.row}, '${escapeAttr(k.imie)}')">⚡ Aktualizuj w LISTA</button>` : ''}
-                            <button class="mini-btn" onclick="toggleSubmissionCheck('kontakt', ${k.row}, ${!k.wpisane})">
-                                ${k.wpisane ? '↩️ Cofnij' : '✅ Oznacz ręcznie'}
-                            </button>
+                            <button class="mini-btn" onclick="toggleSubmissionCheck('kontakt', ${k.row}, ${!k.wpisane})">${k.wpisane ? '↩️ Cofnij' : '✅ Oznacz ręcznie'}</button>
                             <button class="mini-btn mini-btn-danger" title="Usuń zgłoszenie" onclick="deleteSubmissionRow('kontakt', ${k.row}, '${escapeAttr(k.imie)}', 'kontakt')">🗑️</button>
                         </div>
                     </div>
+                    <div class="data-cell data-right">
+                        <span class="status-pill ${k.wpisane ? 'ok' : 'warn'}">${k.wpisane ? '✅ Wpisane' : '⏳ Nowe'}</span>
+                    </div>
                 </div>`).join('');
+            container.innerHTML = `
+                <div class="card data-hero" style="border-left-color:var(--accent);">
+                    <div class="data-hero-title">📞 Zgłoszenia kontaktowe</div>
+                    <div class="data-hero-sub">Widoczne: ${list.length} · oczekuje na wpisanie: ${pendingCount}</div>
+                </div>
+                <div class="data-table">
+                    <div class="data-row data-row-head">
+                        <div class="data-cell data-lp">#</div>
+                        <div class="data-cell">Uczeń / dane kontaktowe</div>
+                        <div class="data-cell data-right">Status</div>
+                    </div>
+                    ${rowsHtml}
+                </div>`;
             return;
         }
     };
@@ -4708,6 +5052,30 @@
         renderHubAdminEditor(document.getElementById('submissions-container'));
     };
 
+    function isHubSectionOpen(key, defaultOpen = false) {
+        const v = hubAdminUiState.sections[key];
+        return v === undefined ? defaultOpen : !!v;
+    }
+
+    function isHubProductOpen(idx) {
+        return !!hubAdminUiState.products[String(idx)];
+    }
+
+    function hubSectionShell(key, icon, title, meta, bodyHtml, defaultOpen = false) {
+        const open = isHubSectionOpen(key, defaultOpen) ? ' open' : '';
+        return `
+            <details class="cfg-section" data-ui-section="${esc(key)}"${open}>
+                <summary>
+                    <span>${icon} ${esc(title)}</span>
+                    <span class="cfg-summary-side">
+                        <span class="cfg-summary-meta">${meta}</span>
+                        <span class="cfg-section-arrow">▸</span>
+                    </span>
+                </summary>
+                <div class="cfg-section-body">${bodyHtml}</div>
+            </details>`;
+    }
+
     function renderEventManagerSection(formKey, icon, title, placeholder) {
         const sec = hubConfigDraft[formKey];
         const rowsHtml = (sec.events || []).map((ev, idx) => `
@@ -4724,7 +5092,7 @@
                 </div>
             </div>`).join('');
 
-        return `
+        const bodyHtml = `
             <div class="cfg-form-box">
                 <div class="cfg-form-head">
                     <span>${icon} ${title}</span>
@@ -4748,6 +5116,9 @@
                 </div>
                 ${rowsHtml || '<div style="font-size:12px; color:var(--subtext); padding:6px 0;">Brak pozycji — kliknij „➕ Dodaj”.</div>'}
             </div>`;
+        const activeCount = (sec.events || []).filter(ev => ev.active).length;
+        const meta = `${sec.active ? '🟢 otwarty' : '🔒 zamknięty'} · ${activeCount}/${(sec.events || []).length} widocznych`;
+        return hubSectionShell(formKey, icon, title, meta, bodyHtml);
     }
 
     function renderHubAdminEditor(container) {
@@ -4778,27 +5149,37 @@
         const zSec = renderEventManagerSection('zawody', '🏆', 'Zapisy na Zawody (Turnieje)', 'np. Puchar Polski 18.01.2027r.');
 
         const prodRows = (hubConfigDraft.zamowienia.products || []).map((p, idx) => `
-            <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
-                <div class="row" style="margin-bottom:6px;">
-                    <input id="cfg-pr-name-${idx}" value="${esc(p.name)}" placeholder="Nazwa (np. Ochraniacze, Koszulka)" style="flex:2; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
-                    <input id="cfg-pr-price-${idx}" type="number" min="0" step="1" value="${esc(p.price)}" placeholder="Cena zł" style="flex:0.8; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
+            <details class="cfg-product" data-ui-product="${idx}"${isHubProductOpen(idx) ? ' open' : ''}>
+                <summary>
+                    <span>${esc(p.name || 'Nowy produkt')}</span>
+                    <span class="cfg-summary-side">
+                        <span class="cfg-summary-meta">${Number(p.price) > 0 ? Number(p.price) + ' zł' : 'cena?'}</span>
+                        <span class="cfg-pill ${p.active ? 'cfg-pill-on' : 'cfg-pill-off'}">${p.active ? 'W OFERCIE' : 'UKRYTY'}</span>
+                        <span class="cfg-product-arrow">▸</span>
+                    </span>
+                </summary>
+                <div class="cfg-product-body">
+                    <div class="row" style="margin-bottom:6px;">
+                        <input id="cfg-pr-name-${idx}" value="${esc(p.name)}" placeholder="Nazwa (np. Ochraniacze, Koszulka)" style="flex:2; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
+                        <input id="cfg-pr-price-${idx}" type="number" min="0" step="1" value="${esc(p.price)}" placeholder="Cena zł" style="flex:0.8; font-size:13px; padding:8px 10px; margin:0; font-weight:700;">
+                    </div>
+                    <input id="cfg-pr-desc-${idx}" value="${esc(p.desc || '')}" placeholder="Krótki opis (opcjonalny)" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
+                    <label style="font-size:10.5px; color:var(--subtext);">Rozmiary / warianty (po przecinku — obowiązkowa lista rozwijana):</label>
+                    <input id="cfg-pr-vars-${idx}" value="${esc((p.variants || []).join(', '))}" placeholder="np. S, M, L, XL albo 100 cm, 110 cm" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
+                    <label style="font-size:10.5px; color:var(--subtext);">Kolory (opcjonalnie, po przecinku — np. dla pasów):</label>
+                    <input id="cfg-pr-cols-${idx}" value="${esc((p.colors || []).join(', '))}" placeholder="np. Biały, Niebieski, Czarny" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
+                    <label style="font-size:10.5px; color:var(--subtext);">Tabela rozmiarów — plik lub URL zdjęcia (opcjonalnie):</label>
+                    <input id="cfg-pr-chart-${idx}" value="${esc(p.sizeChart || '')}" placeholder="np. sizechart-basic.png lub https://..." style="font-size:12px; padding:7px 10px; margin-bottom:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label class="cfg-toggle-label" style="font-size:11.5px;">
+                            <input type="checkbox" id="cfg-pr-act-${idx}" ${p.active ? 'checked' : ''}> Dostępny w zamówieniach
+                        </label>
+                        <button type="button" class="mini-btn mini-btn-danger" onclick="hubRemoveProduct(${idx})">🗑️ Usuń</button>
+                    </div>
                 </div>
-                <input id="cfg-pr-desc-${idx}" value="${esc(p.desc || '')}" placeholder="Krótki opis (opcjonalny)" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
-                <label style="font-size:10.5px; color:var(--subtext);">Rozmiary / warianty (po przecinku — obowiązkowa lista rozwijana):</label>
-                <input id="cfg-pr-vars-${idx}" value="${esc((p.variants || []).join(', '))}" placeholder="np. S, M, L, XL albo 100 cm, 110 cm" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
-                <label style="font-size:10.5px; color:var(--subtext);">Kolory (opcjonalnie, po przecinku — np. dla pasów):</label>
-                <input id="cfg-pr-cols-${idx}" value="${esc((p.colors || []).join(', '))}" placeholder="np. Biały, Niebieski, Czarny" style="font-size:12px; padding:7px 10px; margin-bottom:6px;">
-                <label style="font-size:10.5px; color:var(--subtext);">Tabela rozmiarów — plik lub URL zdjęcia (opcjonalnie):</label>
-                <input id="cfg-pr-chart-${idx}" value="${esc(p.sizeChart || '')}" placeholder="np. sizechart-basic.png lub https://..." style="font-size:12px; padding:7px 10px; margin-bottom:8px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <label class="cfg-toggle-label" style="font-size:11.5px;">
-                        <input type="checkbox" id="cfg-pr-act-${idx}" ${p.active ? 'checked' : ''}> Dostępny w zamówieniach
-                    </label>
-                    <button type="button" class="mini-btn mini-btn-danger" onclick="hubRemoveProduct(${idx})">🗑️ Usuń</button>
-                </div>
-            </div>`).join('');
+            </details>`).join('');
 
-        const oSec = `
+        const oBody = `
             <div class="cfg-form-box">
                 <div class="cfg-form-head">
                     <span>🛍️ Zamówienia (Katalog rzeczy)</span>
@@ -4822,8 +5203,14 @@
                 </div>
                 ${prodRows || '<div style="font-size:12px; color:var(--subtext); padding:6px 0;">Brak produktów — kliknij „➕ Dodaj rzecz”.</div>'}
             </div>`;
+        const oActive = hubConfigDraft.zamowienia.products.filter(p => p.active).length;
+        const oSec = hubSectionShell(
+            'zamowienia', '🛍️', 'Zamówienia (Katalog rzeczy)',
+            `${hubConfigDraft.zamowienia.active ? '🟢 otwarty' : '🔒 zamknięty'} · ${oActive}/${hubConfigDraft.zamowienia.products.length} w ofercie`,
+            oBody
+        );
 
-        const kSec = `
+        const kBody = `
             <div class="cfg-form-box">
                 <div class="cfg-form-head">
                     <span>📞 Dane kontaktowe</span>
@@ -4834,36 +5221,58 @@
                 <label style="font-size:11px; color:var(--subtext);">Opis dla klubowicza</label>
                 <input id="cfg-note-kontakt" value="${esc(hubConfigDraft.kontakt.note || '')}" placeholder="Opis formularza kontaktowego" style="font-size:12.5px; padding:8px 10px; margin:0;">
             </div>`;
+        const kSec = hubSectionShell(
+            'kontakt', '📞', 'Dane kontaktowe',
+            hubConfigDraft.kontakt.active ? '🟢 otwarty' : '🔒 zamknięty',
+            kBody
+        );
+
+        const helpBody = `
+            <p style="font-size:12px; color:var(--subtext); margin:0 0 8px 0;">
+                Przełącznik <b>🟢 WŁ. / 🔒 WYŁ.</b> działa natychmiast (blokuje cały formularz). Natomiast <b>dodanie, zmiana nazwy lub usunięcie</b> turnieju / egzaminu / produktu zapisuje się dopiero po kliknięciu <b>💾 ZAPISZ</b> na dole.
+            </p>
+            <p style="font-size:11.5px; color:var(--subtext); margin:0;">
+                ℹ️ Klubowicz wybiera <b>jeden</b> turniej z listy na jedno zgłoszenie (lista pojawia się, gdy są co najmniej 2 aktywne turnieje). Chcesz zapisać dziecko na dwa turnieje — wyślij formularz dwa razy.
+            </p>`;
+        const helpSec = hubSectionShell('help', 'ℹ️', 'Jak działa panel', '', helpBody);
+
+        const verifyBody = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                <span style="font-size:11.5px; color:var(--subtext);">Porównaj ustawienia w aplikacji z tym, co faktycznie widzą klubowicze.</span>
+                <button type="button" class="mini-btn" onclick="verifyHubPublicConfig()">Sprawdź ponownie</button>
+            </div>
+            <div id="hub-verify-content" style="font-size:12px; color:var(--subtext);">Sprawdzanie…</div>`;
+        const verifySec = hubSectionShell('verify', '🔍', 'Co widzi Hub (publiczna lista)', '', verifyBody);
 
         container.innerHTML = `
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-                    <b style="font-size:14px;">🎛️ Panel administratora SHODAN Hub</b>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <div>
+                        <b style="font-size:15px;">🎛️ Panel administratora SHODAN Hub</b>
+                        <div class="data-note" style="margin-top:2px;">Szybkie przełączniki działają od razu. Szczegóły w sekcjach poniżej.</div>
+                    </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <button class="mini-btn" onclick="openHubPreview()" title="Otwórz Hub w nowej karcie">🌐 Podgląd Hub</button>
                         <button class="mini-btn" onclick="copyHubLink()">🔗 Kopiuj link</button>
                     </div>
                 </div>
-                <p style="font-size:12px; color:var(--subtext); margin:0 0 8px 0;">
-                    Przełącznik <b>🟢 WŁ. / 🔒 WYŁ.</b> działa natychmiast (blokuje cały formularz). Natomiast <b>dodanie, zmiana nazwy lub usunięcie</b> turnieju / egzaminu / produktu zapisuje się dopiero po kliknięciu <b>💾 ZAPISZ</b> na dole.
-                </p>
-                <p style="font-size:11.5px; color:var(--subtext); margin:0 0 12px 0;">
-                    ℹ️ Klubowicz wybiera <b>jeden</b> turniej z listy na jedno zgłoszenie (lista pojawia się, gdy są co najmniej 2 aktywne turnieje). Chcesz zapisać dziecko na dwa turnieje — wyślij formularz dwa razy.
-                </p>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">${quickGrid}</div>
-                <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:14px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-                        <b style="font-size:12px;">🔍 Co widzi Hub (publiczna lista)</b>
-                        <button type="button" class="mini-btn" onclick="verifyHubPublicConfig()">Sprawdź ponownie</button>
-                    </div>
-                    <div id="hub-verify-content" style="font-size:12px; color:var(--subtext);">Sprawdzanie…</div>
-                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:12px;">${quickGrid}</div>
+                ${helpSec}
                 ${eSec}
                 ${oSec}
                 ${zSec}
                 ${kSec}
-                <button id="hub-save-btn" class="btn btn-green" onclick="saveHubFormConfig()">💾 ZAPISZ USTAWIENIA I KATALOG HUB</button>
+                ${verifySec}
+                <button id="hub-save-btn" class="btn btn-green hub-sticky-save" onclick="saveHubFormConfig()">💾 ZAPISZ USTAWIENIA I KATALOG HUB</button>
             </div>`;
+
+        // Zapamiętaj, które sekcje i produkty były rozwinięte (przez re-render po togglu/dodaniu)
+        container.querySelectorAll('details[data-ui-section]').forEach(d => {
+            d.addEventListener('toggle', () => { hubAdminUiState.sections[d.dataset.uiSection] = d.open; });
+        });
+        container.querySelectorAll('details[data-ui-product]').forEach(d => {
+            d.addEventListener('toggle', () => { hubAdminUiState.products[d.dataset.uiProduct] = d.open; });
+        });
 
         // Ostrzeżenie o niezapisanych zmianach (sama zmiana pola nic nie zapisuje)
         const markDirty = () => {
@@ -5018,22 +5427,34 @@
         }
     };
 
-    window.bulkApproveTournaments = async function() {
-        const list = (window._lastZawodyList || []).filter(z => !z.zgloszony);
-        if (list.length === 0) return showToast('Wszyscy widoczni zawodnicy są już zgłoszeni ✅', 'info');
-        if (!confirm(`Oznaczyć jako zgłoszonych wszystkich widocznych (${list.length} poz.)?`)) return;
+    function getZawodyGroup(idx) {
+        const groups = window._zawodyGroups || [];
+        const g = groups[Number(idx)];
+        return Array.isArray(g) ? g : [];
+    }
+
+    function zawodyGroupName(idx) {
+        const g = getZawodyGroup(idx);
+        return (g[0] && String(g[0].turniej || '').trim()) || 'Turniej';
+    }
+
+    async function bulkApproveZawodyRows(list, label) {
+        const pending = (list || []).filter(z => !z.zgloszony);
+        if (pending.length === 0) return showToast('Wszyscy widoczni zawodnicy są już zgłoszeni ✅', 'info');
+        const labelText = label ? ` (${label})` : '';
+        if (!confirm(`Oznaczyć jako zgłoszonych ${pending.length} poz.${labelText}?`)) return;
         showLoader(true);
         try {
             try {
                 await apiPost({
                     type: 'bulkUpdateSubmissionStatus',
                     formType: 'zawody',
-                    rows: list.map(z => z.row),
+                    rows: pending.map(z => z.row),
                     checked: true
                 });
             } catch (bulkErr) {
                 if (String(bulkErr.message || '').includes('Nieznany typ POST')) {
-                    for (const item of list) {
+                    for (const item of pending) {
                         await apiPost({ type: 'updateSubmissionStatus', formType: 'zawody', row: item.row, checked: true });
                     }
                 } else {
@@ -5041,18 +5462,24 @@
                 }
             }
             await fetchSubmissions(true);
-            showToast(`✅ Oznaczono jako zgłoszonych: ${list.length} poz.`);
+            showToast(`✅ Oznaczono jako zgłoszonych: ${pending.length} poz.${labelText}`);
         } catch (e) {
             showToast('❌ Błąd aktualizacji: ' + e.message, 'error');
         } finally {
             showLoader(false);
         }
+    }
+
+    window.bulkApproveTournaments = function() {
+        return bulkApproveZawodyRows(window._lastZawodyList || [], 'wszyscy widoczni');
     };
 
-    window.copyZawodyList = function() {
-        const list = window._lastZawodyList || [];
-        if (list.length === 0) return showToast('Brak zgłoszeń do skopiowania.', 'info');
-        const text = list.map((z, i) => [
+    window.bulkApproveZawodyGroup = function(idx) {
+        return bulkApproveZawodyRows(getZawodyGroup(idx), zawodyGroupName(idx));
+    };
+
+    function zawodyRowsToText(list, title) {
+        const rows = list.map((z, i) => [
             `${i + 1}. ${z.imie}`,
             z.turniej || '',
             z.dataUr || '',
@@ -5063,17 +5490,31 @@
             z.katWag || '',
             z.badania === 'Nie' ? 'BRAK BADAŃ' : 'Badania OK',
             z.transport === 'Nie' ? `Transport (${z.ileOsob || '1 os.'})` : 'Własny transport'
-        ].filter(Boolean).join(' | ')).join('\n');
+        ].filter(Boolean).join(' | '));
+        return (title ? `Turniej: ${title}\n` : '') + rows.join('\n');
+    }
+
+    function copyZawodyRows(list, title) {
+        if (!list || list.length === 0) return showToast('Brak zgłoszeń do skopiowania.', 'info');
+        const text = zawodyRowsToText(list, title);
+        const okMsg = `📋 Skopiowano listę (${list.length} poz.)${title ? ': ' + title : ''}!`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast(`📋 Skopiowano listę (${list.length} poz.)!`)).catch(() => prompt('Lista zawodników:', text));
+            navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => prompt('Lista zawodników:', text));
         } else {
             prompt('Lista zawodników:', text);
         }
+    }
+
+    window.copyZawodyList = function() {
+        copyZawodyRows(window._lastZawodyList || [], '');
     };
 
-    window.exportZawodyCsv = function() {
-        const list = window._lastZawodyList || [];
-        if (list.length === 0) return showToast('Brak zgłoszeń do eksportu.', 'info');
+    window.copyZawodyGroup = function(idx) {
+        copyZawodyRows(getZawodyGroup(idx), zawodyGroupName(idx));
+    };
+
+    function downloadZawodyCsv(list, filePrefix) {
+        if (!list || list.length === 0) return showToast('Brak zgłoszeń do eksportu.', 'info');
         const escCsv = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
         const headers = ['Imię i nazwisko', 'Turniej', 'Data urodzenia', 'Stopień', 'Formuła', 'Waga', 'Kat. wiekowa', 'Kat. wagowa', 'Telefon', 'Badania', 'Transport', 'Ile osób', 'Zgłoszony'];
         const rows = list.map(z => [
@@ -5084,13 +5525,23 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
+        const slug = String(filePrefix || 'zawody').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 48).toLowerCase() || 'zawody';
         a.href = url;
-        a.download = `zawody-zgloszenia-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `${slug}-${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('📥 Pobrano plik CSV dla organizatora!');
+    }
+
+    window.exportZawodyCsv = function() {
+        downloadZawodyCsv(window._lastZawodyList || [], 'zawody-zgloszenia');
+    };
+
+    window.exportZawodyGroup = function(idx) {
+        downloadZawodyCsv(getZawodyGroup(idx), zawodyGroupName(idx));
     };
 
     window.openSubmissionEditor = function(row) {
