@@ -126,8 +126,15 @@
     .chip.active { background: var(--accent); color: white; border-color: var(--accent); }
     
     .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
-    .status-dot { width:10px; height:10px; border-radius:50%; background:#ccc; }
+    .status-dot { width:10px; height:10px; border-radius:50%; background:#ccc; flex:0 0 auto; cursor:pointer; }
     .status-dot.online { background: var(--green); box-shadow: 0 0 5px var(--green); }
+    .status-dot.pending { background: var(--orange, #ff9500); box-shadow: 0 0 5px var(--orange, #ff9500); }
+    .status-dot.offline { background: #8e8e93; }
+    .status-dot.err { background: var(--red); box-shadow: 0 0 5px var(--red); }
+    .sync-status-text { font-size:10px; color:var(--subtext); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+    .sync-box { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; }
+    .sync-row { display:flex; justify-content:space-between; gap:8px; font-size:12px; padding:3px 0; }
+    .sync-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
  
     .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:50; display:none; align-items:flex-end; justify-content:center; backdrop-filter: blur(2px); }
     .modal-content { background: var(--card); color: var(--text); width:100%; max-width:500px; border-radius: 20px 20px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease; box-sizing: border-box; }
@@ -569,7 +576,8 @@
         <div style="display:flex; gap:10px; align-items:center">
             <span onclick="openSettingsModal()" style="font-size:20px; cursor:pointer;" title="Ustawienia i tryb testowy">⚙️</span>
             <span onclick="appLogout()" style="font-size:20px; cursor:pointer;" title="Wyloguj">🔒</span>
-            <div id="conn-status" class="status-dot"></div>
+            <div id="conn-status" class="status-dot" onclick="openSettingsModal()" title="Status synchronizacji"></div>
+            <span id="sync-status-text" class="sync-status-text" onclick="openSettingsModal()" title="Synchronizacja w tle"></span>
             <span onclick="toggleTheme()" style="font-size:22px; cursor:pointer;">🌓</span>
         </div>
     </div>
@@ -1243,6 +1251,14 @@
             </div>
             <div id="settings-health-box" style="font-size:12px; color:var(--subtext);">Kliknij „Sprawdź”, aby zweryfikować połączenie i wersję backendu.</div>
         </div>
+        <div class="sync-box">
+            <div style="font-size:13px; font-weight:800; margin-bottom:6px;">📶 Synchronizacja w tle</div>
+            <div id="sync-status-panel" style="font-size:11px; color:var(--subtext);">Ładowanie statusu…</div>
+            <div class="sync-actions">
+                <button class="mini-btn" onclick="flushOutbox(true)">📤 Wyślij zmiany teraz</button>
+                <button class="mini-btn" onclick="refreshSubmissionsSilently()">🔄 Pobierz dane teraz</button>
+            </div>
+        </div>
         <div class="card" style="background:var(--bg); border:1px solid var(--border); margin-bottom:0;">
             <b style="font-size:13px; display:block; margin-bottom:4px;">🧪 Kopia testowa arkusza</b>
             <p style="font-size:11px; color:var(--subtext); margin:0 0 8px 0;">
@@ -1424,7 +1440,12 @@
             if (!text) return { ok: true };
             let data;
             try { data = JSON.parse(text); } catch (e) { return { ok: true, raw: text }; }
-            if (data && data.ok === false) throw new Error(data.error || 'Serwer odrzucił żądanie.');
+            if (data && data.ok === false) {
+                const err = new Error(data.error || 'Serwer odrzucił żądanie.');
+                err.data = data;
+                err.retryable = data.retryable !== false;
+                throw err;
+            }
             return data;
         } finally {
             clearTimeout(timer);
@@ -1450,6 +1471,405 @@
             toast.remove();
         }, 2800);
     };
+
+    // ==================== CACHE I SYNCHRONIZACJA W TLE ====================
+    const SYNC_KEYS = {
+        submissions: 'sh_submissions_cache_v1',
+        reports: 'sh_reports_cache_v1',
+        orders: 'sh_orders_cache_v1',
+        tournaments: 'sh_tournaments_cache_v1',
+        exams: 'sh_exams_cache_v1',
+        outbox: 'sh_outbox_v1',
+        meta: 'sh_sync_meta_v1'
+    };
+
+    function readJsonCache(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw === null || raw === undefined) return fallback;
+            const parsed = JSON.parse(raw);
+            return parsed === null ? fallback : parsed;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    function writeJsonCache(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); }
+        catch (e) { console.warn('Nie udało się zapisać cache:', key, e); }
+    }
+
+    let outbox = readJsonCache(SYNC_KEYS.outbox, []);
+    if (!Array.isArray(outbox)) outbox = [];
+    let syncMeta = readJsonCache(SYNC_KEYS.meta, {});
+    if (!syncMeta || typeof syncMeta !== 'object' || Array.isArray(syncMeta)) syncMeta = {};
+    let isFlushingOutbox = false;
+    let flushTimer = null;
+    let bgSyncStarted = false;
+    let isRefreshingSubmissions = false;
+
+    function makeOpId(prefix = 'OP') {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`.toUpperCase();
+    }
+
+    function formatClock(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function writeSyncMeta() {
+        writeJsonCache(SYNC_KEYS.meta, syncMeta);
+        updateSyncStatus();
+    }
+
+    function persistSubmissionsCache(markSynced = false) {
+        writeJsonCache(SYNC_KEYS.submissions, submissionsCache);
+        writeJsonCache(SYNC_KEYS.orders, ordersCache);
+        if (markSynced) {
+            syncMeta.submissionsAt = Date.now();
+            syncMeta.lastSyncAt = syncMeta.submissionsAt;
+        }
+        writeSyncMeta();
+    }
+
+    function persistReportsCache(markSynced = false) {
+        writeJsonCache(SYNC_KEYS.reports, reportsCache);
+        if (markSynced) {
+            syncMeta.reportsAt = Date.now();
+            syncMeta.lastSyncAt = syncMeta.reportsAt;
+        }
+        writeSyncMeta();
+    }
+
+    function persistOrdersCache() {
+        writeJsonCache(SYNC_KEYS.orders, ordersCache);
+    }
+
+    function hydrateLocalCaches() {
+        submissionsCache = readJsonCache(SYNC_KEYS.submissions, null);
+        reportsCache = readJsonCache(SYNC_KEYS.reports, null);
+        ordersCache = readJsonCache(SYNC_KEYS.orders, []);
+        if (!Array.isArray(ordersCache)) ordersCache = [];
+        if (!ordersCache.length && submissionsCache && Array.isArray(submissionsCache.zamowienia)) {
+            ordersCache = submissionsCache.zamowienia;
+        }
+        window._tournamentsCache = readJsonCache(SYNC_KEYS.tournaments, {});
+        window._examsCache = readJsonCache(SYNC_KEYS.exams, {});
+        updateSyncStatus();
+    }
+
+    function pendingCount() {
+        return outbox.filter(o => o.status !== 'attention').length;
+    }
+
+    function attentionCount() {
+        return outbox.filter(o => o.status === 'attention').length;
+    }
+
+    function updateSyncStatus() {
+        const dot = document.getElementById('conn-status');
+        const text = document.getElementById('sync-status-text');
+        const panel = document.getElementById('sync-status-panel');
+        const pending = pendingCount();
+        const attention = attentionCount();
+
+        let cls = 'status-dot';
+        let label = '🟡 dane z cache';
+        if (!navigator.onLine) {
+            cls += ' offline';
+            label = '📴 offline';
+        } else if (attention > 0) {
+            cls += ' err';
+            label = `🔴 ${attention} do sprawdzenia`;
+        } else if (pending > 0) {
+            cls += ' pending';
+            label = `🟡 ${pending} w kolejce`;
+        } else if (syncMeta.lastSyncAt) {
+            cls += ' online';
+            label = `🟢 sync ${formatClock(syncMeta.lastSyncAt)}`;
+        }
+
+        if (dot) {
+            dot.className = cls;
+            dot.title = label;
+        }
+        if (text) text.textContent = label;
+
+        if (panel) {
+            const state = !navigator.onLine ? '📴 Brak zasięgu — zmiany są zapisywane lokalnie'
+                : attention > 0 ? '🔴 Część zmian wymaga sprawdzenia'
+                : pending > 0 ? `🟡 ${pending} zmian czeka na wysłanie`
+                : '🟢 Wszystko zsynchronizowane';
+            panel.innerHTML = `
+                <div class="sync-row"><span>Stan:</span><b>${esc(state)}</b></div>
+                <div class="sync-row"><span>Ostatnie pobranie:</span><span>${esc(formatClock(syncMeta.lastSyncAt))}</span></div>
+                <div class="sync-row"><span>Ostatnie wysłanie:</span><span>${esc(formatClock(syncMeta.lastFlushAt))}</span></div>
+                <div class="sync-row"><span>Zgłoszenia:</span><span>${esc(formatClock(syncMeta.submissionsAt))}</span></div>
+                <div class="sync-row"><span>Raporty:</span><span>${esc(formatClock(syncMeta.reportsAt))}</span></div>
+                <div class="sync-row"><span>Klubowicy:</span><span>${esc(formatClock(syncMeta.membersAt))}</span></div>
+                ${syncMeta.lastAttention ? `<div style="margin-top:6px; color:var(--red); font-size:11px;">${esc(syncMeta.lastAttention)}</div>` : ''}
+            `;
+        }
+    }
+
+    function removeOutboxOp(id) {
+        outbox = outbox.filter(o => o.id !== id);
+        writeJsonCache(SYNC_KEYS.outbox, outbox);
+    }
+
+    function restoreQueuedDeletion(op) {
+        const r = op && op.rollback;
+        if (!r || !submissionsCache) return;
+        const col = r.collection;
+        if (!Array.isArray(submissionsCache[col])) submissionsCache[col] = [];
+        const idx = Math.min(Math.max(r.index || 0, 0), submissionsCache[col].length);
+        submissionsCache[col].splice(idx, 0, r.item);
+        if (col === 'zamowienia' && r.ordersItem && Array.isArray(ordersCache)) {
+            const oi = ordersCache.findIndex(x => Number(x.row) === Number(r.ordersItem.row));
+            if (oi === -1) ordersCache.push(r.ordersItem);
+        }
+        recomputeSubmissionCounts();
+        updateSubmissionsBadges();
+        persistSubmissionsCache();
+        if (typeof window.renderSubmissionsView === 'function') window.renderSubmissionsView();
+        if (typeof window.renderOrders === 'function') window.renderOrders();
+    }
+
+    function queueApiPost(payload, opts = {}) {
+        const opId = payload.opId || makeOpId(opts.prefix || 'OP');
+        const op = {
+            id: opId,
+            type: payload.type,
+            payload: { ...payload, opId },
+            label: opts.label || payload.type,
+            createdAt: Date.now(),
+            attempts: 0,
+            status: 'pending'
+        };
+        if (opts.consolidateKey) {
+            const key = String(opts.consolidateKey);
+            outbox = outbox.filter(x => x.consolidateKey !== key);
+            op.consolidateKey = key;
+        }
+        if (opts.rollback) op.rollback = opts.rollback;
+        outbox.push(op);
+        if (outbox.length > 300) outbox.splice(0, outbox.length - 300);
+        writeJsonCache(SYNC_KEYS.outbox, outbox);
+        syncMeta.localChangedAt = Date.now();
+        writeSyncMeta();
+        scheduleFlush(opts.delay === undefined ? 400 : opts.delay);
+        return op;
+    }
+
+    async function flushOutbox(force = false) {
+        if (isFlushingOutbox || outbox.length === 0) return;
+        if (!navigator.onLine) {
+            if (force) showToast('📴 Brak zasięgu — zmiany zostały w kolejce.', 'warning');
+            updateSyncStatus();
+            return;
+        }
+        isFlushingOutbox = true;
+        updateSyncStatus();
+        try {
+            const batch = outbox.filter(o => o.status !== 'attention').slice(0, 12);
+            for (const op of batch) {
+                if (!navigator.onLine) break;
+                try {
+                    const res = await apiPost(op.payload);
+                    if (res && res.ok === false) {
+                        const err = new Error(res.error || 'Serwer odrzucił żądanie.');
+                        err.data = res;
+                        err.retryable = res.retryable !== false;
+                        throw err;
+                    }
+                    removeOutboxOp(op.id);
+                    syncMeta.lastFlushAt = Date.now();
+                    syncMeta.lastAttention = '';
+                } catch (e) {
+                    const msg = String((e && e.message) || e || 'Nieznany błąd');
+                    const permanent = (e && e.data && e.data.retryable === false) ||
+                        /Odśwież listę|Nie znaleziono|Nieprawidłowy numer|brak uprawnień/i.test(msg);
+                    if (permanent) {
+                        if (op.rollback) restoreQueuedDeletion(op);
+                        removeOutboxOp(op.id);
+                        syncMeta.lastAttention = `${op.label}: ${msg}`;
+                        showToast(`⚠️ Zmiana „${op.label}” wymaga uwagi: ${msg}`, 'error');
+                    } else {
+                        op.attempts = (op.attempts || 0) + 1;
+                        if (op.attempts >= 8) {
+                            op.status = 'attention';
+                            syncMeta.lastAttention = `${op.label}: ${msg}`;
+                            showToast(`🔴 Nie udało się wysłać „${op.label}”. Sprawdź status w ⚙️.`, 'error');
+                        }
+                    }
+                }
+                writeJsonCache(SYNC_KEYS.outbox, outbox);
+                writeSyncMeta();
+            }
+        } finally {
+            isFlushingOutbox = false;
+            updateSyncStatus();
+        }
+    }
+
+    function scheduleFlush(delay = 400) {
+        if (flushTimer) clearTimeout(flushTimer);
+        flushTimer = setTimeout(() => { flushTimer = null; flushOutbox(); }, delay);
+    }
+
+    async function waitForOutbox() {
+        let guard = 0;
+        while (isFlushingOutbox && guard++ < 100) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+    }
+
+    window.refreshSubmissionsSilently = async function() {
+        if (isRefreshingSubmissions || !navigator.onLine) return;
+        isRefreshingSubmissions = true;
+        try {
+            await waitForOutbox();
+            await flushOutbox(true);
+            await window.fetchSubmissions(true);
+            await ensureReportsCache(true, true);
+        } finally {
+            isRefreshingSubmissions = false;
+            updateSyncStatus();
+        }
+    };
+
+    function startBackgroundSync() {
+        if (bgSyncStarted) return;
+        bgSyncStarted = true;
+        window.addEventListener('online', () => {
+            updateSyncStatus();
+            scheduleFlush(0);
+        });
+        window.addEventListener('offline', updateSyncStatus);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            updateSyncStatus();
+            scheduleFlush(0);
+            if (typeof window.fetchSubmissions === 'function') window.fetchSubmissions(true);
+        });
+        setInterval(() => {
+            if (document.hidden || !navigator.onLine) return;
+            flushOutbox();
+        }, 30000);
+        setInterval(() => {
+            if (document.hidden || !navigator.onLine) return;
+            window.fetchSubmissions(true);
+        }, 90000);
+        setInterval(() => {
+            if (document.hidden || !navigator.onLine) return;
+            window.syncMembers(true);
+        }, 300000);
+    }
+
+    // --- Pomocnicze mutacje lokalne (optymistyczny UI) ---
+    const SUBMISSION_FIELD = {
+        egzamin: 'zgodaTrenera',
+        zamowienia: 'oplacone',
+        zamowienia_wydane: 'wydane',
+        zawody: 'zgloszony',
+        kontakt: 'wpisane'
+    };
+
+    function submissionCollection(formType) {
+        return formType === 'kontakt' ? 'kontakty'
+            : formType === 'zamowienia' || formType === 'zamowienia_wydane' ? 'zamowienia'
+            : formType;
+    }
+
+    function findSubmissionRow(formType, row) {
+        const col = submissionCollection(formType);
+        const list = (submissionsCache && submissionsCache[col]) || [];
+        return list.find(x => Number(x.row) === Number(row)) || null;
+    }
+
+    function recomputeSubmissionCounts() {
+        if (!submissionsCache || typeof submissionsCache !== 'object') return;
+        const egzaminy = submissionsCache.egzaminy || [];
+        const zamowienia = submissionsCache.zamowienia || [];
+        const zawody = submissionsCache.zawody || [];
+        const kontakty = submissionsCache.kontakty || [];
+        const counts = {
+            egzaminyPending: egzaminy.filter(x => !x.zgodaTrenera).length,
+            zamowieniaPending: zamowienia.filter(x => x.oplacone !== 'TAK' || x.wydane !== 'TAK').length,
+            zawodyPending: zawody.filter(x => !x.zgloszony).length,
+            kontaktyPending: kontakty.filter(x => !x.wpisane).length
+        };
+        counts.totalPending = counts.egzaminyPending + counts.zamowieniaPending + counts.zawodyPending + counts.kontaktyPending;
+        submissionsCache.counts = counts;
+    }
+
+    function applySubmissionStatusLocal(formType, row, nextVal) {
+        const item = findSubmissionRow(formType, row);
+        if (!item) return null;
+        const field = SUBMISSION_FIELD[formType];
+        if (!field) return null;
+        if (formType === 'zamowienia' || formType === 'zamowienia_wydane') {
+            item[field] = nextVal ? 'TAK' : 'NIE';
+            const o = (ordersCache || []).find(x => Number(x.row) === Number(row));
+            if (o) o[field] = item[field];
+        } else {
+            item[field] = !!nextVal;
+        }
+        recomputeSubmissionCounts();
+        updateSubmissionsBadges();
+        persistSubmissionsCache();
+        if (typeof window.renderSubmissionsView === 'function') window.renderSubmissionsView();
+        if (typeof window.renderOrders === 'function') window.renderOrders();
+        return item;
+    }
+
+    function applyAttendanceLocally(rawDate, group, payloadList) {
+        if (!reportsCache || typeof reportsCache !== 'object') reportsCache = { attendance: [], payments: [] };
+        if (!Array.isArray(reportsCache.attendance)) reportsCache.attendance = [];
+        const iso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+            ? rawDate
+            : String(rawDate).split('.').reverse().join('-');
+        const display = iso.split('-').reverse().join('.');
+        const groupName = group || 'BRAK GRUPY';
+        const key = `${iso}||${groupName}`;
+        let session = reportsCache.attendance.find(a => a.dateKey === key && a.grupa === groupName);
+        if (!session) {
+            session = { dateKey: iso, displayDate: display, grupa: groupName, licznik: 0, listaOsob: [], wpisy: [] };
+            reportsCache.attendance.unshift(session);
+        }
+        (payloadList || []).forEach(p => {
+            if (!session.listaOsob.includes(p.imie)) {
+                session.listaOsob.push(p.imie);
+                session.wpisy.push({ id: `LOCAL-${Date.now()}`, memberId: '', imie: p.imie });
+                session.licznik++;
+            }
+        });
+        persistReportsCache();
+    }
+
+    function applyPaymentsLocally(items) {
+        if (!reportsCache || typeof reportsCache !== 'object') reportsCache = { attendance: [], payments: [] };
+        if (!Array.isArray(reportsCache.payments)) reportsCache.payments = [];
+        (items || []).forEach(p => {
+            const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(p.dataWplaty)
+                ? p.dataWplaty
+                : String(p.dataWplaty || '').split('.').reverse().join('-');
+            reportsCache.payments.unshift({
+                id: p.clientKey,
+                imie: p.imie,
+                kwota: Number(p.kwota) || 0,
+                kat: Array.isArray(p.kategorie) ? p.kategorie.join(', ') : String(p.kategorie || ''),
+                metoda: p.metoda || 'Gotówka',
+                uwagi: p.uwagi || '',
+                dateKey: dateKey,
+                displayDate: dateKey.split('-').reverse().join('.'),
+                zaMiesiac: p.zaMiesiac || dateKey.substring(0, 7)
+            });
+        });
+        persistReportsCache();
+    }
 
     // Automatyczna zamiana wszystkich systemowych alert() na nowoczesny Toast:
     window.alert = (msg) => window.showToast(msg);
@@ -1478,6 +1898,13 @@
     let currentCompetitorsData = {}; 
     let activeTournamentListener = null;
     let reportsCache = null;
+    let ordersCache = [];
+    let submissionsCache = null;
+    let hubConfigDraft = null;
+    let hubAdminUiState = { sections: {}, products: {} };
+    let examListCollapsed = false;
+    try { examListCollapsed = localStorage.getItem('sh_exam_list_collapsed') === '1'; } catch (e) {}
+    hydrateLocalCaches();
 
  
     // --- LOGIKA LOGOWANIA ---
@@ -1522,8 +1949,10 @@
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('app-content').style.display = 'flex';
             
-            if(members.length === 0) syncMembers();
+            if (members.length === 0) syncMembers(true);
+            else updateSyncStatus();
             initAppListeners();
+            startBackgroundSync();
             if (typeof window.fetchSubmissions === 'function') window.fetchSubmissions(true);
         } else {
             document.getElementById('auth-screen').style.display = 'flex';
@@ -1634,17 +2063,26 @@
     }
  
     // --- 1. KLUB & FILTRY ---
-    window.syncMembers = async function() {
-        showLoader(true);
+    window.syncMembers = async function(silent = false) {
+        if (!silent) showLoader(true);
         try {
-            const res = await fetch(SCRIPT_URL + "?action=getMembers");
-            members = await res.json();
+            await waitForOutbox();
+            if (navigator.onLine) await flushOutbox(true);
+            const data = await apiGet('getMembers');
+            members = Array.isArray(data) ? data : ((data && data.members) || []);
             localStorage.setItem('sh_members', JSON.stringify(members));
+            syncMeta.membersAt = Date.now();
+            syncMeta.lastSyncAt = syncMeta.membersAt;
             renderMembers();
-            renderGroupFilters(); 
-            alert("✅ Baza zaktualizowana!");
-        } catch(e) { alert("Błąd: " + e); }
-        finally { showLoader(false); }
+            renderGroupFilters();
+            if (!silent) alert("✅ Baza zaktualizowana!");
+        } catch(e) {
+            syncMeta.lastError = String((e && e.message) || e || 'Błąd synchronizacji');
+            if (!silent) alert("Błąd: " + syncMeta.lastError);
+        } finally {
+            writeSyncMeta();
+            if (!silent) showLoader(false);
+        }
     }
     
     let activeGroupFilter = "WSZYSCY";
@@ -1986,7 +2424,7 @@
     renderGroupFilters();
     renderMembers();
 
-    window.addNewMember = async function() {
+    window.addNewMember = function() {
         const imie = document.getElementById('new-name').value.trim();
         const rawDate = document.getElementById('new-date').value;
         const stopien = document.getElementById('new-rank').value || "Biały pas";
@@ -1999,14 +2437,17 @@
         if(!imie || !rawDate) return alert("Podaj Imię i Datę!");
         const formattedDate = formatDateToPL(rawDate); // tylko do wyświetlenia w UI
 
-        showLoader(true);
-        await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({
-            type:'addMember', imie, rok: rawDate, stopien, grupa,
-            kontaktDo: kontaktDo, telefon: telefon, email: email
-        })});
-        
         members.push({imie, ur: formattedDate, stopien, grupa, kontaktDo, telefon, email});
         localStorage.setItem('sh_members', JSON.stringify(members));
+        if (typeof writeSyncMeta === 'function') {
+            syncMeta.membersAt = Date.now();
+            writeSyncMeta();
+        }
+        
+        queueApiPost({
+            type:'addMember', imie, rok: rawDate, stopien, grupa,
+            kontaktDo: kontaktDo, telefon: telefon, email: email
+        }, { prefix: 'MEM', label: `Nowy uczeń: ${imie}` });
         
         renderMembers();
         renderGroupFilters();
@@ -2017,7 +2458,7 @@
         document.getElementById('new-email').value = '';
         toggleAddMemberForm(); 
 
-        showLoader(false);
+        showToast('✅ Uczeń dodany lokalnie — wyśle się automatycznie.');
     }
  
     // --- 2. PROFIL & EDYCJA ---
@@ -2054,21 +2495,23 @@
         document.getElementById('prof-att').innerHTML = data.attendance.length ? data.attendance.join(', ') : "Brak danych";
     }
  
-    window.saveGroupChange = async function() {
+    window.saveGroupChange = function() {
         const newGroup = document.getElementById('prof-group-edit').value;
         if(!confirm(`Zmienić grupę ${currentProfileName} na ${newGroup}?`)) return;
  
-        showLoader(true);
         const m = members.find(x => x.imie === currentProfileName);
         if(m) m.grupa = (newGroup === "BRAK" ? "" : newGroup);
         localStorage.setItem('sh_members', JSON.stringify(members));
         
-        await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({type:'updateGroup', imie: currentProfileName, newGroup})});
+        queueApiPost({type:'updateGroup', imie: currentProfileName, newGroup}, {
+            prefix: 'MEM',
+            label: `Grupa: ${currentProfileName}`,
+            consolidateKey: `group:${currentProfileName}`
+        });
         
         renderMembers();
         renderGroupFilters();
-        showLoader(false);
-        alert("Grupa zmieniona!");
+        showToast('✅ Grupa zmieniona lokalnie!');
     }
  
     // --- 3. OBECNOŚĆ + LICZNIK + ODRABIANIE ---
@@ -2170,13 +2613,12 @@
         renderAttCurrentList();
     }
  
-    window.sendAttendance = async function() {
+    window.sendAttendance = function() {
         const presentNames = Object.keys(attSelection).filter(k => attSelection[k]);
         if(presentNames.length === 0) return alert("Zaznacz kogoś!");
-        showLoader(true);
-        
+
         const rawDate = document.getElementById('att-date').value;
-        if (!rawDate) { showLoader(false); return alert("Wybierz datę treningu!"); }
+        if (!rawDate) return alert("Wybierz datę treningu!");
 
         const payloadList = presentNames.map(n => {
             const memberObj = members.find(m => m.imie === n);
@@ -2186,40 +2628,36 @@
             };
         });
 
-        try {
-            await fetch(SCRIPT_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    type: 'obecnosc',
-                    dataTreningu: rawDate, // ISO (np. 2026-12-15) — backend przyjmuje tylko ISO lub DD.MM.YYYY
-                    grupa: attGroup,
-                    lista: payloadList
-                })
-            });
-        } catch (e) {
-            // Apps Script bywa, że zwraca odpowiedź bez nagłówków CORS — żądanie DOTARŁO do arkusza.
-            console.warn('Brak odczytu odpowiedzi API (CORS):', e);
-        }
-        showLoader(false);
-        alert(`✅ Obecność wysłana (${presentNames.length} os.)!`);
+        applyAttendanceLocally(rawDate, attGroup, payloadList);
+        queueApiPost({
+            type: 'obecnosc',
+            dataTreningu: rawDate,
+            grupa: attGroup,
+            lista: payloadList
+        }, { prefix: 'ATT', label: `Obecność (${presentNames.length} os.)`, consolidateKey: `att:${rawDate}:${attGroup || 'BRAK GRUPY'}` });
+
+        attSelection = {};
         document.getElementById('att-list').classList.add('hidden');
         document.getElementById('att-guest-box').classList.add('hidden');
         document.getElementById('att-send-btn').classList.add('hidden');
-        reportsCache = null;
+        alert(`✅ Obecność zapisana lokalnie (${presentNames.length} os.) — wyśle się automatycznie.`);
     }
 
     // --- 3b. WSPÓLNY CACHE RAPORTÓW I FREKWENCJA UCZNIA ---
-    async function ensureReportsCache(forceRefresh = false) {
+    async function ensureReportsCache(forceRefresh = false, silent = false) {
         if (!reportsCache || forceRefresh) {
-            showLoader(true);
+            if (!silent) showLoader(true);
             try {
-                const res = await fetch(SCRIPT_URL + "?action=getReports");
-                reportsCache = await res.json();
+                await waitForOutbox();
+                if (navigator.onLine) await flushOutbox(true);
+                reportsCache = await apiGet('getReports');
+                persistReportsCache(true);
             } catch(e) {
-                alert("Błąd pobierania danych: " + e);
+                syncMeta.lastError = String((e && e.message) || e || 'Błąd pobierania raportów');
+                if (!silent) alert("Błąd pobierania danych: " + syncMeta.lastError);
             } finally {
-                showLoader(false);
+                if (!silent) showLoader(false);
+                updateSyncStatus();
             }
         }
         return reportsCache;
@@ -2483,40 +2921,31 @@
         renderPaymentQueue();
     }
  
-    window.submitAllPayments = async function() {
+    window.submitAllPayments = function() {
         if(transactionQueue.length === 0) return;
         if(!confirm(`Czy na pewno wysłać ${transactionQueue.length} wpłat?`)) return;
- 
-        showLoader(true);
-        try {
-            document.getElementById('loader').innerHTML = `<div style="font-size:40px">💸</div><div style="margin-top:15px">Księgowanie ${transactionQueue.length} wpłat...</div>`;
-            
-            await fetch(SCRIPT_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                    type: 'newPaymentLogBulk',
-                    lista: transactionQueue.map(t => ({
-                        imie: t.imie,
-                        kwota: t.kwota,
-                        dataWplaty: t.dataWplaty,
-                        zaMiesiac: t.zaMiesiac,
-                        metoda: t.metoda,
-                        kategorie: t.cats,
-                        uwagi: t.uwagi
-                    }))
-                })
-            });
 
-            alert("✅ Wszystkie wpłaty zostały zapisane!");
-            transactionQueue = [];
-            renderPaymentQueue();
-            reportsCache = null;
-        } catch(e) {
-            alert("Błąd wysyłania: " + e);
-        } finally {
-            document.getElementById('loader').innerHTML = `<div style="font-size:40px">🥋</div><div style="margin-top:15px">Przetwarzanie...</div>`;
-            showLoader(false);
-        }
+        const lista = transactionQueue.map(t => ({
+            imie: t.imie,
+            kwota: t.kwota,
+            dataWplaty: t.dataWplaty,
+            zaMiesiac: t.zaMiesiac,
+            metoda: t.metoda,
+            kategorie: t.cats,
+            uwagi: t.uwagi,
+            clientKey: t.clientKey || makeOpId('PAY')
+        }));
+
+        applyPaymentsLocally(lista);
+        queueApiPost({ type: 'newPaymentLogBulk', lista }, {
+            prefix: 'PAY',
+            label: `Wpłaty (${lista.length})`,
+            consolidateKey: `pay:${lista.map(x => x.clientKey).join(',')}`
+        });
+
+        transactionQueue = [];
+        renderPaymentQueue();
+        alert(`✅ ${lista.length} wpłat zapisano lokalnie — wyślą się automatycznie.`);
     }
 
     // Szybkie akcje bezpośrednio z listy zaległości
@@ -2731,63 +3160,76 @@
     }
 
     // --- 4b. TURNIEJE & EGZAMINY LISTENERY ---
+    function renderTournamentsList(data) {
+        const listHtml = Object.entries(data).reverse().map(([id, t]) => `
+            <div class="card" onclick="openTournamentDetails('${id}', '${escapeAttr(t.name)}')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                <div>
+                    <div style="font-weight:bold">${esc(t.name)}</div>
+                    <div style="font-size:11px; color:var(--subtext)">Kliknij, aby zarządzać</div>
+                </div>
+                <button class="btn btn-outline" style="width:auto; margin:0; padding:8px 12px; border-color:var(--red); color:var(--red)" onclick="deleteTournament('${id}', event)">
+                    🗑️
+                </button>
+            </div>
+        `).join('');
+        const listEl = document.getElementById('tournaments-list');
+        if (listEl) listEl.innerHTML = listHtml || '<div style="text-align:center; color:var(--subtext); margin-top:10px">Brak turniejów</div>';
+    }
+
+    function renderExamSessionsList(data) {
+        const entries = Object.entries(data).reverse();
+        const el = document.getElementById('exam-sessions-list');
+        if (!el) return;
+
+        if (entries.length === 0) {
+            el.innerHTML = '<div style="text-align:center; color:var(--subtext); padding:30px 10px; font-size:14px">Brak sesji egzaminacyjnych.<br>Pobierz listę z Excela lub utwórz nową.</div>';
+            return;
+        }
+
+        el.innerHTML = entries.map(([id, s]) => {
+            const st = examStats(s.candidates);
+            const done = st.PASS + st.FAILED + st.ABSENT;
+            const pct = (n) => st.total ? (n / st.total * 100) : 0;
+            return `
+            <div class="card exam-session-card" onclick="openExamSession('${id}', '${escapeAttr(s.name)}')">
+                <div class="exam-session-top">
+                    <div>
+                        <div class="exam-session-name">${esc(s.name)}</div>
+                        <div class="exam-session-meta">${st.total === 0 ? 'Brak kandydatów' : `${st.total} kandydatów · rozpatrzono ${done}/${st.total}`}</div>
+                    </div>
+                    <button class="exam-del-btn" title="Usuń sesję" onclick="deleteExamSession('${id}', event)">🗑️</button>
+                </div>
+                ${st.total > 0 ? `
+                <div class="exam-progress">
+                    <span class="seg-pass" style="width:${pct(st.PASS)}%"></span>
+                    <span class="seg-fail" style="width:${pct(st.FAILED)}%"></span>
+                    <span class="seg-absent" style="width:${pct(st.ABSENT)}%"></span>
+                </div>
+                <div class="exam-badges">
+                    ${st.WAIT ? `<span class="exam-badge badge-wait">⏳ ${st.WAIT} czeka</span>` : ''}
+                    ${st.PASS ? `<span class="exam-badge badge-pass">✅ ${st.PASS} zdało</span>` : ''}
+                    ${st.FAILED ? `<span class="exam-badge badge-fail">❌ ${st.FAILED} nie zdało</span>` : ''}
+                    ${st.ABSENT ? `<span class="exam-badge badge-absent">💤 ${st.ABSENT} nieob.</span>` : ''}
+                </div>` : ''}
+            </div>`;
+        }).join('');
+    }
+
     function initAppListeners() {
+        if (window._tournamentsCache && Object.keys(window._tournamentsCache).length) renderTournamentsList(window._tournamentsCache);
         onValue(ref(db, 'tournaments'), (snap) => {
             const data = snap.val() || {};
-            const listHtml = Object.entries(data).reverse().map(([id, t]) => `
-                <div class="card" onclick="openTournamentDetails('${id}', '${escapeAttr(t.name)}')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
-                    <div>
-                        <div style="font-weight:bold">${t.name}</div>
-                        <div style="font-size:11px; color:var(--subtext)">Kliknij, aby zarządzać</div>
-                    </div>
-                    <button class="btn btn-outline" style="width:auto; margin:0; padding:8px 12px; border-color:var(--red); color:var(--red)" onclick="deleteTournament('${id}', event)">
-                        🗑️
-                    </button>
-                </div>
-            `).join('');
-            
-            const listEl = document.getElementById('tournaments-list');
-            if(listEl) listEl.innerHTML = listHtml || '<div style="text-align:center; color:var(--subtext); margin-top:10px">Brak turniejów</div>';
+            window._tournamentsCache = data;
+            writeJsonCache(SYNC_KEYS.tournaments, data);
+            renderTournamentsList(data);
         });
- 
-                onValue(ref(db, 'exams'), (snap) => {
+
+        if (window._examsCache && Object.keys(window._examsCache).length) renderExamSessionsList(window._examsCache);
+        onValue(ref(db, 'exams'), (snap) => {
             const data = snap.val() || {};
-            const entries = Object.entries(data).reverse();
-            const el = document.getElementById('exam-sessions-list');
-            if (!el) return;
-
-            if (entries.length === 0) {
-                el.innerHTML = '<div style="text-align:center; color:var(--subtext); padding:30px 10px; font-size:14px">Brak sesji egzaminacyjnych.<br>Pobierz listę z Excela lub utwórz nową.</div>';
-                return;
-            }
-
-            el.innerHTML = entries.map(([id, s]) => {
-                const st = examStats(s.candidates);
-                const done = st.PASS + st.FAILED + st.ABSENT;
-                const pct = (n) => st.total ? (n / st.total * 100) : 0;
-                return `
-                <div class="card exam-session-card" onclick="openExamSession('${id}', '${escapeAttr(s.name)}')">
-                    <div class="exam-session-top">
-                        <div>
-                            <div class="exam-session-name">${s.name}</div>
-                            <div class="exam-session-meta">${st.total === 0 ? 'Brak kandydatów' : `${st.total} kandydatów · rozpatrzono ${done}/${st.total}`}</div>
-                        </div>
-                        <button class="exam-del-btn" title="Usuń sesję" onclick="deleteExamSession('${id}', event)">🗑️</button>
-                    </div>
-                    ${st.total > 0 ? `
-                    <div class="exam-progress">
-                        <span class="seg-pass" style="width:${pct(st.PASS)}%"></span>
-                        <span class="seg-fail" style="width:${pct(st.FAILED)}%"></span>
-                        <span class="seg-absent" style="width:${pct(st.ABSENT)}%"></span>
-                    </div>
-                    <div class="exam-badges">
-                        ${st.WAIT ? `<span class="exam-badge badge-wait">⏳ ${st.WAIT} czeka</span>` : ''}
-                        ${st.PASS ? `<span class="exam-badge badge-pass">✅ ${st.PASS} zdało</span>` : ''}
-                        ${st.FAILED ? `<span class="exam-badge badge-fail">❌ ${st.FAILED} nie zdało</span>` : ''}
-                        ${st.ABSENT ? `<span class="exam-badge badge-absent">💤 ${st.ABSENT} nieob.</span>` : ''}
-                    </div>` : ''}
-                </div>`;
-            }).join('');
+            window._examsCache = data;
+            writeJsonCache(SYNC_KEYS.exams, data);
+            renderExamSessionsList(data);
         });
     }
  
@@ -2817,10 +3259,12 @@
             off(ref(db, `tournaments/${activeTournamentListener}/competitors`));
         }
         activeTournamentListener = id;
- 
+        currentCompetitorsData = readJsonCache(`sh_tournament_competitors_${id}`, {});
+
         onValue(ref(db, `tournaments/${id}/competitors`), (snap) => {
             const comps = snap.val() || {};
-            currentCompetitorsData = comps; 
+            currentCompetitorsData = comps;
+            writeJsonCache(`sh_tournament_competitors_${id}`, comps);
             
             const compsList = document.getElementById('tournament-competitors-list');
             
@@ -2962,12 +3406,11 @@
         document.getElementById('btn-cancel-edit').style.display = 'none';
     }
  
-    window.exportTournamentToExcel = async function() {
+    window.exportTournamentToExcel = function() {
         const comps = Object.values(currentCompetitorsData);
         if(!comps || comps.length === 0) return alert("Brak danych!");
         if(!confirm("Wysłać dane do Google Sheets?")) return;
- 
-        showLoader(true);
+
         const exportList = comps.map(c => {
             let wynikStr = "";
             if(c.placeKata > 0) wynikStr += `KATA: ${c.placeKata}. msc `;
@@ -2985,15 +3428,16 @@
             };
         });
  
-        await fetch(SCRIPT_URL, {
-            method: 'POST', body: JSON.stringify({
-                type: 'exportTournament',
-                turniejName: currentTourName,
-                lista: exportList
-            })
+        queueApiPost({
+            type: 'exportTournament',
+            turniejName: currentTourName,
+            lista: exportList
+        }, {
+            prefix: 'EXP',
+            label: `Eksport turnieju: ${currentTourName || 'turniej'}`,
+            consolidateKey: `export:${currentTourId || currentTourName || 'turniej'}`
         });
-        showLoader(false);
-        alert("📤 Dane wysłane!");
+        alert("📤 Dane w kolejce — wyślą się automatycznie.");
     }
  
     let importedTournamentPreview = [];
@@ -3425,9 +3869,11 @@
 
         const examRef = ref(db, `exams/${id}/candidates`);
         currentExamListener = examRef;
+        currentExamData = readJsonCache(`sh_exam_candidates_${id}`, {});
 
         onValue(examRef, (snap) => {
             currentExamData = snap.val() || {};
+            writeJsonCache(`sh_exam_candidates_${id}`, currentExamData);
             renderExamCandidates();
         });
     }
@@ -3451,32 +3897,31 @@
         update(ref(db, `exams/${currentExamSessionId}/candidates/${cid}`), { status: reason });
     }
 
-    window.passAllCandidates = async function() {
+    window.passAllCandidates = function() {
         const toPass = Object.entries(currentExamData).filter(([k, v]) => v.status === 'WAIT');
         if (toPass.length === 0) return alert("Brak kandydatów oczekujących na zaliczenie!");
         if (!confirm(`⚠️ Zatwierdzić awans dla ${toPass.length} osób ze statusem WAIT?\n\nOsoby oznaczone jako ❌ Nie zdał lub 💤 Nieobecny nie zostaną uwzględnione.`)) return;
 
-        showLoader(true);
         const updates = {};
         const bulkList = [];
 
         toPass.forEach(([cid, c]) => {
             updates[`exams/${currentExamSessionId}/candidates/${cid}/status`] = 'PASS';
             bulkList.push({ imie: c.imie, nowyStopien: c.targetRank });
-            
+
             const m = members.find(x => x.imie === c.imie);
             if(m) m.stopien = c.targetRank;
         });
 
-        await update(ref(db), updates); 
-        localStorage.setItem('sh_members', JSON.stringify(members)); 
-        
-        await fetch(SCRIPT_URL, {
-            method: 'POST', body: JSON.stringify({ type: 'examPassedBulk', lista: bulkList })
+        update(ref(db), updates);
+        localStorage.setItem('sh_members', JSON.stringify(members));
+        writeJsonCache('sh_members', members);
+        queueApiPost({ type: 'examPassedBulk', lista: bulkList }, {
+            prefix: 'EXM',
+            label: `Awans egzaminu (${bulkList.length} os.)`,
+            consolidateKey: `exam-bulk:${currentExamSessionId}`
         });
-        
-        showLoader(false);
-        alert("✅ Wszyscy zatwierdzeni!");
+        alert("✅ Wszyscy zatwierdzeni lokalnie — zapis wyśle się automatycznie.");
     }
 
     window.showExamSuggestions = function(val) {
@@ -3523,9 +3968,11 @@
         if(!confirm(`Czy ${imie} na pewno zdał na ${finalRank}?`)) return;
         
         update(ref(db, `exams/${currentExamSessionId}/candidates/${cid}`), { status: 'PASS', targetRank: finalRank });
-        
-        fetch(SCRIPT_URL, {
-            method: 'POST', body: JSON.stringify({ type: 'examPassed', imie, nowyStopien: finalRank })
+
+        queueApiPost({ type: 'examPassed', imie, nowyStopien: finalRank }, {
+            prefix: 'EXM',
+            label: `Awans: ${imie}`,
+            consolidateKey: `exam:${currentExamSessionId}:${cid}`
         });
 
         const m = members.find(x => x.imie === imie);
@@ -3534,23 +3981,27 @@
     }
 
     // --- 6. MODUŁ ZAMÓWIEŃ SPRZĘTU (NAPRAWIONY .reverse()) ---
-    let ordersCache = [];
-
-    window.fetchOrders = async function() {
-        showLoader(true);
+    window.fetchOrders = async function(silent = false) {
+        if (!silent) showLoader(true);
         try {
-            const res = await fetch(SCRIPT_URL + "?action=getOrders");
-            ordersCache = await res.json();
+            await waitForOutbox();
+            if (navigator.onLine) await flushOutbox(true);
+            const data = await apiGet('getOrders');
+            ordersCache = Array.isArray(data) ? data : [];
+            persistOrdersCache();
             renderOrders();
         } catch(e) {
-            alert("Błąd pobierania zamówień: " + e);
+            syncMeta.lastError = String((e && e.message) || e || 'Błąd pobierania zamówień');
+            if (!silent) alert("Błąd pobierania zamówień: " + syncMeta.lastError);
         } finally {
-            showLoader(false);
+            if (!silent) showLoader(false);
+            updateSyncStatus();
         }
     }
 
     window.renderOrders = function() {
         const list = document.getElementById('orders-list');
+        if (!list) return;
         if (!ordersCache || ordersCache.length === 0) {
             list.innerHTML = '<div style="text-align:center; color:var(--subtext); padding:20px;">Brak zamówień w arkuszu.</div>';
             return;
@@ -3594,17 +4045,20 @@
     }
 
     window.updateOrder = async function(row, field, value) {
-        showLoader(true);
-        try {
-            await fetch(SCRIPT_URL, {
-                method: 'POST',
-                body: JSON.stringify({ type: 'updateOrder', row: row, field: field, value: value })
-            });
-            await window.fetchOrders();
-        } catch(e) {
-            alert("Błąd zapisu w arkuszu: " + e);
-            showLoader(false);
-        }
+        const item = applySubmissionStatusLocal('zamowienia', row, value === 'TAK');
+        if (!item) return alert("Nie znaleziono zamówienia — odśwież listę.");
+        queueApiPost({
+            type: 'updateOrder',
+            row: Number(row),
+            field,
+            value,
+            expectedName: item.imie || ''
+        }, {
+            prefix: 'ORD',
+            label: `Zamówienie: ${item.imie || row}`,
+            consolidateKey: `order:${row}:oplacone`
+        });
+        showToast('💾 Status zamówienia zapisany lokalnie — wyśle się automatycznie.');
     }
 
     // --- BAZA WYMAGANIA I KATA (Z PANELU KLUBOWICZA) ---
@@ -4124,7 +4578,7 @@
         document.getElementById('modal-edit-member').style.display = 'flex';
     };
 
-    window.saveMemberDetails = async function() {
+    window.saveMemberDetails = function() {
         const origName = document.getElementById('edit-orig-name').value;
         const newName = document.getElementById('edit-new-name').value;
         const rawDob = document.getElementById('edit-new-dob').value;
@@ -4138,22 +4592,6 @@
 
         const prettyDob = formatDateToPL(rawDob);
 
-        showLoader(true);
-
-        await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-                type: 'updateMemberData',
-                originalName: origName,
-                newName: newName,
-                newDob: rawDob, // ISO (np. 2010-05-21) — backend nie rozpoznaje "21-MAJ-2010"
-                newRank: newRank,
-                newKontaktDo: newKontaktDo,
-                newPhone: newPhone,
-                newEmail: newEmail
-            })
-        });
-
         const m = members.find(x => x.imie === origName);
         if (m) {
             m.imie = newName;
@@ -4165,12 +4603,25 @@
         }
         localStorage.setItem('sh_members', JSON.stringify(members));
 
-        showLoader(false);
-        alert("✅ Dane zaktualizowane!");
+        queueApiPost({
+            type: 'updateMemberData',
+            originalName: origName,
+            newName: newName,
+            newDob: rawDob,
+            newRank: newRank,
+            newKontaktDo: newKontaktDo,
+            newPhone: newPhone,
+            newEmail: newEmail
+        }, {
+            prefix: 'MEM',
+            label: `Edycja ucznia: ${origName}`,
+            consolidateKey: `edit-member:${origName}`
+        });
 
         document.getElementById('modal-edit-member').style.display = 'none';
         renderMembers();
         openProfile(newName);
+        showToast("✅ Dane zapisane lokalnie — wyślą się automatycznie.");
     };
 
     // --- ZWIJANIE / ROZWIJANIE SEKCJI ---
@@ -4428,14 +4879,10 @@
     };
 
     // ==================== MODUŁ ZGŁOSZEŃ (EGZAMINY + ZAMÓWIENIA + ZAWODY + KONTAKTY + STEROWANIE HUB) ====================
-    let submissionsCache = null;
     let activeSubTab = 'egzaminy';
-    let hubConfigDraft = null;
-    let hubAdminUiState = { sections: {}, products: {} };
-    let examListCollapsed = false;
-    try { examListCollapsed = localStorage.getItem('sh_exam_list_collapsed') === '1'; } catch (e) {}
 
     function updateSubmissionsBadges() {
+        recomputeSubmissionCounts();
         const c = (submissionsCache && submissionsCache.counts) || {};
         const total = c.totalPending || 0;
         const navBadge = document.getElementById('nav-sub-badge');
@@ -4455,24 +4902,40 @@
 
     window.fetchSubmissions = async function(silent = false) {
         const container = document.getElementById('submissions-container');
+        if (submissionsCache) {
+            updateSubmissionsBadges();
+            renderSubmissionsView();
+        }
         if (!silent) {
             showLoader(true);
-            if (container) container.innerHTML = '<div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Pobieranie zgłoszeń z bazy... ⏳</div>';
+            if (container) container.innerHTML = '<div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Odświeżanie zgłoszeń w tle... ⏳</div>';
         }
         try {
+            await waitForOutbox();
+            if (navigator.onLine) await flushOutbox(true);
+            if (!navigator.onLine) throw new Error('Brak zasięgu — dane z cache.');
+
             const data = await apiGet('getSubmissions');
             if (!data || data.ok === false) throw new Error('Backend wymaga wdrożenia shodan-backend.gs v2.2.');
             submissionsCache = data;
-            hubConfigDraft = null;
+            const configOpPending = outbox.some(o => o.type === 'saveFormConfig' || o.type === 'toggleFormActive');
+            if (!configOpPending) hubConfigDraft = null;
             if (Array.isArray(data.zamowienia)) ordersCache = data.zamowienia;
+            recomputeSubmissionCounts();
+            persistSubmissionsCache(true);
             updateSubmissionsBadges();
             renderSubmissionsView();
         } catch (e) {
+            const msg = String((e && e.message) || e || 'Nieznany błąd');
+            syncMeta.lastError = msg;
             if (!silent) {
-                if (container) container.innerHTML = `<div class="card" style="color:var(--red); font-size:13px;">❌ Nie udało się pobrać zgłoszeń: ${esc(e.message)}</div>`;
-                showToast('❌ Błąd pobierania zgłoszeń: ' + e.message, 'error');
+                if (container && !submissionsCache) container.innerHTML = `<div class="card" style="color:var(--red); font-size:13px;">❌ Nie udało się pobrać zgłoszeń: ${esc(msg)}</div>`;
+                showToast(silent ? '' : '❌ Błąd pobierania zgłoszeń: ' + msg, 'error');
+            } else if (submissionsCache) {
+                renderSubmissionsView();
             }
         } finally {
+            updateSyncStatus();
             if (!silent) showLoader(false);
         }
     };
@@ -4999,23 +5462,24 @@
         });
     }
 
-    window.quickToggleHubForm = async function(formKey) {
+    window.quickToggleHubForm = function(formKey) {
         ensureHubConfigDraft();
         syncHubDraftFromDom();
         const nextActive = !hubConfigDraft[formKey].active;
         const labels = { zawody: 'Zapisy na Zawody', egzamin: 'Zgłoszenie na Egzamin', zamowienia: 'Zamówienia', kontakt: 'Dane kontaktowe' };
-        showLoader(true);
-        try {
-            const res = await apiPost({ type: 'toggleFormActive', formType: formKey, active: nextActive });
-            hubConfigDraft[formKey].active = nextActive;
-            if (submissionsCache && res && res.config) submissionsCache.config = res.config;
-            renderHubAdminEditor(document.getElementById('submissions-container'));
-            showToast(nextActive ? `✅ Włączono: ${labels[formKey]}` : `⚠️ Wyłączono (zablokowano): ${labels[formKey]}`);
-        } catch (e) {
-            showToast('❌ Nie udało się zmienić statusu: ' + e.message, 'error');
-        } finally {
-            showLoader(false);
+
+        hubConfigDraft[formKey].active = nextActive;
+        if (submissionsCache && submissionsCache.config && submissionsCache.config[formKey]) {
+            submissionsCache.config[formKey].active = nextActive;
         }
+        persistSubmissionsCache();
+        queueApiPost({ type: 'toggleFormActive', formType: formKey, active: nextActive }, {
+            prefix: 'HUB',
+            label: `Hub: ${labels[formKey]}`,
+            consolidateKey: `hub-toggle:${formKey}`
+        });
+        renderHubAdminEditor(document.getElementById('submissions-container'));
+        showToast(nextActive ? `✅ Włączono lokalnie: ${labels[formKey]}` : `⚠️ Wyłączono lokalnie: ${labels[formKey]}`);
     };
 
     window.hubAddEvent = function(formKey) {
@@ -5349,72 +5813,84 @@
         renderSubmissionsView();
     };
 
-    window.approveAllExamSubmissions = async function() {
+    window.approveAllExamSubmissions = function() {
         const pending = ((submissionsCache && submissionsCache.egzaminy) || []).filter(x => !x.zgodaTrenera);
         if (pending.length === 0) {
             showToast('Wszyscy mają już zatwierdzoną zgodę ✅', 'info');
             return;
         }
         if (!confirm(`Zatwierdzić zgodę trenera dla wszystkich (${pending.length} osób)?`)) return;
-        showLoader(true);
-        try {
-            try {
-                await apiPost({
-                    type: 'bulkUpdateSubmissionStatus',
-                    formType: 'egzamin',
-                    rows: pending.map(x => x.row),
-                    checked: true
-                });
-            } catch (bulkErr) {
-                if (String(bulkErr.message || '').includes('Nieznany typ POST')) {
-                    for (const item of pending) {
-                        await apiPost({ type: 'updateSubmissionStatus', formType: 'egzamin', row: item.row, checked: true });
-                    }
-                } else {
-                    throw bulkErr;
-                }
-            }
-            await fetchSubmissions(true);
-            showToast(`✅ Zatwierdzono zgodę dla ${pending.length} osób!`);
-        } catch (e) {
-            console.error('approveAllExamSubmissions error:', e);
-            showToast('❌ Błąd zatwierdzania: ' + e.message, 'error');
-        } finally {
-            showLoader(false);
-        }
+
+        const rows = pending.map(x => x.row);
+        pending.forEach(x => { x.zgodaTrenera = true; });
+        recomputeSubmissionCounts();
+        updateSubmissionsBadges();
+        persistSubmissionsCache();
+        renderSubmissionsView();
+        queueApiPost({
+            type: 'bulkUpdateSubmissionStatus',
+            formType: 'egzamin',
+            rows,
+            checked: true,
+            expectedNames: pending.map(x => ({ row: x.row, imie: x.imie || '' }))
+        }, {
+            prefix: 'SUB',
+            label: `Zgoda egzamin (${pending.length})`,
+            consolidateKey: `bulk:egzamin:${rows.join(',')}`
+        });
+        showToast(`✅ Zatwierdzono lokalnie ${pending.length} osób — wyśle się automatycznie.`);
     };
 
-    window.toggleSubmissionCheck = async function(formType, row, nextVal) {
-        showLoader(true);
-        try {
-            await apiPost({ type: 'updateSubmissionStatus', formType, row, checked: nextVal });
-            await fetchSubmissions(true);
-            showToast('✅ Status zaktualizowany w arkuszu.');
-        } catch (e) {
-            console.error('toggleSubmissionCheck error:', e);
-            showToast('❌ Błąd zapisu statusu: ' + e.message, 'error');
-        } finally {
-            showLoader(false);
-        }
+    window.toggleSubmissionCheck = function(formType, row, nextVal) {
+        const item = findSubmissionRow(formType, row);
+        if (!item && !submissionsCache) return showToast('❌ Brak danych lokalnych — odśwież listę.', 'error');
+        applySubmissionStatusLocal(formType, row, nextVal);
+        queueApiPost({
+            type: 'updateSubmissionStatus',
+            formType,
+            row: Number(row),
+            checked: !!nextVal,
+            expectedName: (item && item.imie) || ''
+        }, {
+            prefix: 'SUB',
+            label: `Status: ${formType} #${row}`,
+            consolidateKey: `status:${formType}:${row}`
+        });
+        showToast('💾 Status zapisany lokalnie — wyśle się automatycznie.');
     };
 
-    window.deleteSubmissionRow = async function(formType, row, imie, details) {
+    window.deleteSubmissionRow = function(formType, row, imie, details) {
         const label = details ? `${imie} (${details})` : imie;
-        if (!confirm(`Czy na pewno usunąć zgłoszenie: ${label}? Tej operacji nie można cofnąć.`)) return;
-        showLoader(true);
-        try {
-            await apiPost({ type: 'deleteSubmission', formType, row, expectedName: imie });
-            await fetchSubmissions(true);
-            showToast('🗑️ Zgłoszenie usunięte z arkusza.');
-        } catch (e) {
-            console.error('deleteSubmissionRow error:', e);
-            const msg = /Nieznany typ POST|deleteSubmission/i.test(e.message || '')
-                ? 'Backend nie zna jeszcze usuwania zgłoszeń — wdróż shodan-backend.gs v2.4.0.'
-                : e.message;
-            showToast('❌ Błąd usuwania: ' + msg, 'error');
-        } finally {
-            showLoader(false);
-        }
+        if (!confirm(`Czy na pewno usunąć zgłoszenie: ${label}? Jeśli się nie uda, zgłoszenie wróci na listę.`)) return;
+
+        const col = submissionCollection(formType);
+        const list = (submissionsCache && submissionsCache[col]) || [];
+        const idx = list.findIndex(x => Number(x.row) === Number(row));
+        if (idx === -1) return showToast('❌ Nie znaleziono zgłoszenia — odśwież listę.', 'error');
+
+        const item = list[idx];
+        const ordersItem = col === 'zamowienia'
+            ? (ordersCache || []).find(x => Number(x.row) === Number(row))
+            : null;
+        list.splice(idx, 1);
+        if (col === 'zamowienia') ordersCache = (ordersCache || []).filter(x => Number(x.row) !== Number(row));
+        recomputeSubmissionCounts();
+        updateSubmissionsBadges();
+        persistSubmissionsCache();
+        renderSubmissionsView();
+        if (typeof window.renderOrders === 'function') window.renderOrders();
+
+        queueApiPost({
+            type: 'deleteSubmission',
+            formType,
+            row: Number(row),
+            expectedName: imie || (item && item.imie) || ''
+        }, {
+            prefix: 'DEL',
+            label: `Usunięcie: ${imie || row}`,
+            rollback: { collection: col, index: idx, item, ordersItem }
+        });
+        showToast('🗑️ Zgłoszenie usunięte lokalnie — wyśle się automatycznie.');
     };
 
     window.copyOrdersSummary = function() {
@@ -5438,36 +5914,30 @@
         return (g[0] && String(g[0].turniej || '').trim()) || 'Turniej';
     }
 
-    async function bulkApproveZawodyRows(list, label) {
+    function bulkApproveZawodyRows(list, label) {
         const pending = (list || []).filter(z => !z.zgloszony);
         if (pending.length === 0) return showToast('Wszyscy widoczni zawodnicy są już zgłoszeni ✅', 'info');
         const labelText = label ? ` (${label})` : '';
         if (!confirm(`Oznaczyć jako zgłoszonych ${pending.length} poz.${labelText}?`)) return;
-        showLoader(true);
-        try {
-            try {
-                await apiPost({
-                    type: 'bulkUpdateSubmissionStatus',
-                    formType: 'zawody',
-                    rows: pending.map(z => z.row),
-                    checked: true
-                });
-            } catch (bulkErr) {
-                if (String(bulkErr.message || '').includes('Nieznany typ POST')) {
-                    for (const item of pending) {
-                        await apiPost({ type: 'updateSubmissionStatus', formType: 'zawody', row: item.row, checked: true });
-                    }
-                } else {
-                    throw bulkErr;
-                }
-            }
-            await fetchSubmissions(true);
-            showToast(`✅ Oznaczono jako zgłoszonych: ${pending.length} poz.${labelText}`);
-        } catch (e) {
-            showToast('❌ Błąd aktualizacji: ' + e.message, 'error');
-        } finally {
-            showLoader(false);
-        }
+
+        const rows = pending.map(z => z.row);
+        pending.forEach(z => { z.zgloszony = true; });
+        recomputeSubmissionCounts();
+        updateSubmissionsBadges();
+        persistSubmissionsCache();
+        renderSubmissionsView();
+        queueApiPost({
+            type: 'bulkUpdateSubmissionStatus',
+            formType: 'zawody',
+            rows,
+            checked: true,
+            expectedNames: pending.map(z => ({ row: z.row, imie: z.imie || '' }))
+        }, {
+            prefix: 'SUB',
+            label: `Zgłoszenia zawody${labelText} (${pending.length})`,
+            consolidateKey: `bulk:zawody:${rows.join(',')}`
+        });
+        showToast(`✅ Oznaczono lokalnie ${pending.length} poz.${labelText} — wyśle się automatycznie.`);
     }
 
     window.bulkApproveTournaments = function() {
@@ -5562,7 +6032,7 @@
         modal.style.display = 'flex';
     };
 
-    window.saveSubmissionFields = async function() {
+    window.saveSubmissionFields = function() {
         const modal = document.getElementById('modal-submission-edit');
         const row = Number(modal.dataset.row || 0);
         if (!row) return;
@@ -5572,44 +6042,56 @@
             waga: document.getElementById('se-waga').value.trim(),
             stopien: document.getElementById('se-stopien').value.trim()
         };
-        showLoader(true);
-        try {
-            await apiPost({ type: 'updateSubmissionFields', formType: 'zawody', row, fields });
-            modal.style.display = 'none';
-            await fetchSubmissions(true);
-            showToast('✅ Kategorie i dane startowe zapisane w arkuszu.');
-        } catch (e) {
-            const msg = /Nieznany typ POST|updateSubmissionFields/i.test(e.message || '')
-                ? 'Backend nie zna jeszcze edycji kategorii — wdróż shodan-backend.gs v2.4.0 (Wdróż → Zarządzaj wdrożeniami → Nowa wersja).'
-                : e.message;
-            showToast('❌ Błąd zapisu: ' + msg, 'error');
-        } finally {
-            showLoader(false);
-        }
+        const item = findSubmissionRow('zawody', row);
+        if (!item) return showToast('❌ Nie znaleziono zgłoszenia lokalnie.', 'error');
+        Object.assign(item, fields);
+        persistSubmissionsCache();
+        
+        queueApiPost({
+            type: 'updateSubmissionFields',
+            formType: 'zawody',
+            row: Number(row),
+            fields,
+            expectedName: item.imie || ''
+        }, {
+            prefix: 'SUB',
+            label: `Kategorie zawodów: ${item.imie || row}`,
+            consolidateKey: `fields:zawody:${row}`
+        });
+
+        modal.style.display = 'none';
+        renderSubmissionsView();
+        showToast('✅ Kategorie zapisane lokalnie — wyślą się automatycznie.');
     };
 
-    window.applyContactToMembers = async function(row, imie) {
+    window.applyContactToMembers = function(row, imie) {
         if (!confirm(`Zaktualizować dane kontaktowe ucznia "${imie}" w zakładce LISTA i oznaczyć zgłoszenie jako wpisane?`)) return;
-        showLoader(true);
-        try {
-            const res = await apiPost({ type: 'applyContactUpdate', row });
-            if (res && res.updatedMember) {
-                const m = members.find(x => x.imie === res.updatedMember.imie);
-                if (m) {
-                    if (res.updatedMember.kontaktDo) m.kontaktDo = res.updatedMember.kontaktDo;
-                    if (res.updatedMember.telefon) m.telefon = res.updatedMember.telefon;
-                    if (res.updatedMember.email) m.email = res.updatedMember.email;
-                    localStorage.setItem('sh_members', JSON.stringify(members));
-                    renderMembers();
-                }
+        const item = applySubmissionStatusLocal('kontakt', row, true);
+        if (!item) return showToast('❌ Nie znaleziono zgłoszenia lokalnie — odśwież.', 'error');
+
+        queueApiPost({
+            type: 'applyContactUpdate',
+            row: Number(row),
+            expectedName: item.imie || imie
+        }, {
+            prefix: 'CNT',
+            label: `Kontakt: ${imie}`,
+            consolidateKey: `apply-contact:${row}`
+        });
+
+        // Optimistic update
+        const rk = submissionsCache && submissionsCache.kontakty && submissionsCache.kontakty.find(x => Number(x.row) === Number(row));
+        if (rk) {
+            const m = members.find(x => x.imie === rk.imie);
+            if (m) {
+                if (rk.kontaktDo) m.kontaktDo = rk.kontaktDo;
+                if (rk.telefon) m.telefon = rk.telefon;
+                if (rk.email) m.email = rk.email;
+                localStorage.setItem('sh_members', JSON.stringify(members));
+                renderMembers();
             }
-            await fetchSubmissions(true);
-            showToast(`✅ Zaktualizowano kontakt dla: ${imie}`);
-        } catch (e) {
-            showToast('❌ ' + e.message, 'error');
-        } finally {
-            showLoader(false);
         }
+        showToast(`✅ Zaktualizowano lokalnie kontakt dla: ${imie} — wyśle się automatycznie.`);
     };
 
     window.saveHubFormConfig = async function() {
@@ -5627,20 +6109,15 @@
             zamowienia: { active: !!hubConfigDraft.zamowienia.active, eventName: 'Karate-Gi i pasy', note: hubConfigDraft.zamowienia.note || '', deadline: hubConfigDraft.zamowienia.deadline || '', products: (hubConfigDraft.zamowienia.products || []).filter(p => p.name && p.name.trim()) },
             kontakt: { active: !!hubConfigDraft.kontakt.active, eventName: 'Dane kontaktowe', note: hubConfigDraft.kontakt.note || '', deadline: hubConfigDraft.kontakt.deadline || '' }
         };
-        showLoader(true);
-        try {
-            const res = await apiPost({ type: 'saveFormConfig', config });
-            if (submissionsCache && res && res.config) {
-                submissionsCache.config = res.config;
-                ensureHubConfigDraft(true);
-                renderHubAdminEditor(document.getElementById('submissions-container'));
-            }
-            showToast('✅ Ustawienia i katalog SHODAN Hub zapisane!');
-        } catch (e) {
-            showToast('❌ Błąd zapisu ustawień: ' + e.message, 'error');
-        } finally {
-            showLoader(false);
-        }
+        if (submissionsCache) submissionsCache.config = config;
+        persistSubmissionsCache();
+        queueApiPost({ type: 'saveFormConfig', config }, {
+            prefix: 'HUB',
+            label: 'Konfiguracja SHODAN Hub',
+            consolidateKey: 'hub-config'
+        });
+        renderHubAdminEditor(document.getElementById('submissions-container'));
+        showToast('✅ Ustawienia zapisane lokalnie — wyślą się automatycznie.');
     };
 
     function getHubUrl() {
