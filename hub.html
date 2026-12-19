@@ -1316,7 +1316,7 @@
 
                         <div class="form-hero">
                             <span class="form-hero-label">Aktywny turniej</span>
-                            <span id="fz-event-title" class="form-hero-title">Spartakiada 06.12.2026r.</span>
+                            <span id="fz-event-title" class="form-hero-title">Ładowanie...</span>
                             <span id="fz-event-note" class="form-hero-note"></span>
                         </div>
 
@@ -1437,7 +1437,7 @@
 
                         <div class="form-hero warn">
                             <span class="form-hero-label">Sesja egzaminacyjna</span>
-                            <span id="fe-event-title" class="form-hero-title">Egzamin 17.12.2026r.</span>
+                            <span id="fe-event-title" class="form-hero-title">Ładowanie...</span>
                             <span id="fe-event-note" class="form-hero-note">⚠️ Zgłoszenie należy wysyłać dopiero po uzyskaniu zgody trenera!</span>
                         </div>
 
@@ -1748,22 +1748,25 @@
             if (testBanner) testBanner.classList.add('visible');
         }
 
-        // Domyślna konfiguracja formularzy (aktualizowana z serwera przy starcie)
+        const CONFIG_CACHE_KEY = "shodan_hub_public_config_v1::" + SCRIPT_URL;
+        let hasLoadedConfig = false;
+
+        // Domyślna konfiguracja bez starych, zaszytych na sztywno terminów
         let publicConfig = {
             forms: {
                 zawody: {
                     active: true,
-                    eventName: 'Spartakiada 06.12.2026r.',
+                    eventName: '',
                     note: 'Formularz rejestracji na turnieje',
                     deadline: '',
-                    events: [{ id: 't_default', name: 'Spartakiada 06.12.2026r.', active: true, deadline: '' }]
+                    events: []
                 },
                 egzamin: {
                     active: true,
-                    eventName: 'Egzamin 17.12.2026r.',
+                    eventName: '',
                     note: 'UWAGA: Zgłoszenie dopiero po zgodzie trenera!',
                     deadline: '',
-                    events: [{ id: 'e_default', name: 'Egzamin 17.12.2026r.', active: true, deadline: '' }]
+                    events: []
                 },
                 zamowienia: {
                     active: true,
@@ -1779,6 +1782,27 @@
                 kontakt: { active: true, eventName: 'Dane kontaktowe', note: 'Aktualizacja numeru telefonu i e-maila', deadline: '' }
             }
         };
+
+        function loadCachedPublicConfig() {
+            try {
+                const raw = localStorage.getItem(CONFIG_CACHE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.forms) {
+                    publicConfig.forms = { ...publicConfig.forms, ...parsed.forms };
+                    if (parsed.prices) publicConfig.prices = { ...publicConfig.prices, ...parsed.prices };
+                    hasLoadedConfig = true;
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function saveCachedPublicConfig() {
+            try {
+                localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify(publicConfig));
+            } catch (e) {}
+        }
 
         const RANKS_ALL = [
             "Biały pas",
@@ -1918,10 +1942,17 @@
                 if (data && data.ok && data.forms) {
                     publicConfig.forms = { ...publicConfig.forms, ...data.forms };
                     if (data.prices) publicConfig.prices = { ...publicConfig.prices, ...data.prices };
+                    hasLoadedConfig = true;
+                    saveCachedPublicConfig();
                     applyPublicConfigToUI();
                 }
             } catch (e) {
-                // Jeśli serwer jest jeszcze w wersji v1 — działają sensowne wartości domyślne.
+                // Brak sieci lub błąd serwera
+            } finally {
+                if (!hasLoadedConfig) {
+                    hasLoadedConfig = true;
+                    applyPublicConfigToUI();
+                }
             }
         }
 
@@ -2308,6 +2339,18 @@
         }
 
         function applyPublicConfigToUI() {
+            if (!hasLoadedConfig) {
+                ['zawody', 'egzamin', 'zamowienia', 'kontakt'].forEach(key => {
+                    const badge = document.getElementById('badge-' + key);
+                    const evBadge = document.getElementById('event-' + key);
+                    if (badge) {
+                        badge.className = 'hub-badge';
+                        badge.innerText = 'Ładowanie...';
+                    }
+                    if (evBadge) evBadge.style.display = 'none';
+                });
+                return;
+            }
             const forms = publicConfig.forms || {};
             ['zawody', 'egzamin', 'zamowienia', 'kontakt'].forEach(key => {
                 const cfg = forms[key] || { active: true };
@@ -2941,7 +2984,8 @@
 
         function openFormView(formKey, fromHash = false) {
             applyPublicConfigToUI();
-            if (!isFormOpen(formKey)) {
+            if (!hasLoadedConfig && !fromHash) return;
+            if (hasLoadedConfig && !isFormOpen(formKey)) {
                 // Zablokowany formularz: z menu w ogóle nie wpuszczamy; z bezpośredniego linku #form-... pokazujemy tylko ekran blokady.
                 if (!fromHash) return;
             }
@@ -3532,6 +3576,7 @@
         // --- START ---
         initFormRankSelects();
         initDobPickers();
+        loadCachedPublicConfig();
         applyPublicConfigToUI();
         prefillFormsFromSaved();
         renderSubmissionHistory();
