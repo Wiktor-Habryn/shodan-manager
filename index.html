@@ -3717,16 +3717,16 @@
         if (!navigator.onLine) { showToast('📴 Brak internetu — import z Excela wymaga połączenia.', 'warning'); return; }
         showToast('⏳ Pobieram listę turniejową z Excela…', 'info');
         try {
-            const res = await fetch(SCRIPT_URL + '?action=importTournaments');
-            const data = await res.json();
-            if(data.status !== 'success') throw new Error(data.message || 'Błąd pobierania');
-            importedTournamentPreview = data.data || [];
+            const data = await apiGet('importTournaments');
+            if (data && data.ok === false) throw new Error(data.error || data.message || 'Błąd pobierania');
+            const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.rows) ? data.rows : []));
+            importedTournamentPreview = list;
             renderImportedTournamentPreview();
-            if(!importedTournamentPreview.length) showToast('Brak danych w arkuszu.', 'error');
+            if(!importedTournamentPreview.length) showToast('Brak danych w arkuszu.', 'warning');
             else showToast(`✅ Pobrano ${importedTournamentPreview.length} pozycji z Excela.`, 'success');
         } catch(e) {
             console.error(e);
-            showToast('Błąd importu: ' + e.message, 'error');
+            showToast('❌ Błąd importu: ' + (e.message || e), 'error');
         }
     };
 
@@ -3857,16 +3857,16 @@
         if (!navigator.onLine) { showToast('📴 Brak internetu — import z Excela wymaga połączenia.', 'warning'); return; }
         showToast('⏳ Pobieram listę egzaminacyjną z Excela…', 'info');
         try {
-            const res = await fetch(SCRIPT_URL + '?action=importExamList');
-            const data = await res.json();
-            if(data.status !== 'success') throw new Error(data.message || 'Błąd pobierania');
-            importedExamPreview = data.data || [];
+            const data = await apiGet('importExamList');
+            if (data && data.ok === false) throw new Error(data.error || data.message || 'Błąd pobierania');
+            const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.rows) ? data.rows : []));
+            importedExamPreview = list;
             renderImportedExamPreview();
-            if(!importedExamPreview.length) showToast('Brak danych w arkuszu.', 'error');
+            if(!importedExamPreview.length) showToast('Brak danych w arkuszu.', 'warning');
             else showToast(`✅ Pobrano ${importedExamPreview.length} pozycji z Excela.`, 'success');
         } catch(e) {
             console.error(e);
-            showToast('Błąd importu: ' + e.message, 'error');
+            showToast('❌ Błąd importu: ' + (e.message || e), 'error');
         }
     };
 
@@ -5001,22 +5001,137 @@
             if (!container) return;
             const data = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
             if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak danych obecności.</div>'; return; }
-            const sorted = [...data].sort((a,b) => String(b.data||'').localeCompare(String(a.data||''))).slice(0, 120);
-            let html = `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Grupa</th><th>Obecni</th><th>Akcje</th></tr></thead><tbody>`;
-            sorted.forEach(rec => {
-                const count = Array.isArray(rec.obecni) ? rec.obecni.length : (rec.liczbaObecnych || 0);
-                const payload = encodeURIComponent(JSON.stringify({data: rec.data||rec.date||'', grupa: rec.grupa||'', typ: rec.typ||'', obecni: rec.obecni||[]}));
-                html += `<tr>
-                    <td>${rec.data||''}</td>
-                    <td>${rec.grupa||''}</td>
-                    <td>${count}</td>
-                    <td style="white-space:nowrap;">
-                        <button class="btn-icon btn-edit" onclick="openAttendanceFromInline('${payload}')">Edytuj</button>
-                        <button class="btn-icon btn-del" onclick="deleteAttendanceFromInline('${payload}')">Usuń</button>
-                    </td>
-                </tr>`;
+
+            // helpery
+            const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
+            const toIso = (d) => {
+                const s = String(d||'').trim();
+                let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+                m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+                return s;
+            };
+            const fmtDate = (d) => {
+                const iso = toIso(d); const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d||'');
+            };
+
+            // 1) statystyki sesji per grupa (max treningów)
+            const groupSessions = {}; // normGroup -> count
+            const groupLabel = {};    // normGroup -> label
+            data.forEach(rec => {
+                const g = String(rec.grupa||'Brak grupy').trim() || 'Brak grupy';
+                const ng = norm(g);
+                groupSessions[ng] = (groupSessions[ng] || 0) + 1;
+                if (!groupLabel[ng]) groupLabel[ng] = g;
             });
-            html += '</tbody></table></div>';
+
+            // 2) statystyki osób per grupa
+            const byGroup = {}; // ng -> { nameNorm: {name, present, lastIso, lastLabel, groupLabel} }
+            data.forEach(rec => {
+                const g = String(rec.grupa||'Brak grupy').trim() || 'Brak grupy';
+                const ng = norm(g);
+                if (!byGroup[ng]) byGroup[ng] = {};
+                const iso = toIso(rec.data || rec.date || rec.displayDate || '');
+                const label = fmtDate(rec.data || rec.displayDate || rec.date || '');
+                const presentList = Array.isArray(rec.obecni) ? rec.obecni : (Array.isArray(rec.listaOsob) ? rec.listaOsob.map(n=>({imie:n})) : []);
+                presentList.forEach(p => {
+                    const name = String((p && (p.imie || p.name)) || p || '').trim();
+                    if (!name) return;
+                    const nn = norm(name);
+                    if (!byGroup[ng][nn]) byGroup[ng][nn] = { name, present: 0, lastIso: '', lastLabel: '', group: groupLabel[ng] || g };
+                    byGroup[ng][nn].present += 1;
+                    if (iso && (!byGroup[ng][nn].lastIso || iso > byGroup[ng][nn].lastIso)) {
+                        byGroup[ng][nn].lastIso = iso;
+                        byGroup[ng][nn].lastLabel = label;
+                    }
+                    // preferuj ładniejszą wersję imienia
+                    if (name.length >= byGroup[ng][nn].name.length) byGroup[ng][nn].name = name;
+                });
+            });
+
+            // 3) Upewnij się, że członkowie z bazy są widoczni nawet przy 0 obecności
+            (members || []).forEach(m => {
+                const name = String(m.imie || m.name || ((String(m.nazwisko||'').trim()+' '+String(m.imie||'').trim()).trim()) || '').trim();
+                if (!name) return;
+                const groups = String(m.grupa || '').split(',').map(s=>s.trim()).filter(Boolean);
+                const targetGroups = groups.length ? groups : ['Brak grupy'];
+                targetGroups.forEach(g => {
+                    const ng = norm(g);
+                    if (!groupLabel[ng]) groupLabel[ng] = g;
+                    if (groupSessions[ng] === undefined) groupSessions[ng] = 0;
+                    if (!byGroup[ng]) byGroup[ng] = {};
+                    const nn = norm(name);
+                    if (!byGroup[ng][nn]) byGroup[ng][nn] = { name, present: 0, lastIso: '', lastLabel: '-', group: groupLabel[ng] || g };
+                });
+            });
+
+            const groupOrder = Object.keys(groupLabel).sort((a,b)=> (groupLabel[a]||a).localeCompare(groupLabel[b]||b, 'pl'));
+
+            let html = `<div style="display:flex; flex-direction:column; gap:14px;">`;
+            groupOrder.forEach(ng => {
+                const label = groupLabel[ng] || ng;
+                const maxT = groupSessions[ng] || 0;
+                const peopleObj = byGroup[ng] || {};
+                const people = Object.values(peopleObj).sort((a,b)=> a.name.localeCompare(b.name, 'pl'));
+                const avg = people.length ? Math.round(people.reduce((s,p)=>s + (maxT ? (p.present/maxT*100) : 0), 0) / people.length) : 0;
+
+                html += `
+                <div class="section-box" style="margin:0; padding:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                        <div style="font-weight:800; color:var(--accent); font-size:15px;">${label}</div>
+                        <div style="font-size:12px; color:var(--subtext);">${people.length} osób • ${maxT} treningów • śr. frekwencja ${avg}%</div>
+                    </div>
+                    <div style="overflow:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Imię i nazwisko</th>
+                                    <th style="white-space:nowrap;">Obecności</th>
+                                    <th>%</th>
+                                    <th style="white-space:nowrap;">Ostatni trening</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${people.length ? people.map(p => {
+                                    const pct = maxT ? Math.round((p.present / maxT) * 100) : 0;
+                                    const color = pct >= 70 ? '#5cb85c' : (pct >= 40 ? '#d4a017' : '#ff6b6b');
+                                    return `<tr>
+                                        <td>${p.name}</td>
+                                        <td style="font-weight:700;">${p.present} / ${maxT}</td>
+                                        <td style="font-weight:700; color:${color};">${pct}%</td>
+                                        <td>${p.lastLabel || '-'}</td>
+                                    </tr>`;
+                                }).join('') : `<tr><td colspan="4" style="color:#888;">Brak osób w grupie.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+
+            // 4) (opcjonalnie zwinięte) surowa historia sesji - przydatna do edycji/usuwania
+            const sorted = [...data].sort((a,b) => toIso(b.data||b.date||'').localeCompare(toIso(a.data||a.date||''))).slice(0, 120);
+            html += `<details style="margin-top:14px;">
+                <summary style="cursor:pointer; color:var(--subtext); font-size:13px;">Pokaż historię sesji (edycja/usuwanie)</summary>
+                <div style="overflow:auto; margin-top:10px;">
+                    <table class="data-table"><thead><tr><th>Data</th><th>Grupa</th><th>Obecni</th><th>Akcje</th></tr></thead><tbody>
+                        ${sorted.map(rec => {
+                            const count = Array.isArray(rec.obecni) ? rec.obecni.length : (rec.liczbaObecnych || rec.licznik || 0);
+                            const payload = encodeURIComponent(JSON.stringify({data: rec.data||rec.date||rec.displayDate||'', grupa: rec.grupa||'', typ: rec.typ||'', obecni: rec.obecni|| (rec.listaOsob||[]).map(n=>({imie:n})) }));
+                            return `<tr>
+                                <td>${rec.data||rec.displayDate||rec.date||''}</td>
+                                <td>${rec.grupa||''}</td>
+                                <td>${count}</td>
+                                <td style="white-space:nowrap;">
+                                    <button class="btn-icon btn-edit" onclick="openAttendanceFromInline('${payload}')">Edytuj</button>
+                                    <button class="btn-icon btn-del" onclick="deleteAttendanceFromInline('${payload}')">Usuń</button>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody></table>
+                </div>
+            </details>`;
+
             container.innerHTML = html;
         };
 
