@@ -1486,6 +1486,7 @@
         profiles: 'sh_profiles_cache_v1'
     };
 
+    function saveJsonCache(key, value) { return writeJsonCache(key, value); }
     function readJsonCache(key, fallback) {
         try {
             const raw = localStorage.getItem(key);
@@ -1977,6 +1978,57 @@
         }
     });
     
+
+    function getMonthKey(dateStr) {
+        if (!dateStr) return null;
+        const s = String(dateStr).trim();
+        let m = s.match(/^(\d{4})-(\d{2})/);
+        if (m) return `${m[1]}-${m[2]}`;
+        m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+        if (m) return `${m[3]}-${String(m[2]).padStart(2,'0')}`;
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        return null;
+    }
+    function formatMonthPL(monthKey) {
+        if (!monthKey) return '';
+        const [y, mm] = String(monthKey).split('-');
+        const names = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+        const idx = Math.max(1, Math.min(12, parseInt(mm,10)||1)) - 1;
+        return `${names[idx]} ${y}`;
+    }
+    function nextMonth(monthKey) {
+        if (!monthKey) return monthKey;
+        let [y, m] = String(monthKey).split('-').map(n=>parseInt(n,10));
+        m++; if (m > 12) { m = 1; y++; }
+        return `${y}-${String(m).padStart(2,'0')}`;
+    }
+    function normName(s) {
+        return String(s||'').toLowerCase().trim().replace(/\s+/g,' ')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    }
+    function getMemberPhoto(name) {
+        const m = (members||[]).find(x => (x.imie||x.name||'').toLowerCase().trim() === String(name||'').toLowerCase().trim());
+        return (m && (m.photoUrl || m.photo || m.zdjecie || m.img)) || '';
+    }
+    function getMonthlyRateForPerson(name, config) {
+        const cfg = config || (reportsCache && reportsCache.feeConfig) || { kwotaMiesiac: 100, ulgoweStawki: {} };
+        const nk = normName(name);
+        const ulg = cfg.ulgoweStawki || cfg.ulgi || {};
+        for (const k of Object.keys(ulg)) { if (normName(k) === nk) { const v = Number(ulg[k]); if (!isNaN(v) && v > 0) return v; } }
+        const base = Number(cfg.kwotaMiesiac || cfg.kwota || 100);
+        return isNaN(base) ? 100 : base;
+    }
+    function getNextRank(member) {
+        const rank = String((member && (member.stopien || member.rank)) || '').trim();
+        const order = ["10 KYU","9 KYU","8 KYU","7 KYU","6 KYU","5 KYU","4 KYU","3 KYU","2 KYU","1 KYU","1 DAN","2 DAN","3 DAN","4 DAN","5 DAN"];
+        const norm = rank.toUpperCase().replace(/\s+/g,' ').trim();
+        const i = order.indexOf(norm);
+        if (i >= 0 && i < order.length - 1) return order[i+1].replace(' KYU',' Kyu').replace(' DAN',' Dan');
+        const m = norm.match(/(\d+)\s*KYU/);
+        if (m) { const n = parseInt(m[1],10); if (n>1) return (n-1) + ' Kyu'; if (n===1) return '1 Dan'; }
+        return rank || '10 Kyu';
+    }
     function formatDateToPL(inputDate) {
         if (!inputDate) return "";
         if (typeof inputDate === 'string' && inputDate.includes('-') && inputDate.length === 10) {
@@ -4886,8 +4938,9 @@
     };
 
     window.fetchAndRenderInlineAttendance = async function(forceRefresh = false) {
-        const container = document.getElementById('inline-attendance-container');
+        const container = document.getElementById('att-history-inline-list') || document.getElementById('inline-attendance-container');
         const render = () => {
+            if (!container) return;
             const data = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
             if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak danych obecności.</div>'; return; }
             const sorted = [...data].sort((a,b) => String(b.data||'').localeCompare(String(a.data||''))).slice(0, 120);
@@ -4910,14 +4963,14 @@
         };
 
         if (reportsCache) { try { render(); } catch(e){} }
-        else container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie obecności…</div>';
-        if (!navigator.onLine) { if (!reportsCache) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
+        else if (container) container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie obecności…</div>';
+        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
         try {
             await ensureReportsCache(forceRefresh || !reportsCache, true);
             render();
         } catch(e) {
             console.warn('inline attendance:', e);
-            if (!reportsCache) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
+            if (!reportsCache && container) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
         }
     };
 
@@ -4937,8 +4990,9 @@
     };
 
     window.fetchAndRenderInlinePayments = async function(forceRefresh = false) {
-        const container = document.getElementById('inline-payments-container');
+        const container = document.getElementById('pay-history-inline-list') || document.getElementById('inline-payments-container');
         const render = () => {
+            if (!container) return;
             const data = (reportsCache && reportsCache.payments) ? reportsCache.payments : [];
             if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak płatności.</div>'; return; }
             const sorted = [...data].sort((a,b) => String(b.data||'').localeCompare(String(a.data||''))).slice(0, 150);
@@ -4959,14 +5013,14 @@
         };
 
         if (reportsCache) { try { render(); } catch(e){} }
-        else container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie płatności…</div>';
-        if (!navigator.onLine) { if (!reportsCache) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
+        else if (container) container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie płatności…</div>';
+        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
         try {
             await ensureReportsCache(forceRefresh || !reportsCache, true);
             render();
         } catch(e) {
             console.warn('inline payments:', e);
-            if (!reportsCache) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
+            if (!reportsCache && container) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
         }
     };
 
