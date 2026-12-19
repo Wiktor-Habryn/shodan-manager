@@ -2768,7 +2768,7 @@
     }
 
     // --- 3b. WSPÓLNY CACHE RAPORTÓW I FREKWENCJA UCZNIA ---
-    async async function ensureReportsCache(forceRefresh = false, silent = false) {
+    async function ensureReportsCache(forceRefresh = false, silent = false) {
         // Cache-first: jeśli mamy dane, zwróć je od razu; odświeżenie w tle bez blokowania UI.
         if (reportsCache && !forceRefresh) return reportsCache;
         const hadCache = !!reportsCache;
