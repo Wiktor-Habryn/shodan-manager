@@ -414,6 +414,21 @@
     table.data-table thead th { background: rgba(201,162,39,0.12); color: #f0d77a; font-weight: 700; }
     table.data-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
     table.data-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+
+    /* Wiersze list (zamówienia/zgłoszenia) - dark mode friendly */
+    .data-row { background: #1a1a1a; color: var(--text); border-bottom: 1px solid #2f2f2f; }
+    .data-row:nth-child(even) { background: #202020; }
+    .data-row:hover { background: #262626; }
+    .data-row-head { background: #2a2412 !important; color: #f0d77a; font-weight: 700; }
+    .data-group { background: transparent; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .data-group-head { background: #1f1f1f; color: var(--text); }
+    .data-group-body { background: #161616; }
+    .data-cell { color: var(--text); }
+    .data-name { color: var(--text); }
+    .data-detail, .data-group-meta { color: var(--subtext); }
+    .mini-btn { background: #2a2a2a; color: var(--text); border: 1px solid #444; }
+    .mini-btn:hover { background: #333; }
+    .status-pill { border: 1px solid rgba(255,255,255,0.08); }
     .section-box { border: 1px solid var(--border); background: rgba(255,255,255,0.02); border-radius: 12px; padding: 14px; margin-top: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
     #debts-inline-list, #att-history-inline-list, #pay-history-inline-list { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: rgba(0,0,0,0.12); }
 .data-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 9px; border-top: 1px solid var(--border); font-size: 13px; }
@@ -2910,16 +2925,24 @@
         await ensureReportsCache();
         const attendance = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
 
-        const member = members.find(m => m.imie === name);
-        const grupa = member ? member.grupa : "";
+        const member = members.find(m => (m.imie||m.name||'') === name);
+        const grupa = member ? (member.grupa || '') : "";
 
-        const presentSessions = attendance.filter(a => (a.listaOsob || []).includes(name));
+        const toIso = (d) => { const s=String(d||'').trim(); let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[1]}-${m[2]}-${m[3]}`:s; };
+        const fmt = (d) => { const iso=toIso(d); const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[3]}.${m[2]}.${m[1]}`:String(d||''); };
+
+        const presentSessions = attendance.filter(a => {
+            const list = Array.isArray(a.obecni) ? a.obecni : (Array.isArray(a.listaOsob) ? a.listaOsob.map(n=>({imie:n})) : []);
+            return list.some(p => String((p && (p.imie||p.name)) || p || '').trim().toLowerCase() === String(name).toLowerCase().trim());
+        }).map(a => ({
+            dateRaw: a.data || a.displayDate || a.date || '',
+            iso: toIso(a.data || a.displayDate || a.date || ''),
+            grupa: a.grupa || ''
+        })).sort((a,b)=> (b.iso||'').localeCompare(a.iso||''));
+
         const attendedCount = presentSessions.length;
-        const attendedDates = presentSessions.map(a => a.displayDate).sort();
-
-        const groupSessions = grupa ? attendance.filter(a => a.grupa === grupa) : attendance;
+        const groupSessions = grupa ? attendance.filter(a => String(a.grupa||'').trim().toLowerCase() === String(grupa).trim().toLowerCase()) : attendance;
         const maxCount = Math.max(attendedCount, groupSessions.length);
-
         const pct = maxCount > 0 ? Math.round((attendedCount / maxCount) * 100) : 0;
 
         if (maxCount === 0) {
@@ -2927,67 +2950,48 @@
             return;
         }
 
-        const datesHtml = attendedDates.length
-            ? attendedDates.map(d => `<span class="chip" style="cursor:default; margin-bottom:6px;">📅 ${d}</span>`).join('')
-            : '<div style="color:var(--subtext); font-size:13px">Brak zarejestrowanych obecności.</div>';
+        const rowsHtml = presentSessions.length
+            ? presentSessions.map((s, i) => `
+                <tr>
+                    <td style="width:44px; color:var(--subtext);">${i+1}</td>
+                    <td style="white-space:nowrap; font-weight:600;">${fmt(s.dateRaw)}</td>
+                    <td>${s.grupa || '-'}</td>
+                </tr>`).join('')
+            : '<tr><td colspan="3" style="color:var(--subtext);">Brak zarejestrowanych obecności.</td></tr>';
 
         resultBox.innerHTML = `
             <div class="card" style="border-left:4px solid var(--accent); margin-top:12px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                    <h4 style="margin:0">👤 ${name}</h4>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; flex-wrap:wrap;">
+                    <h4 style="margin:0">📋 ${name}</h4>
                     <span style="font-size:11px; color:var(--subtext);">${grupa || 'Brak grupy'}</span>
                 </div>
 
-                <div style="display:flex; gap:10px; margin-bottom:12px;">
-                    <div style="flex:1; background:var(--bg); border-radius:8px; padding:10px; text-align:center;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-bottom:12px;">
+                    <div style="background:var(--bg); border-radius:8px; padding:10px; text-align:center; border:1px solid var(--border);">
                         <div style="font-size:22px; font-weight:bold; color:var(--accent);">${attendedCount}</div>
                         <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Odbyte</div>
                     </div>
-                    <div style="flex:1; background:var(--bg); border-radius:8px; padding:10px; text-align:center;">
+                    <div style="background:var(--bg); border-radius:8px; padding:10px; text-align:center; border:1px solid var(--border);">
                         <div style="font-size:22px; font-weight:bold; color:var(--text);">${maxCount}</div>
-                        <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Max (${grupa ? 'grupa' : 'klub'})</div>
+                        <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Max (grupa)</div>
                     </div>
-                    <div style="flex:1; background:var(--bg); border-radius:8px; padding:10px; text-align:center;">
-                        <div style="font-size:22px; font-weight:bold; color:${pct >= 50 ? 'var(--green)' : 'var(--red)'};">${pct}%</div>
-                        <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Obecność</div>
+                    <div style="background:var(--bg); border-radius:8px; padding:10px; text-align:center; border:1px solid var(--border);">
+                        <div style="font-size:22px; font-weight:bold; color:${pct>=70?'#5cb85c':(pct>=40?'#d4a017':'#ff6b6b')};">${pct}%</div>
+                        <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Frekwencja</div>
                     </div>
                 </div>
 
-                <div style="font-size:11px; font-weight:bold; color:var(--subtext); margin-bottom:6px; text-transform:uppercase;">Daty obecności:</div>
-                <div style="display:flex; flex-wrap:wrap; gap:6px;">${datesHtml}</div>
-            </div>
-        `;
-    }
+                <div style="font-size:12px; color:var(--subtext); margin-bottom:8px;">Historia obecności (najnowsze na górze):</div>
+                <div style="overflow:auto;">
+                    <table class="data-table">
+                        <thead><tr><th>#</th><th>Data</th><th>Grupa</th></tr></thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            </div>`;
+    };
 
-    // --- 4. PŁATNOŚCI (SYSTEM KOSZYKOWY + MASOWA WYSYŁKA) ---
-    document.getElementById('pay-date').value = getLocalTodayDateString();
-    
-    ;(function populateMonthSelect() {
-        const select = document.getElementById('pay-for-month');
-        if (!select) return;
-        const plMonths = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
-        const today = new Date();
-        let html = "";
-        
-        for (let i = 2; i >= -12; i--) {
-            const d = new Date(today.getFullYear(), today.getMonth() + i, 1);
-            const year = d.getFullYear();
-            const monthIndex = d.getMonth();
-            const monthIso = String(monthIndex + 1).padStart(2, '0');
-            const isoString = `${year}-${monthIso}`; 
-            const label = `${plMonths[monthIndex]} ${year}`;
-            
-            if (i === 0) {
-                html += `<option value="${isoString}" selected>${label} (Obecny)</option>`;
-            } else {
-                html += `<option value="${isoString}">${label}</option>`;
-            }
-        }
-        select.innerHTML = html;
-    })();
- 
-    let transactionQueue = [];
- 
+
     window.toggleMonthSelect = function() {
         const cat = document.getElementById('cat-skladka');
         const cont = document.getElementById('month-select-container');
@@ -3212,13 +3216,12 @@
         forceRefresh = (forceRefresh === true);
         const container = document.getElementById('debts-inline-list') || document.getElementById('debts-container');
         if (!container) return;
-        // upewnij się, że sekcja jest rozwinięta
         try { if (typeof window.toggleDebtsList === 'function') window.toggleDebtsList(true); } catch(e) {}
+
         const renderFrom = (cache, exemptionList) => {
             const attendance = cache && cache.attendance ? cache.attendance : [];
             const payments = cache && cache.payments ? cache.payments : [];
-            const config = (cache && cache.feeConfig) ? cache.feeConfig : { kwotaMiesiac: 100, ulgoweStawki: {} };
-            const exemptionSet = new Set();
+            const exemptionSet = new Set(['nikola zawadzka']); // stały wyjątek
             (exemptionList || []).forEach(ex => { const nk = normName(ex && (ex.imieNazwisko || ex.name || ex.imie)); if (nk) exemptionSet.add(nk); });
 
             if (attendance.length === 0) {
@@ -3228,15 +3231,18 @@
 
             let memberStartDates = {};
             let memberActivity = {};
+            let memberPresenceCount = {}; // name -> monthKey -> count
             attendance.forEach(session => {
-                const monthKey = getMonthKey(session.data);
-                if (!monthKey) return;
+                const mKey = getMonthKey(session.data || session.date);
+                if (!mKey) return;
                 (session.obecni || []).forEach(p => {
-                    const name = p.imie;
-                    if(!name) return;
-                    if (!memberStartDates[name] || monthKey < memberStartDates[name]) memberStartDates[name] = monthKey;
+                    const name = (p.imie || p.name || '').trim();
+                    if (!name) return;
                     if (!memberActivity[name]) memberActivity[name] = new Set();
-                    memberActivity[name].add(monthKey);
+                    memberActivity[name].add(mKey);
+                    if (!memberStartDates[name] || mKey < memberStartDates[name]) memberStartDates[name] = mKey;
+                    if (!memberPresenceCount[name]) memberPresenceCount[name] = {};
+                    memberPresenceCount[name][mKey] = (memberPresenceCount[name][mKey] || 0) + 1;
                 });
             });
 
@@ -3244,10 +3250,10 @@
             payments.forEach(pay => {
                 const st = String(pay.status||pay.state||'').toLowerCase();
                 if(st !== 'opłacone' && st !== 'oplacone' && st !== 'paid') return;
-                const name = pay.imie || pay.name || pay.osoba || '';
+                const name = (pay.imie || pay.name || pay.osoba || '').trim();
                 if (!name) return;
                 let year = new Date().getFullYear();
-                const title = String(pay.tytul || pay.title || pay.opis || pay.miesiac || '');
+                const title = String(pay.tytul || pay.title || pay.opis || pay.miesiac || pay.za_co || '');
                 const yearMatch = title.match(/20\d{2}/);
                 if(yearMatch) year = parseInt(yearMatch[0]);
                 const miesiacePL = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
@@ -3260,75 +3266,117 @@
                 });
             });
 
-            let debtors = [];
             const todayKey = getMonthKey(new Date().toISOString());
-            for (const name in memberStartDates) {
+            let debtors = [];
+
+            for (const [name, startMonth] of Object.entries(memberStartDates)) {
                 const nk = normName(name);
                 if (nk && exemptionSet.has(nk)) continue;
-                const start = memberStartDates[name];
-                let current = start;
-                let missingMonths = [];
-                let totalDebt = 0;
-                const myRate = getMonthlyRateForPerson(name, config);
-                while (current <= todayKey) {
-                    const wasActive = memberActivity[name].has(current);
-                    const hasPaid = paidMap[name] && paidMap[name].has(current);
-                    if (wasActive && !hasPaid) { missingMonths.push(formatMonthPL(current)); totalDebt += myRate; }
-                    current = nextMonth(current);
+                let currentM = startMonth;
+                let missingDetails = [];
+                let guard = 0;
+                while (currentM <= todayKey && guard < 240) {
+                    const wasActive = memberActivity[name] && memberActivity[name].has(currentM);
+                    const hasPaid = paidMap[name] && paidMap[name].has(currentM);
+                    if (wasActive && !hasPaid) {
+                        const cnt = (memberPresenceCount[name] && memberPresenceCount[name][currentM]) ? memberPresenceCount[name][currentM] : 0;
+                        missingDetails.push({ month: currentM, label: formatMonthPL(currentM), count: cnt });
+                    }
+                    currentM = nextMonth(currentM);
+                    guard++;
                 }
-                if (missingMonths.length > 0) {
+                if (missingDetails.length > 0) {
                     const photo = getMemberPhoto(name);
-                    debtors.push({ name, debt: totalDebt, months: missingMonths, photo, rate: myRate });
+                    debtors.push({
+                        name,
+                        photo,
+                        missingCount: missingDetails.length,
+                        missingDetails
+                    });
                 }
             }
 
-            if (debtors.length === 0) { container.innerHTML = '<div class="no-debt">🎉 Wszyscy aktywni członkowie mają opłacone składki!</div>'; return; }
-            debtors.sort((a,b) => b.debt - a.debt);
-            let html = '';
+            debtors.sort((a,b) => b.missingCount - a.missingCount || a.name.localeCompare(b.name, 'pl'));
+
+            if (debtors.length === 0) {
+                container.innerHTML = '<div style="padding:30px; text-align:center; background:rgba(92,184,92,0.1); border-radius:10px; border:1px solid var(--green);"><span style="font-size:30px;">🎉</span><br><b style="color:var(--green);">Wszyscy opłaceni! Brak zaległości.</b></div>';
+                return;
+            }
+
+            let html = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                    <div style="font-size:12px; color:var(--subtext);">Zaległości = miesiące z obecnością bez opłaconej składki (bez kwot). Stały wyjątek: Nikola Zawadzka.</div>
+                    <div style="font-size:12px; color:#ff8888; font-weight:700;">Zalegających: ${debtors.length}</div>
+                </div>
+                <div style="overflow:auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Osoba</th>
+                            <th>Zaległe miesiące (liczba treningów w miesiącu)</th>
+                            <th>Liczba mies.</th>
+                            <th>Akcja</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
             debtors.forEach(d => {
+                const avatar = d.photo
+                    ? `<img src="${d.photo}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #555;">`
+                    : `<div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:12px;">🥋</div>`;
+                const monthsHtml = d.missingDetails.map(md => {
+                    return `<span style="display:inline-block; margin:2px 4px 2px 0; padding:4px 8px; border-radius:999px; background:rgba(255,107,107,0.12); border:1px solid rgba(255,107,107,0.35); color:#ffb3b3; font-size:11px; white-space:nowrap;">${md.label} <span style="color:#ffd27a;font-weight:700;">(${md.count} tr.)</span></span>`;
+                }).join('');
                 html += `
-                <div class="debt-card" style="cursor:pointer;" onclick="openProfile(decodeURIComponent('${encodeURIComponent(d.name)}'))">
-                    <div class="debt-info">
-                        <h3 style="margin:0 0 5px 0; display:flex; align-items:center; gap:8px;">
-                            ${d.photo ? `<img class=\"debt-avatar\" src=\"${d.photo}\" alt=\"\" loading=\"lazy\">` : `<span class=\"debt-avatar debt-avatar-fallback\">👤</span>`}
-                            <span style=\"min-width:0; overflow:hidden; text-overflow:ellipsis;\">${d.name}</span>
-                        </h3>
-                        <div class="debt-months">Brak wpłat za: ${d.months.join(', ')}</div>
-                        <div class="debt-months" style="margin-top:4px; color:#8aa0b6;">Stawka: ${d.rate} zł / mc</div>
-                    </div>
-                    <div class="debt-amount">${d.debt} zł</div>
-                </div>`;
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                ${avatar}
+                                <b>${d.name}</b>
+                            </div>
+                        </td>
+                        <td>${monthsHtml}</td>
+                        <td style="font-weight:800; color:#ff8888; text-align:center;">${d.missingCount}</td>
+                        <td><button class="btn btn-sm" style="width:auto;margin:0;font-size:11px;padding:5px 10px;" onclick="openProfile(decodeURIComponent('${encodeURIComponent(d.name)}'))">Profil</button></td>
+                    </tr>`;
             });
+
+            html += `</tbody></table></div>`;
             container.innerHTML = html;
         };
 
-        // Cache-first: pokaż od razu co mamy, odśwież w tle
-        const cachedEx = (debtsCache && debtsCache.exemptions) || [];
-        if (reportsCache) {
-            try { renderFrom(reportsCache, cachedEx); } catch(e) { console.warn(e); }
-        } else {
-            container.innerHTML = '<div style="padding:16px; color:#8aa0b6;">📦 Ładuję zaległości z cache / sieci w tle…</div>';
-        }
-        if (!navigator.onLine) { if (!reportsCache) container.innerHTML = '<div style="padding:16px; color:#c9a227;">📴 Offline — brak danych w cache. Połącz się z internetem, aby pobrać raporty.</div>'; return; }
-
         try {
-            await ensureReportsCache(forceRefresh || !reportsCache, true);
-            let exemptionList = cachedEx;
+            if (!reportsCache) {
+                const cached = readJsonCache(SYNC_KEYS.reports, null);
+                if (cached) reportsCache = cached;
+            }
+            let exemptionList = (reportsCache && Array.isArray(reportsCache.exemptions)) ? reportsCache.exemptions : [];
             try {
                 const exData = await apiGet('getExemptions');
-                exemptionList = (exData && exData.exemptions) ? exData.exemptions : [];
-            } catch(e) { console.warn('getExemptions (debts):', e); }
-            debtsCache = { exemptions: exemptionList, ts: Date.now() };
-            saveJsonCache(SYNC_KEYS.debts, debtsCache);
-            renderFrom(reportsCache || {attendance:[],payments:[],feeConfig:{kwotaMiesiac:100,ulgoweStawki:{}}}, exemptionList);
-        } catch (e) {
-            console.error(e);
-            if (!reportsCache) container.innerHTML = '<div style="color:#ff8888">Błąd: ' + e.message + ' (dane lokalne niedostępne)</div>';
-        }
-    }
+                if (exData && Array.isArray(exData.exemptions)) {
+                    exemptionList = exData.exemptions;
+                    if (reportsCache) { reportsCache.exemptions = exemptionList; persistReportsCache(true); }
+                }
+            } catch(e) { /* backend może nie mieć endpointu */ }
 
-    // --- 4c. ROZLICZENIE UCZNIA (KRZYŻOWO Z OBECNOŚCIĄ) ---
-    const MONTHS_EN_TO_NUM = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' };
+            const had = !!reportsCache;
+            if (had) { renderFrom(reportsCache, exemptionList); }
+            else { container.innerHTML = '<div style="padding:16px; color:#8aa0b6;">⏳ Liczę zaległości…</div>'; }
+
+            if (navigator.onLine) {
+                await ensureReportsCache(forceRefresh || !reportsCache, true);
+                if (reportsCache && Array.isArray(reportsCache.exemptions) && reportsCache.exemptions.length) exemptionList = reportsCache.exemptions;
+                renderFrom(reportsCache || {attendance:[],payments:[],feeConfig:{kwotaMiesiac:100,ulgoweStawki:{}}}, exemptionList);
+            } else if (!had) {
+                container.innerHTML = '<div style="padding:16px; color:#c9a227;">📴 Offline — brak danych do policzenia zaległości.</div>';
+            }
+        } catch(e) {
+            console.error(e);
+            container.innerHTML = '<div style="color:#ff8888; padding:20px;">❌ Błąd obliczania: ' + e.message + '</div>';
+        }
+    };
+
+
     function normalizeMonthKey(raw) {
         if (raw === null || raw === undefined || raw === '') return null;
         const str = String(raw).trim();
@@ -5040,6 +5088,235 @@
             if (typeof window.fetchAndRenderInlineAttendance === 'function') window.fetchAndRenderInlineAttendance(false);
         } catch(e) { console.error(e); showToast('Błąd usuwania.', 'error'); }
     };
+        window.fetchAndRenderInlineAttendance = async function(forceRefresh = false) {
+        const container = document.getElementById('att-history-inline-list') || document.getElementById('inline-attendance-container');
+        const render = () => {
+            if (!container) return;
+            const data = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
+            if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak danych obecności.</div>'; return; }
+
+            const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
+            const toIso = (d) => {
+                const s = String(d||'').trim();
+                let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+                m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+                return s;
+            };
+            const fmtDate = (d) => { const iso = toIso(d); const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d||''); };
+
+            let selected = [];
+            try { selected = JSON.parse(container.dataset.attGroups || '[]'); } catch(e) { selected = []; }
+            if (!Array.isArray(selected)) selected = [];
+            selected = selected.map(norm).filter(Boolean);
+
+            const groupSessions = {}; const groupLabel = {};
+            data.forEach(rec => {
+                const g = String(rec.grupa||'Brak grupy').trim() || 'Brak grupy';
+                const ng = norm(g);
+                groupSessions[ng] = (groupSessions[ng] || 0) + 1;
+                if (!groupLabel[ng]) groupLabel[ng] = g;
+            });
+
+            const byGroup = {};
+            data.forEach(rec => {
+                const g = String(rec.grupa||'Brak grupy').trim() || 'Brak grupy';
+                const ng = norm(g);
+                if (!byGroup[ng]) byGroup[ng] = {};
+                const iso = toIso(rec.data || rec.date || rec.displayDate || '');
+                const label = fmtDate(rec.data || rec.displayDate || rec.date || '');
+                const presentList = Array.isArray(rec.obecni) ? rec.obecni : (Array.isArray(rec.listaOsob) ? rec.listaOsob.map(n=>({imie:n})) : []);
+                presentList.forEach(p => {
+                    const name = String((p && (p.imie || p.name)) || p || '').trim();
+                    if (!name) return;
+                    const nn = norm(name);
+                    if (!byGroup[ng][nn]) byGroup[ng][nn] = { name, present: 0, lastIso: '', lastLabel: '-', group: groupLabel[ng] || g };
+                    byGroup[ng][nn].present += 1;
+                    if (iso && (!byGroup[ng][nn].lastIso || iso > byGroup[ng][nn].lastIso)) { byGroup[ng][nn].lastIso = iso; byGroup[ng][nn].lastLabel = label; }
+                    if (name.length >= byGroup[ng][nn].name.length) byGroup[ng][nn].name = name;
+                });
+            });
+
+            (members || []).forEach(m => {
+                const name = String(m.imie || m.name || ((String(m.nazwisko||'').trim()+' '+String(m.imie||'').trim()).trim()) || '').trim();
+                if (!name) return;
+                const groups = String(m.grupa || '').split(',').map(s=>s.trim()).filter(Boolean);
+                const targetGroups = groups.length ? groups : ['Brak grupy'];
+                targetGroups.forEach(g => {
+                    const ng = norm(g);
+                    if (!groupLabel[ng]) groupLabel[ng] = g;
+                    if (groupSessions[ng] === undefined) groupSessions[ng] = 0;
+                    if (!byGroup[ng]) byGroup[ng] = {};
+                    const nn = norm(name);
+                    if (!byGroup[ng][nn]) byGroup[ng][nn] = { name, present: 0, lastIso: '', lastLabel: '-', group: groupLabel[ng] || g };
+                });
+            });
+
+            const groupOrder = Object.keys(groupLabel).sort((a,b)=> (groupLabel[a]||a).localeCompare(groupLabel[b]||b, 'pl'));
+            const activeGroups = selected.length ? groupOrder.filter(g => selected.includes(g)) : groupOrder;
+
+            const filters = `
+                <div style="margin-bottom:12px; padding:10px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,0.02);">
+                    <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+                        <div style="font-weight:700; color:var(--text);">Filtr grup (możesz wybrać kilka)</div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="mini-btn" id="att-filter-all" type="button">Wszystkie</button>
+                            <button class="mini-btn" id="att-filter-none" type="button">Wyczyść</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        ${groupOrder.map(ng => {
+                            const checked = !selected.length || selected.includes(ng);
+                            return `<label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--subtext); cursor:pointer; padding:4px 6px; border-radius:6px; background:#1f1f1f; border:1px solid #333;">
+                                <input type="checkbox" class="att-group-filter" data-group="${ng}" ${checked ? 'checked' : ''} style="width:14px;height:14px; margin:0; accent-color:var(--accent);">
+                                <span>${groupLabel[ng] || ng}</span>
+                            </label>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+
+            let html = filters + `<div style="display:flex; flex-direction:column; gap:14px;">`;
+            activeGroups.forEach(ng => {
+                const label = groupLabel[ng] || ng;
+                const maxT = groupSessions[ng] || 0;
+                const people = Object.values(byGroup[ng] || {}).sort((a,b)=> a.name.localeCompare(b.name, 'pl'));
+                const avg = people.length ? Math.round(people.reduce((s,p)=>s + (maxT ? (p.present/maxT*100) : 0), 0) / people.length) : 0;
+                html += `
+                <div class="section-box" style="margin:0; padding:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                        <div style="font-weight:800; color:var(--accent); font-size:15px;">${label}</div>
+                        <div style="font-size:12px; color:var(--subtext);">${people.length} osób • ${maxT} treningów • śr. frekwencja ${avg}%</div>
+                    </div>
+                    <div style="overflow:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>Imię i nazwisko</th><th style="white-space:nowrap;">Obecności</th><th>%</th><th style="white-space:nowrap;">Ostatni trening</th></tr></thead>
+                            <tbody>
+                                ${people.length ? people.map(p => {
+                                    const pct = maxT ? Math.round((p.present / maxT) * 100) : 0;
+                                    const color = pct >= 70 ? '#5cb85c' : (pct >= 40 ? '#d4a017' : '#ff6b6b');
+                                    return `<tr><td>${p.name}</td><td style="font-weight:700;">${p.present} / ${maxT}</td><td style="font-weight:700; color:${color};">${pct}%</td><td>${p.lastLabel || '-'}</td></tr>`;
+                                }).join('') : `<tr><td colspan="4" style="color:#888;">Brak osób w grupie.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+
+            const filteredData = data.filter(rec => {
+                if (!selected.length) return true;
+                const ng = norm(String(rec.grupa||'Brak grupy').trim() || 'Brak grupy');
+                return selected.includes(ng);
+            });
+            const sorted = [...filteredData].sort((a,b) => toIso(b.data||b.date||b.displayDate||'').localeCompare(toIso(a.data||a.date||a.displayDate||''))).slice(0, 150);
+            html += `<details style="margin-top:14px;">
+                <summary style="cursor:pointer; color:var(--subtext); font-size:13px;">Pokaż historię sesji (edycja/usuwanie)</summary>
+                <div style="overflow:auto; margin-top:10px;">
+                    <table class="data-table"><thead><tr><th>Data</th><th>Grupa</th><th>Obecni</th><th>Akcje</th></tr></thead><tbody>
+                        ${sorted.map(rec => {
+                            const count = Array.isArray(rec.obecni) ? rec.obecni.length : (rec.liczbaObecnych || rec.licznik || 0);
+                            const payload = encodeURIComponent(JSON.stringify({data: rec.data||rec.date||rec.displayDate||'', grupa: rec.grupa||'', typ: rec.typ||'', obecni: rec.obecni|| (rec.listaOsob||[]).map(n=>({imie:n})) }));
+                            return `<tr>
+                                <td style="white-space:nowrap;">${fmtDate(rec.data||rec.displayDate||rec.date||'')}</td>
+                                <td>${rec.grupa||''}</td>
+                                <td>${count}</td>
+                                <td style="white-space:nowrap;">
+                                    <button class="btn-icon btn-edit" onclick="openAttendanceFromInline('${payload}')">Edytuj</button>
+                                    <button class="btn-icon btn-del" onclick="deleteAttendanceFromInline('${payload}')">Usuń</button>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody></table>
+                </div>
+            </details>`;
+
+            container.innerHTML = html;
+            container.querySelectorAll('.att-group-filter').forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const picked = Array.from(container.querySelectorAll('.att-group-filter')).filter(x=>x.checked).map(x=>x.dataset.group);
+                    container.dataset.attGroups = JSON.stringify(picked.length === groupOrder.length ? [] : picked);
+                    render();
+                });
+            });
+            const allBtn = container.querySelector('#att-filter-all');
+            const noneBtn = container.querySelector('#att-filter-none');
+            if (allBtn) allBtn.onclick = () => { container.dataset.attGroups = JSON.stringify([]); render(); };
+            if (noneBtn) noneBtn.onclick = () => { container.dataset.attGroups = JSON.stringify(['__none__']); render(); };
+        };
+
+        if (reportsCache) { try { render(); } catch(e){} }
+        else if (container) container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie obecności…</div>';
+        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
+        try {
+            await ensureReportsCache(forceRefresh || !reportsCache, true);
+            render();
+        } catch(e) {
+            console.warn('inline attendance:', e);
+            if (!reportsCache && container) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
+        }
+    };
+
+    window.openAttendanceFromInline = function(encoded) {
+        try {
+            const rec = JSON.parse(decodeURIComponent(encoded));
+            // przełącz na zakładkę obecności i wczytaj dane
+            if (typeof window.nav === 'function') {
+                const btn = document.querySelector(".nav-item[onclick*=\"'obecnosc'\"]");
+                window.nav('obecnosc', btn || null);
+            }
+            const dateInput = document.getElementById('att-date');
+            if (dateInput && rec.data) {
+                // rec.data może być DD.MM.YYYY
+                const m = String(rec.data).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+                if (m) dateInput.value = `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+                else dateInput.value = rec.data;
+            }
+            // ustaw grupę (UI używa chipów/filtra, nie selecta)
+            if (rec.grupa) {
+                if (typeof window.filterAtt === 'function') {
+                    // spróbuj znaleźć chip grupy
+                    const chips = Array.from(document.querySelectorAll('#att-group-filters .chip'));
+                    const match = chips.find(c => (c.textContent||'').trim().toLowerCase().startsWith(String(rec.grupa).trim().toLowerCase()));
+                    window.filterAtt(rec.grupa, match || null);
+                }
+            }
+            // zaznacz obecnych po wyrenderowaniu listy
+            setTimeout(() => {
+                try {
+                    const present = new Set((rec.obecni||[]).map(p => String((p && (p.imie||p.name)) || p || '').toLowerCase().trim()));
+                    document.querySelectorAll('#att-list input[type=checkbox][data-name]').forEach(cb => {
+                        const nm = String(cb.dataset.name||'').toLowerCase().trim();
+                        cb.checked = present.has(nm);
+                    });
+                    // fallback: stare checkboxy bez data-name
+                    if (present.size && !document.querySelector('#att-list input[type=checkbox][data-name]')) {
+                        document.querySelectorAll('#att-list input[type=checkbox]').forEach(cb => {
+                            const label = cb.closest('label');
+                            const nm = String((label?.textContent)||cb.value||'').toLowerCase().trim();
+                            if (present.has(nm)) cb.checked = true;
+                        });
+                    }
+                    if (typeof window.updateAttCount === 'function') window.updateAttCount();
+                } catch(e) { console.warn(e); }
+            }, 500);
+            showToast('✏️ Wczytano obecność do edycji.', 'info');
+        } catch(e) { console.error(e); showToast('Błąd odczytu wpisu.', 'error'); }
+    };
+    window.deleteAttendanceFromInline = function(encoded) {
+        try {
+            const rec = JSON.parse(decodeURIComponent(encoded));
+            if (!confirm(`Usunąć obecność z ${rec.data} (${rec.grupa})?`)) return;
+            queueApiPost({ type:'deleteAttendance', data: rec.data, grupa: rec.grupa }, { prefix:'ATTDEL', label:`Usuń obecność ${rec.data}`, consolidateKey:`attdel:${rec.data}:${rec.grupa}` });
+            // usuń lokalnie z cache
+            if (reportsCache && Array.isArray(reportsCache.attendance)) {
+                const normD = (d)=>{ const m=String(d||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:String(d||''); };
+                const rd = normD(rec.data);
+                reportsCache.attendance = reportsCache.attendance.filter(a => !(normD(a.data||a.date)===rd && String(a.grupa||'')===String(rec.grupa||'')));
+                persistReportsCache(true);
+            }
+            showToast('🗑️ Usunięto lokalnie — wyśle się automatycznie.', 'info');
+            if (typeof window.fetchAndRenderInlineAttendance === 'function') window.fetchAndRenderInlineAttendance(false);
+        } catch(e) { console.error(e); showToast('Błąd usuwania.', 'error'); }
+    };
     window.fetchAndRenderInlineAttendance = async function(forceRefresh = false) {
         const container = document.getElementById('att-history-inline-list') || document.getElementById('inline-attendance-container');
         const render = () => {
@@ -5212,7 +5489,6 @@
         const render = () => {
             if (!container) return;
             const data = (reportsCache && reportsCache.payments) ? reportsCache.payments : [];
-            if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak płatności w cache.</div>'; return; }
             const norm = (p) => {
                 const imie = p.imie || p.name || p.osoba || p.kto || p.uczen || '';
                 const dataP = p.data || p.date || p.dataWplaty || p.data_platnosci || p.dataPlatnosci || p.termin || p.kiedy || p.dateISO || '';
@@ -5223,26 +5499,88 @@
                 const kwota = (p.kwota ?? p.amount ?? p.suma ?? p.wartosc ?? p.cena ?? '');
                 let status = p.status || p.state || p.statusPlatnosci || '';
                 if (!status && (dataP || kwota !== '' || imie)) status = 'Opłacone';
-                return { imie, data: dataP, tytul, kwota, status, _raw: p };
+                return { imie, data: dataP, tytul, kwota, status };
             };
-            const rows = data.map(norm);
-            // pokaż najpierw te z jakąkolwiek datą/treścią; sortuj po dacie malejąco gdy się da
-            rows.sort((a,b) => String(b.data||'').localeCompare(String(a.data||'')));
-            let html = `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Osoba</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>`;
-            rows.slice(0, 200).forEach(r => {
-                const st = String(r.status||'').toLowerCase();
-                const color = st === 'opłacone' || st === 'oplacone' ? '#5cb85c' : (st === 'oczekuje' ? '#d4a017' : '#ccc');
-                const kw = (r.kwota === '' || r.kwota === undefined || r.kwota === null) ? '' : (String(r.kwota).trim() + (String(r.kwota).includes('zł') ? '' : ' zł'));
-                html += `<tr>
-                    <td>${r.data||''}</td>
-                    <td>${r.imie||''}</td>
-                    <td>${r.tytul||''}</td>
-                    <td>${kw}</td>
-                    <td style="color:${color}; font-weight:700;">${r.status||''}</td>
-                </tr>`;
+            const toIso = (d) => {
+                const s = String(d||'').trim();
+                let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+                m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+                const dt = new Date(s); if (!isNaN(dt.getTime())) return dt.toISOString().slice(0,10);
+                return '';
+            };
+            const fmt = (d) => { const iso = toIso(d); const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[3]}.${m[2]}.${m[1]}`:String(d||''); };
+
+            const rowsAll = data.map(norm).map(r => ({...r, _iso: toIso(r.data)}));
+            const q = String(container.dataset.payQ || '').trim().toLowerCase();
+            const fStatus = String(container.dataset.payStatus || 'all');
+            const fMonth = String(container.dataset.payMonth || 'all'); // YYYY-MM or all
+
+            let rows = rowsAll.filter(r => {
+                if (q) {
+                    const hay = `${r.imie} ${r.tytul} ${r.data} ${r.status}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                if (fStatus !== 'all') {
+                    const st = String(r.status||'').toLowerCase();
+                    const isPaid = (st === 'opłacone' || st === 'oplacone' || st === 'paid');
+                    if (fStatus === 'paid' && !isPaid) return false;
+                    if (fStatus === 'pending' && isPaid) return false;
+                }
+                if (fMonth !== 'all') {
+                    if (!r._iso || r._iso.slice(0,7) !== fMonth) return false;
+                }
+                return true;
             });
-            html += '</tbody></table></div>';
-            container.innerHTML = html;
+
+            rows.sort((a,b) => (b._iso||'').localeCompare(a._iso||'') || String(b.data||'').localeCompare(String(a.data||'')));
+
+            // build month options
+            const months = [...new Set(rowsAll.map(r => r._iso ? r._iso.slice(0,7) : '').filter(Boolean))].sort().reverse();
+            const monthOptions = `<option value="all">Wszystkie miesiące</option>` + months.map(m => {
+                const [y,mm]=m.split('-'); const label = `${mm}.${y}`;
+                return `<option value="${m}" ${fMonth===m?'selected':''}>${label}</option>`;
+            }).join('');
+
+            const controls = `
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                    <input id="pay-filter-q" type="search" placeholder="Szukaj (osoba/tytuł)..." value="${q.replace(/"/g,'&quot;')}"
+                        style="flex:1; min-width:180px; margin:0; padding:8px 10px; font-size:12px;">
+                    <select id="pay-filter-month" style="width:auto; margin:0; padding:8px 10px; font-size:12px;">${monthOptions}</select>
+                    <select id="pay-filter-status" style="width:auto; margin:0; padding:8px 10px; font-size:12px;">
+                        <option value="all" ${fStatus==='all'?'selected':''}>Wszystkie statusy</option>
+                        <option value="paid" ${fStatus==='paid'?'selected':''}>Opłacone</option>
+                        <option value="pending" ${fStatus==='pending'?'selected':''}>Oczekuje / inne</option>
+                    </select>
+                    <div style="font-size:12px; color:var(--subtext);">${rows.length} / ${rowsAll.length}</div>
+                </div>`;
+
+            if (!rows.length) {
+                container.innerHTML = controls + '<div style="color:#777; padding:10px;">Brak płatności dla wybranego filtra.</div>';
+            } else {
+                let html = controls + `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Osoba</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>`;
+                rows.slice(0, 300).forEach(r => {
+                    const st = String(r.status||'').toLowerCase();
+                    const color = st === 'opłacone' || st === 'oplacone' || st === 'paid' ? '#5cb85c' : (st === 'oczekuje' ? '#d4a017' : '#ccc');
+                    const kw = (r.kwota === '' || r.kwota === undefined || r.kwota === null) ? '' : (String(r.kwota).trim() + (String(r.kwota).includes('zł') ? '' : ' zł'));
+                    html += `<tr>
+                        <td style="white-space:nowrap;">${fmt(r.data)}</td>
+                        <td>${r.imie||''}</td>
+                        <td>${r.tytul||''}</td>
+                        <td style="white-space:nowrap;">${kw}</td>
+                        <td style="color:${color}; font-weight:700;">${r.status||''}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            }
+
+            // bind filters
+            const qEl = container.querySelector('#pay-filter-q');
+            const mEl = container.querySelector('#pay-filter-month');
+            const sEl = container.querySelector('#pay-filter-status');
+            if (qEl) qEl.oninput = (e) => { container.dataset.payQ = e.target.value; render(); qEl.focus(); const v=qEl.value; qEl.setSelectionRange(v.length, v.length); };
+            if (mEl) mEl.onchange = (e) => { container.dataset.payMonth = e.target.value; render(); };
+            if (sEl) sEl.onchange = (e) => { container.dataset.payStatus = e.target.value; render(); };
         };
 
         if (reportsCache) { try { render(); } catch(e){} }
