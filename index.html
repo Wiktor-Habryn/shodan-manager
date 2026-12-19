@@ -1981,10 +1981,13 @@
 
     function getMonthKey(dateStr) {
         if (!dateStr) return null;
+        if (dateStr instanceof Date && !isNaN(dateStr.getTime())) {
+            return `${dateStr.getFullYear()}-${String(dateStr.getMonth()+1).padStart(2,'0')}`;
+        }
         const s = String(dateStr).trim();
         let m = s.match(/^(\d{4})-(\d{2})/);
         if (m) return `${m[1]}-${m[2]}`;
-        m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+        m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
         if (m) return `${m[3]}-${String(m[2]).padStart(2,'0')}`;
         const d = new Date(s);
         if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -3177,6 +3180,7 @@
     window.fetchAndRenderDebts = async function(forceRefresh = false) {
         forceRefresh = (forceRefresh === true);
         const container = document.getElementById('debts-container');
+        if (!container) return;
         const renderFrom = (cache, exemptionList) => {
             const attendance = cache && cache.attendance ? cache.attendance : [];
             const payments = cache && cache.payments ? cache.payments : [];
@@ -3205,14 +3209,17 @@
 
             let paidMap = {};
             payments.forEach(pay => {
-                if(String(pay.status).toLowerCase() !== 'opłacone') return;
-                const name = pay.imie;
+                const st = String(pay.status||pay.state||'').toLowerCase();
+                if(st !== 'opłacone' && st !== 'oplacone' && st !== 'paid') return;
+                const name = pay.imie || pay.name || pay.osoba || '';
+                if (!name) return;
                 let year = new Date().getFullYear();
-                const yearMatch = String(pay.tytul||'').match(/20\d{2}/);
+                const title = String(pay.tytul || pay.title || pay.opis || pay.miesiac || '');
+                const yearMatch = title.match(/20\d{2}/);
                 if(yearMatch) year = parseInt(yearMatch[0]);
                 const miesiacePL = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
                 miesiacePL.forEach((mName, index) => {
-                    if (String(pay.tytul||'').toLowerCase().includes(mName)) {
+                    if (title.toLowerCase().includes(mName)) {
                         const mKey = `${year}-${String(index + 1).padStart(2, '0')}`;
                         if (!paidMap[name]) paidMap[name] = new Set();
                         paidMap[name].add(mKey);
@@ -4197,15 +4204,16 @@
     // --- 6. MODUŁ ZAMÓWIEŃ SPRZĘTU (NAPRAWIONY .reverse()) ---
     window.fetchOrders = async function(silent = false) {
         const container = document.getElementById('orders-container');
+        if (!container) return;
         // Cache-first
         if (!ordersCache.length) {
             ordersCache = readJsonCache(SYNC_KEYS.orders, []);
             if (!Array.isArray(ordersCache)) ordersCache = [];
         }
         if (ordersCache.length) { try { renderOrdersList(ordersCache); } catch(e){} }
-        else { container.innerHTML = '<div class="loader">Ładowanie zamówień...</div>'; }
+        else { if (container) container.innerHTML = '<div class="loader">Ładowanie zamówień...</div>'; }
         if (!navigator.onLine) {
-            if (!ordersCache.length) container.innerHTML = '<div style="padding:16px;color:#c9a227;">📴 Offline — brak zamówień w cache.</div>';
+            if (!ordersCache.length && container) container.innerHTML = '<div style="padding:16px;color:#c9a227;">📴 Offline — brak zamówień w cache.</div>';
             return;
         }
         // odśwież w tle, bez blokującego loadera
@@ -4218,7 +4226,7 @@
             renderOrdersList(ordersCache);
         } catch (e) {
             console.warn('fetchOrders:', e.message || e);
-            if (!ordersCache.length) container.innerHTML = '<div style="color:#ff8888; padding:20px;">Błąd: ' + e.message + '</div>';
+            if (!ordersCache.length && container) container.innerHTML = '<div style="color:#ff8888; padding:20px;">Błąd: ' + e.message + '</div>';
         }
     }
 
@@ -4937,6 +4945,56 @@
         }
     };
 
+
+    window.openAttendanceFromInline = function(encoded) {
+        try {
+            const rec = JSON.parse(decodeURIComponent(encoded));
+            // przełącz na zakładkę obecności i wczytaj dane
+            if (typeof window.nav === 'function') {
+                const btn = document.querySelector(".nav-item[onclick*=\"'obecnosc'\"]");
+                window.nav('obecnosc', btn || null);
+            }
+            const dateInput = document.getElementById('att-date');
+            const groupSel = document.getElementById('att-group-select');
+            if (dateInput && rec.data) {
+                // rec.data może być DD.MM.YYYY
+                const m = String(rec.data).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+                if (m) dateInput.value = `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+                else dateInput.value = rec.data;
+            }
+            if (groupSel && rec.grupa) groupSel.value = rec.grupa;
+            // załaduj listę
+            if (typeof window.loadAttendanceList === 'function') window.loadAttendanceList();
+            // zaznacz obecnych po załadowaniu
+            setTimeout(() => {
+                try {
+                    const present = new Set((rec.obecni||[]).map(p => String(p.imie||p.name||'').toLowerCase().trim()));
+                    document.querySelectorAll('#att-list input[type=checkbox][data-name]').forEach(cb => {
+                        const nm = String(cb.dataset.name||'').toLowerCase().trim();
+                        cb.checked = present.has(nm);
+                    });
+                    if (typeof window.updateAttCount === 'function') window.updateAttCount();
+                } catch(e) { console.warn(e); }
+            }, 400);
+            showToast('✏️ Wczytano obecność do edycji.', 'info');
+        } catch(e) { console.error(e); showToast('Błąd odczytu wpisu.', 'error'); }
+    };
+    window.deleteAttendanceFromInline = function(encoded) {
+        try {
+            const rec = JSON.parse(decodeURIComponent(encoded));
+            if (!confirm(`Usunąć obecność z ${rec.data} (${rec.grupa})?`)) return;
+            queueApiPost({ type:'deleteAttendance', data: rec.data, grupa: rec.grupa }, { prefix:'ATTDEL', label:`Usuń obecność ${rec.data}`, consolidateKey:`attdel:${rec.data}:${rec.grupa}` });
+            // usuń lokalnie z cache
+            if (reportsCache && Array.isArray(reportsCache.attendance)) {
+                const normD = (d)=>{ const m=String(d||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:String(d||''); };
+                const rd = normD(rec.data);
+                reportsCache.attendance = reportsCache.attendance.filter(a => !(normD(a.data||a.date)===rd && String(a.grupa||'')===String(rec.grupa||'')));
+                persistReportsCache(true);
+            }
+            showToast('🗑️ Usunięto lokalnie — wyśle się automatycznie.', 'info');
+            if (typeof window.fetchAndRenderInlineAttendance === 'function') window.fetchAndRenderInlineAttendance(false);
+        } catch(e) { console.error(e); showToast('Błąd usuwania.', 'error'); }
+    };
     window.fetchAndRenderInlineAttendance = async function(forceRefresh = false) {
         const container = document.getElementById('att-history-inline-list') || document.getElementById('inline-attendance-container');
         const render = () => {
@@ -4994,18 +5052,33 @@
         const render = () => {
             if (!container) return;
             const data = (reportsCache && reportsCache.payments) ? reportsCache.payments : [];
-            if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak płatności.</div>'; return; }
-            const sorted = [...data].sort((a,b) => String(b.data||'').localeCompare(String(a.data||''))).slice(0, 150);
+            if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak płatności w cache.</div>'; return; }
+            const norm = (p) => {
+                const imie = p.imie || p.name || p.osoba || p.kto || p.uczen || '';
+                const dataP = p.data || p.date || p.dataWplaty || p.data_platnosci || p.dataPlatnosci || p.termin || p.kiedy || p.dateISO || '';
+                let tytul = p.tytul || p.title || p.opis || p.zaCo || p.za_co || p.tytulPlatnosci || '';
+                const mies = p.zaMiesiac || p.za_miesiac || p.miesiac || p.miesiace || '';
+                if (!tytul && mies) tytul = `Składka: ${mies}`;
+                else if (tytul && mies && !String(tytul).toLowerCase().includes(String(mies).toLowerCase())) tytul = `${tytul} (${mies})`;
+                const kwota = (p.kwota ?? p.amount ?? p.suma ?? p.wartosc ?? p.cena ?? '');
+                let status = p.status || p.state || p.statusPlatnosci || '';
+                if (!status && (dataP || kwota !== '' || imie)) status = 'Opłacone';
+                return { imie, data: dataP, tytul, kwota, status, _raw: p };
+            };
+            const rows = data.map(norm);
+            // pokaż najpierw te z jakąkolwiek datą/treścią; sortuj po dacie malejąco gdy się da
+            rows.sort((a,b) => String(b.data||'').localeCompare(String(a.data||'')));
             let html = `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Osoba</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>`;
-            sorted.forEach(p => {
-                const st = String(p.status||'').toLowerCase();
-                const color = st === 'opłacone' ? '#5cb85c' : (st === 'oczekuje' ? '#d4a017' : '#ccc');
+            rows.slice(0, 200).forEach(r => {
+                const st = String(r.status||'').toLowerCase();
+                const color = st === 'opłacone' || st === 'oplacone' ? '#5cb85c' : (st === 'oczekuje' ? '#d4a017' : '#ccc');
+                const kw = (r.kwota === '' || r.kwota === undefined || r.kwota === null) ? '' : (String(r.kwota).trim() + (String(r.kwota).includes('zł') ? '' : ' zł'));
                 html += `<tr>
-                    <td>${p.data||''}</td>
-                    <td>${p.imie||''}</td>
-                    <td>${p.tytul||''}</td>
-                    <td>${p.kwota||''} zł</td>
-                    <td style="color:${color}; font-weight:700;">${p.status||''}</td>
+                    <td>${r.data||''}</td>
+                    <td>${r.imie||''}</td>
+                    <td>${r.tytul||''}</td>
+                    <td>${kw}</td>
+                    <td style="color:${color}; font-weight:700;">${r.status||''}</td>
                 </tr>`;
             });
             html += '</tbody></table></div>';
@@ -5076,12 +5149,12 @@
         const cached = readJsonCache(SYNC_KEYS.submissions, null);
         if (cached && (cached.turnieje || cached.egzaminy || cached.zamowienia)) {
             submissionsCache = cached;
-            try { renderSubmissions(cached); } catch(e){}
+            try { if (typeof window.renderSubmissionsView==='function') window.renderSubmissionsView(); else if (typeof renderSubmissionsView==='function') renderSubmissionsView(); } catch(e){}
         } else {
-            container.innerHTML = '<div class="loader">Pobieranie zgłoszeń...</div>';
+            if (container) container.innerHTML = '<div class="loader">Pobieranie zgłoszeń...</div>';
         }
         if (!navigator.onLine) {
-            if (!cached) container.innerHTML = '<div style="padding:16px;color:#c9a227;">📴 Offline — brak zgłoszeń w cache.</div>';
+            if (!cached && container) container.innerHTML = '<div style="padding:16px;color:#c9a227;">📴 Offline — brak zgłoszeń w cache.</div>';
             return;
         }
         try {
@@ -5090,12 +5163,12 @@
             if (data) {
                 submissionsCache = data;
                 saveJsonCache(SYNC_KEYS.submissions, data);
-                renderSubmissions(data);
+                if (typeof window.renderSubmissionsView==='function') window.renderSubmissionsView(); else if (typeof renderSubmissionsView==='function') renderSubmissionsView();
                 if (Array.isArray(data.zamowienia)) { ordersCache = data.zamowienia; persistOrdersCache(); }
             }
         } catch (e) {
             console.warn('fetchSubmissions:', e.message || e);
-            if (!cached && !submissionsCache) container.innerHTML = '<div style="color:#ff8888; padding:20px;">Błąd: ' + e.message + '</div>';
+            if (!cached && !submissionsCache && container) container.innerHTML = '<div style="color:#ff8888; padding:20px;">Błąd: ' + e.message + '</div>';
         }
     };
 
