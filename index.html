@@ -409,6 +409,13 @@
 .data-group-body { padding: 8px; }
 .data-group-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .data-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    table.data-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    table.data-table th, table.data-table td { padding: 10px 10px; border: 1px solid #3a3a3a; text-align: left; font-size: 13px; vertical-align: middle; }
+    table.data-table thead th { background: rgba(201,162,39,0.12); color: #f0d77a; font-weight: 700; }
+    table.data-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    table.data-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+    .section-box { border: 1px solid var(--border); background: rgba(255,255,255,0.02); border-radius: 12px; padding: 14px; margin-top: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+    #debts-inline-list, #att-history-inline-list, #pay-history-inline-list { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: rgba(0,0,0,0.12); }
 .data-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 9px; border-top: 1px solid var(--border); font-size: 13px; }
 .data-row:first-child { border-top: none; }
 .data-row-head { background: var(--bg); font-size: 10px; font-weight: 800; color: var(--subtext); text-transform: uppercase; padding: 7px 9px; letter-spacing: 0.4px; }
@@ -798,7 +805,7 @@
                     <h3 style="margin:0; color:var(--red)">🔴 Bieżące Zaległości</h3>
                     <span id="debts-toggle-icon" style="color:var(--red); font-size:14px; font-weight:bold;">▼</span>
                 </div>
-                <button class="btn btn-outline" style="width:auto; margin:0; padding:6px 12px; font-size:12px; border-color:var(--red); color:var(--red)" onclick="event.stopPropagation(); fetchAndRenderDebts()">Odśwież 🔄</button>
+                <button class="btn btn-outline" style="width:auto; margin:0; padding:6px 12px; font-size:12px; border-color:var(--red); color:var(--red)" onclick="event.stopPropagation(); window.toggleDebtsList(true); window.fetchAndRenderDebts(true);">Odśwież 🔄</button>
             </div>
             
             <div id="debts-inline-list" style="display:none; margin-top:15px; border-top:1px dashed var(--border); padding-top:10px;">
@@ -900,6 +907,16 @@
 
         <div id="submissions-container">
             <div style="text-align:center; color:var(--subtext); font-size:13px; padding:16px;">Kliknij „Odśwież”, aby pobrać zgłoszenia z bazy...</div>
+        </div>
+
+        <div id="sub-tour-list-wrap" style="display:none; margin-top:16px;">
+            <div class="card" style="border-left:4px solid var(--purple);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <h3 style="margin:0; color:var(--purple);">🏆 Turnieje (aplikacja)</h3>
+                    <button class="btn btn-sm" style="width:auto; margin:0;" onclick="createTournament()">+ Nowy turniej</button>
+                </div>
+                <div id="tournaments-list" style="margin-top:12px;"></div>
+            </div>
         </div>
 
         <!-- IMPORT LISTY ZAWODÓW Z EXCELA (widoczny w podzakładce Zawody) -->
@@ -2559,12 +2576,17 @@
  
     // --- 2. PROFIL & EDYCJA ---
     window.openProfile = async function(name) {
-        const container = document.getElementById('profile-content');
-        window.switchTab('profile');
+        currentProfileName = name;
+        const modal = document.getElementById('modal-profile');
+        if (modal) modal.style.display = 'block';
+
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val ?? ''; };
+        const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
         const renderProfile = () => {
             if (!reportsCache) {
-                container.innerHTML = '<div style="padding:20px;color:#c9a227;">📴 Brak danych profilu w cache. Połącz z internetem i odśwież.</div>';
+                setHtml('prof-payments', '<div style="color:#c9a227;">⏳ Brak danych w cache. Połącz z internetem i odśwież.</div>');
+                setHtml('prof-att', '<div style="color:#c9a227;">⏳ Brak danych w cache.</div>');
                 return false;
             }
             const attendance = reportsCache.attendance || [];
@@ -2573,13 +2595,31 @@
             const config = (reportsCache && reportsCache.feeConfig) ? reportsCache.feeConfig : { kwotaMiesiac: 100, ulgoweStawki: {} };
             const mem = members.find(m => (m.imie||m.name||'').toLowerCase().trim() === name.toLowerCase().trim()) || { imie: name, name };
 
+            setText('prof-name', mem.imie || name);
+            setText('prof-rank', mem.stopien || mem.rank || '');
+            setText('prof-year', mem.ur || mem.urodz || mem.dataUrodzenia || '-');
+            setText('prof-contact-who', mem.kontaktKto || mem.kontakt || '');
+            const phone = mem.telefon || mem.tel || '';
+            const email = mem.email || mem.mail || '';
+            const phoneEl = document.getElementById('prof-phone'); if (phoneEl) { phoneEl.textContent = phone || '-'; phoneEl.href = phone ? `tel:${phone}` : '#'; }
+            const emailEl = document.getElementById('prof-email'); if (emailEl) { emailEl.textContent = email || '-'; emailEl.href = email ? `mailto:${email}` : '#'; }
+
+            const groupSel = document.getElementById('prof-group-edit');
+            if (groupSel) {
+                const groups = [...new Set((members||[]).map(mm => String(mm.grupa||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
+                const cur = String(mem.grupa||'').trim();
+                if (cur && !groups.includes(cur)) groups.unshift(cur);
+                groupSel.innerHTML = '<option value="">(brak)</option>' + groups.map(g => `<option value="${g.replace(/"/g,'&quot;')}" ${g===cur?'selected':''}>${g}</option>`).join('');
+            }
+
+            const toIso = (d) => { const s=String(d||'').trim(); let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[1]}-${m[2]}-${m[3]}`:s; };
             let totalSessions = 0;
             let presentCount = 0;
-            const presenceByMonth = {};
+            let lastSeen = '';
             attendance.forEach(session => {
-                const found = (session.obecni || []).find(p => (p.imie||'').toLowerCase().trim() === name.toLowerCase().trim());
-                const mKey = getMonthKey(session.data);
-                if (found) { presentCount++; if (mKey) presenceByMonth[mKey] = (presenceByMonth[mKey] || 0) + 1; }
+                const found = (session.obecni || []).find(p => (p.imie||p.name||'').toLowerCase().trim() === name.toLowerCase().trim());
+                const iso = toIso(session.data||session.date||'');
+                if (found) { presentCount++; if (iso && iso > lastSeen) lastSeen = iso; }
             });
             const memberGroups = String(mem.grupa || '').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
             attendance.forEach(session => {
@@ -2589,24 +2629,26 @@
             if (totalSessions === 0) totalSessions = presentCount;
             const attendancePct = totalSessions > 0 ? Math.round((presentCount/totalSessions)*100) : 0;
 
-            const myPayments = payments.filter(p => (p.imie||'').toLowerCase().trim() === name.toLowerCase().trim());
-            myPayments.sort((a,b) => String(b.data||'').localeCompare(String(a.data||'')));
+            const myPayments = payments.filter(p => String(p.imie||p.name||'').toLowerCase().trim() === name.toLowerCase().trim());
+            myPayments.sort((a,b) => String(b.data||b.date||'').localeCompare(String(a.data||a.date||'')));
 
             let memberStart = null;
             let memberActivity = new Set();
             attendance.forEach(session => {
-                const mKey = getMonthKey(session.data);
+                const mKey = getMonthKey(session.data || session.date);
                 if (!mKey) return;
-                const found = (session.obecni || []).find(p => (p.imie||'').toLowerCase().trim() === name.toLowerCase().trim());
+                const found = (session.obecni || []).find(p => (p.imie||p.name||'').toLowerCase().trim() === name.toLowerCase().trim());
                 if (found) { if (!memberStart || mKey < memberStart) memberStart = mKey; memberActivity.add(mKey); }
             });
             const paidSet = new Set();
             myPayments.forEach(pay => {
-                if(String(pay.status).toLowerCase() !== 'opłacone') return;
+                const st = String(pay.status||'').toLowerCase();
+                if(st !== 'opłacone' && st !== 'oplacone' && st !== 'paid') return;
                 let year = new Date().getFullYear();
-                const ym = String(pay.tytul||'').match(/20\d{2}/); if (ym) year = parseInt(ym[0]);
+                const title = String(pay.tytul||pay.title||pay.za_co||pay.miesiac||'');
+                const ym = title.match(/20\d{2}/); if (ym) year = parseInt(ym[0]);
                 const miesiacePL = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
-                miesiacePL.forEach((mn, idx)=>{ if(String(pay.tytul||'').toLowerCase().includes(mn)) paidSet.add(`${year}-${String(idx+1).padStart(2,'0')}`); });
+                miesiacePL.forEach((mn, idx)=>{ if(title.toLowerCase().includes(mn)) paidSet.add(`${year}-${String(idx+1).padStart(2,'0')}`); });
             });
             const nk = normName(name);
             const isExempt = exemptions.some(ex => normName(ex && (ex.imieNazwisko||ex.name||ex.imie)) === nk);
@@ -2620,34 +2662,24 @@
                 }
             }
 
-            const photo = getMemberPhoto(name);
-            const displayName = mem.imie || mem.name || name;
-            container.innerHTML = `
-                <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
-                    <button class="btn btn-sm" onclick="switchTab('list')" style="width:auto;padding:8px 12px;">⬅ Wróć</button>
-                    ${photo ? `<img src="${photo}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);">` : `<div style="width:64px;height:64px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px;">👤</div>`}
-                    <div>
-                        <div style="font-size:20px;font-weight:800;color:var(--accent);">${displayName}</div>
-                        <div style="color:#8aa0b6;font-size:12px;">${mem.grupa || 'Brak grupy'} ${mem.stopien ? '• '+mem.stopien : ''}</div>
-                        ${isExempt ? '<div style="color:#5cb85c;font-size:12px;margin-top:4px;">⭐ Zwolniony(a) ze składek na stałe</div>' : ''}
-                    </div>
+            const lastLabel = lastSeen ? (function(iso){ const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[3]}.${m[2]}.${m[1]}`:iso; })(lastSeen) : '-';
+            const attHtml = `
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-bottom:10px;">
+                    <div class="kpi-card"><div class="kpi-value">${presentCount} / ${totalSessions}</div><div class="kpi-label">Obecności / max</div></div>
+                    <div class="kpi-card"><div class="kpi-value" style="color:${attendancePct>=70?'#5cb85c':(attendancePct>=40?'#d4a017':'#ff6b6b')}">${attendancePct}%</div><div class="kpi-label">Frekwencja</div></div>
+                    <div class="kpi-card"><div class="kpi-value">${lastLabel}</div><div class="kpi-label">Ostatni trening</div></div>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:16px;">
-                    <div class="kpi-card"><div class="kpi-value" style="color:${debt>0?'#ff6b6b':'#5cb85c'}">${debt} zł</div><div class="kpi-label">Zaległość</div></div>
-                    <div class="kpi-card"><div class="kpi-value">${presentCount}</div><div class="kpi-label">Obecności (łącznie)</div></div>
-                    <div class="kpi-card"><div class="kpi-value">${attendancePct}%</div><div class="kpi-label">Frekwencja (grupy)</div></div>
-                    <div class="kpi-card"><div class="kpi-value">${rate} zł</div><div class="kpi-label">Stawka / mc</div></div>
-                </div>
-                <div class="section-box">
-                    <h3 style="margin-top:0;">💳 Zaległe miesiące</h3>
-                    ${missing.length ? `<div style="color:#ff8888;">${missing.join(', ')}</div>` : `<div style="color:#5cb85c;">Brak zaległości 🎉</div>`}
-                </div>
-                <div class="section-box">
-                    <h3 style="margin-top:0;">📅 Ostatnie wpłaty</h3>
-                    ${myPayments.length ? `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>
-                        ${myPayments.slice(0,20).map(p=>`<tr><td>${p.data||''}</td><td>${p.tytul||''}</td><td>${p.kwota||''} zł</td><td>${p.status||''}</td></tr>`).join('')}
-                    </tbody></table></div>` : '<div style="color:#888;">Brak wpłat w bazie.</div>'}
-                </div>`;
+                <div style="font-size:13px; color:${debt>0?'#ff8888':'#5cb85c'}; font-weight:700;">${isExempt ? '✅ Zwolniony(a) ze składek na stałe' : (debt>0 ? `⚠️ Zaległość: ${debt} zł (${missing.join(', ')})` : 'Brak zaległości 🎉')}</div>
+            `;
+            setHtml('prof-att', attHtml);
+
+            if (myPayments.length) {
+                setHtml('prof-payments', `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>
+                    ${myPayments.slice(0,20).map(p=>{ const st=String(p.status||'').toLowerCase(); const c=(st==='opłacone'||st==='oplacone')?'#5cb85c':'#d4a017'; return `<tr><td>${p.data||p.date||''}</td><td>${p.tytul||p.title||p.za_co||p.miesiac||''}</td><td>${(p.kwota??p.amount??'')!==''? (p.kwota??p.amount)+' zł':''}</td><td style="color:${c};font-weight:700;">${p.status||''}</td></tr>`; }).join('')}
+                </tbody></table></div>`);
+            } else {
+                setHtml('prof-payments', '<div style="color:#888;">Brak wpłat w bazie.</div>');
+            }
             return true;
         };
 
@@ -2655,25 +2687,24 @@
             if (!reportsCache) { const cached = readJsonCache(SYNC_KEYS.reports, null); if (cached) reportsCache = cached; }
             const had = !!reportsCache;
             if (had) { renderProfile(); }
-            else { container.innerHTML = '<div style="padding:16px;color:#8aa0b6;">📦 Ładuję profil…</div>'; }
+            else { setHtml('prof-payments','<div style="padding:8px;color:#8aa0b6;">⏳ Ładuję profil…</div>'); setHtml('prof-att',''); }
 
             if (navigator.onLine) {
                 if (had) {
-                    // odśwież w tle i przerysuj
                     ensureReportsCache(true, true).then(() => { try { renderProfile(); } catch(e){} }).catch(()=>{});
                 } else {
                     await ensureReportsCache(false, true);
                     renderProfile();
                 }
             } else if (!had) {
-                container.innerHTML = '<div style="padding:20px;color:#c9a227;">📴 Brak danych profilu w cache. Połącz z internetem i odśwież.</div>';
+                setHtml('prof-payments','<div style="padding:8px;color:#c9a227;">📴 Brak danych profilu w cache. Połącz z internetem i odśwież.</div>');
             }
         } catch(e) {
             console.error(e);
-            if (!reportsCache) container.innerHTML = '<div style="color:#ff8888;padding:16px;">Błąd profilu: '+e.message+'</div>';
+            if (!reportsCache) setHtml('prof-payments', '<div style="color:#ff8888;padding:8px;">Błąd profilu: '+e.message+'</div>');
         }
     }
- 
+
     window.saveGroupChange = function() {
         const newGroup = document.getElementById('prof-group-edit').value;
         if(!confirm(`Zmienić grupę ${currentProfileName} na ${newGroup}?`)) return;
@@ -3179,8 +3210,10 @@
  
     window.fetchAndRenderDebts = async function(forceRefresh = false) {
         forceRefresh = (forceRefresh === true);
-        const container = document.getElementById('debts-container');
+        const container = document.getElementById('debts-inline-list') || document.getElementById('debts-container');
         if (!container) return;
+        // upewnij się, że sekcja jest rozwinięta
+        try { if (typeof window.toggleDebtsList === 'function') window.toggleDebtsList(true); } catch(e) {}
         const renderFrom = (cache, exemptionList) => {
             const attendance = cache && cache.attendance ? cache.attendance : [];
             const payments = cache && cache.payments ? cache.payments : [];
@@ -3479,11 +3512,10 @@
     }
  
     window.createTournament = function() {
-        const input = document.getElementById('t-new-name');
-        const name = input.value;
-        if(!name) return alert("Wpisz nazwę turnieju!");
-        push(ref(db, 'tournaments'), { name });
-        input.value = ''; 
+        const name = prompt("Podaj nazwę turnieju:");
+        if(!name) return;
+        push(ref(db, 'tournaments'), { name: String(name).trim() });
+        showToast('✅ Turniej utworzony.', 'success');
     }
  
     window.deleteTournament = function(id, event) {
@@ -3741,7 +3773,7 @@
 
         const payload = importedTournamentPreview.slice();
         importedTournamentPreview = [];
-        const container = document.getElementById('tournament-import-preview');
+        const container = document.getElementById('tour-import-preview') || document.getElementById('tournament-import-preview');
         if (container) container.innerHTML = '<div style="color:#5cb85c; padding:10px;">✅ Przyjęto do zapisu.</div>';
 
         try {
@@ -4955,27 +4987,40 @@
                 window.nav('obecnosc', btn || null);
             }
             const dateInput = document.getElementById('att-date');
-            const groupSel = document.getElementById('att-group-select');
             if (dateInput && rec.data) {
                 // rec.data może być DD.MM.YYYY
                 const m = String(rec.data).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
                 if (m) dateInput.value = `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
                 else dateInput.value = rec.data;
             }
-            if (groupSel && rec.grupa) groupSel.value = rec.grupa;
-            // załaduj listę
-            if (typeof window.loadAttendanceList === 'function') window.loadAttendanceList();
-            // zaznacz obecnych po załadowaniu
+            // ustaw grupę (UI używa chipów/filtra, nie selecta)
+            if (rec.grupa) {
+                if (typeof window.filterAtt === 'function') {
+                    // spróbuj znaleźć chip grupy
+                    const chips = Array.from(document.querySelectorAll('#att-group-filters .chip'));
+                    const match = chips.find(c => (c.textContent||'').trim().toLowerCase().startsWith(String(rec.grupa).trim().toLowerCase()));
+                    window.filterAtt(rec.grupa, match || null);
+                }
+            }
+            // zaznacz obecnych po wyrenderowaniu listy
             setTimeout(() => {
                 try {
-                    const present = new Set((rec.obecni||[]).map(p => String(p.imie||p.name||'').toLowerCase().trim()));
+                    const present = new Set((rec.obecni||[]).map(p => String((p && (p.imie||p.name)) || p || '').toLowerCase().trim()));
                     document.querySelectorAll('#att-list input[type=checkbox][data-name]').forEach(cb => {
                         const nm = String(cb.dataset.name||'').toLowerCase().trim();
                         cb.checked = present.has(nm);
                     });
+                    // fallback: stare checkboxy bez data-name
+                    if (present.size && !document.querySelector('#att-list input[type=checkbox][data-name]')) {
+                        document.querySelectorAll('#att-list input[type=checkbox]').forEach(cb => {
+                            const label = cb.closest('label');
+                            const nm = String((label?.textContent)||cb.value||'').toLowerCase().trim();
+                            if (present.has(nm)) cb.checked = true;
+                        });
+                    }
                     if (typeof window.updateAttCount === 'function') window.updateAttCount();
                 } catch(e) { console.warn(e); }
-            }, 400);
+            }, 500);
             showToast('✏️ Wczytano obecność do edycji.', 'info');
         } catch(e) { console.error(e); showToast('Błąd odczytu wpisu.', 'error'); }
     };
@@ -5307,8 +5352,12 @@
         if (examSessionsWrap) {
             examSessionsWrap.style.display = (activeSubTab === 'egzaminy') ? 'block' : 'none';
         }
+        const tourListWrap = document.getElementById('sub-tour-list-wrap');
         if (tourImportWrap) {
             tourImportWrap.style.display = (activeSubTab === 'zawody') ? 'block' : 'none';
+        }
+        if (tourListWrap) {
+            tourListWrap.style.display = (activeSubTab === 'zawody') ? 'block' : 'none';
         }
 
         const isSettings = activeSubTab === 'ustawienia';
