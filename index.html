@@ -3,177 +3,326 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#272e40">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SHODAN Manager">
     <link rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>SHODAN Manager</title>
     <style>
     :root {
-        --bg: #f2f2f7;
+        --primary: #272e40;
+        --bg: #f2f4f6;
         --card: #ffffff;
-        --text: #000000;
-        --subtext: #666666;
-        --accent: #007aff;
+        --text: #141821;
+        --subtext: #5a6475;
+        --accent: #f14d58;
+        --accent-hover: #d93b46;
         --nav: #ffffff;
-        --border: #c6c6c8;
-        --green: #34c759;
-        --red: #ff3b30;
-        --orange: #ff9500;
+        --border: #dfe3ea;
+        --green: #1e9e5a;
+        --red: #e03131;
+        --orange: #e67700;
         --gold: #ffd700;
         --silver: #c0c0c0;
         --bronze: #cd7f32;
-        --soft-blue: #e6f2ff;
-        --soft-red: #ffeceb;
-        --soft-green: #e6f4ea;
-        --soft-amber: #fff8e1;
+        --soft-blue: rgba(39, 46, 64, 0.08);
+        --soft-red: rgba(241, 77, 88, 0.12);
+        --soft-green: rgba(30, 158, 90, 0.12);
+        --soft-amber: rgba(230, 119, 0, 0.12);
+        /* Kolory tabel i list â€” jasny motyw sportowy */
+        --table-bg: #ffffff;
+        --table-border: #dfe3ea;
+        --table-head-bg: #272e40;
+        --table-head-text: #ffffff;
+        --row-bg: #ffffff;
+        --row-even: #f7f8fa;
+        --row-hover: #eef1f6;
+        --row-head-bg: #272e40;
+        --row-head-text: #ffffff;
+        --group-head-bg: #eef1f6;
+        --group-body-bg: #ffffff;
+        --mini-btn-bg: #ffffff;
+        --mini-btn-hover: #eef1f6;
+        --mini-btn-border: #cfd6e0;
+        --surface-tint: #f7f8fa;
+        --danger-text: #c92a2a;
+        --danger-soft: rgba(241, 77, 88, 0.12);
+        --warn-text: #a65900;
+        --warn-soft: rgba(230, 119, 0, 0.12);
+        --ok-text: #18864b;
+        --font-body: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-head: "Oswald", "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     body.dark {
-        --bg: #000000;
-        --card: #1c1c1e;
-        --text: #ffffff;
-        --subtext: #98989f;
-        --accent: #0a84ff;
-        --nav: #1c1c1e;
-        --border: #38383a;
-        --soft-blue: rgba(10, 132, 255, 0.18);
-        --soft-red: rgba(255, 59, 48, 0.18);
-        --soft-green: rgba(52, 199, 89, 0.18);
-        --soft-amber: rgba(255, 149, 0, 0.18);
+        --primary: #272e40;
+        --bg: #0f131c;
+        --card: #181e2c;
+        --text: #f1f3f7;
+        --subtext: #9aa4b8;
+        --accent: #f14d58;
+        --accent-hover: #ff626d;
+        --nav: #141925;
+        --border: #2a3245;
+        --soft-blue: rgba(241, 77, 88, 0.15);
+        --soft-red: rgba(241, 77, 88, 0.18);
+        --soft-green: rgba(30, 158, 90, 0.18);
+        --soft-amber: rgba(255, 169, 77, 0.18);
+        /* Kolory tabel i list â€” ciemny motyw */
+        --table-bg: #181e2c;
+        --table-border: #2c3549;
+        --table-head-bg: #272e40;
+        --table-head-text: #ffffff;
+        --row-bg: #181e2c;
+        --row-even: #1d2435;
+        --row-hover: #242c40;
+        --row-head-bg: #272e40;
+        --row-head-text: #ffffff;
+        --group-head-bg: #1f2638;
+        --group-body-bg: #141925;
+        --mini-btn-bg: #232b3d;
+        --mini-btn-hover: #2d374f;
+        --mini-btn-border: #3a4560;
+        --surface-tint: rgba(255, 255, 255, 0.03);
+        --danger-text: #ff8787;
+        --danger-soft: rgba(241, 77, 88, 0.16);
+        --warn-text: #ffd27a;
+        --warn-soft: rgba(255, 209, 122, 0.14);
+        --ok-text: #51cf66;
     }
-    
-    body { 
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-        background: var(--bg); 
-        color: var(--text); 
-        margin: 0; 
-        padding: 0; 
-        display: flex; 
-        justify-content: center; 
-        height: 100vh; 
-        height: 100dvh; 
-        overflow: hidden; 
-        -webkit-tap-highlight-color: transparent; 
+
+    body {
+        font-family: var(--font-body);
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
     }
-    
+
+    h1, h2, h3, h4, .exam-preview-title, .data-hero-title, .data-group-title, .trainer-title, .accordion-header-name {
+        font-family: var(--font-head);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
     .hidden { display: none !important; }
 
-    .app-container { 
-        width: 100%; 
-        max-width: 500px; 
-        height: 100%; 
-        display: flex; 
-        flex-direction: column; 
-        position: relative; 
+    .app-container {
+        width: 100%;
+        max-width: 500px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background: var(--bg);
     }
-    
-    .header { 
-        padding: 15px; 
-        background: rgba(255, 255, 255, 0.82); 
-        backdrop-filter: blur(12px); 
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border); 
-        font-weight: 800; 
-        font-size: 20px; 
-        text-align: center; 
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-        z-index: 10; 
+
+    .header {
+        padding: 13px 16px;
+        background: var(--primary);
+        color: #ffffff;
+        border-bottom: 3px solid var(--accent);
+        font-family: var(--font-head);
+        font-weight: 700;
+        font-size: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        text-align: center;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
         flex-shrink: 0;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
     }
-    body.dark .header, body.dark .nav-bar {
-        background: rgba(28, 28, 30, 0.82);
+    .header .sync-status-text { color: rgba(255,255,255,0.78); }
+    .header button { color: #ffffff; }
+    body.dark .header {
+        background: #141925;
+        border-bottom-color: var(--accent);
     }
-    .content { 
-        flex: 1; 
-        overflow-y: auto; 
-        padding: 15px; 
-        padding-bottom: 150px; 
+
+    .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        padding-bottom: 150px;
     }
-    
-    .card { background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: 600; font-size:16px; cursor: pointer; background: var(--accent); color: white; margin-top: 8px; transition: transform 0.1s; }
+
+    .card {
+        background: var(--card);
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        margin-bottom: 12px;
+        box-shadow: 0 4px 14px rgba(39, 46, 64, 0.06);
+    }
+
+    .btn {
+        width: 100%;
+        padding: 13px 16px;
+        border: none;
+        border-radius: 6px;
+        font-family: var(--font-head);
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        cursor: pointer;
+        background: var(--accent);
+        color: #ffffff;
+        margin-top: 8px;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: var(--accent-hover); }
     .btn:active { transform: scale(0.98); }
     .btn-green { background: var(--green); }
+    .btn-green:hover { background: #19874c; }
     .btn-orange { background: var(--orange); }
-    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
-    .row { display: flex; gap: 10px; } 
-    input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size:16px; box-sizing: border-box; margin-bottom:5px; font-family: inherit;}
-    
-    .nav-bar { 
-        width: 100%; 
-        background: rgba(255, 255, 255, 0.82); 
-        backdrop-filter: blur(12px); 
-        -webkit-backdrop-filter: blur(12px);
-        border-top: 1px solid var(--border); 
-        display: flex; 
-        justify-content: space-around; 
-        padding: 8px 0; 
-        padding-bottom: max(8px, env(safe-area-inset-bottom)); 
-        z-index: 20; 
-        flex-shrink: 0; 
+    .btn-orange:hover { background: #cc6900; }
+    .btn-outline {
+        background: transparent;
+        border: 1.5px solid var(--primary);
+        color: var(--primary);
+    }
+    body.dark .btn-outline {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+    .btn-outline:hover { background: var(--soft-blue); }
+
+    .row { display: flex; gap: 10px; }
+    input, select, textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        box-sizing: border-box;
+        margin-bottom: 5px;
+        font-family: inherit;
+        transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    .nav-bar {
+        width: 100%;
+        background: var(--nav);
+        border-top: 2px solid var(--border);
+        display: flex;
+        justify-content: space-around;
+        padding: 7px 0;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        z-index: 20;
+        flex-shrink: 0;
         overflow-x: auto;
         scrollbar-width: none;
+        box-shadow: 0 -4px 16px rgba(39, 46, 64, 0.07);
     }
+    body.dark .nav-bar { background: var(--nav); }
     .nav-bar::-webkit-scrollbar { display: none; }
-    
-    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #8e8e93; cursor: pointer; flex: 1; min-width: 60px; }
-    .nav-item.active { color: var(--accent); }
-    .nav-icon { font-size: 24px; margin-bottom: 2px; }
- 
-    .chip { display:inline-block; padding: 6px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; font-size: 13px; margin-right:5px; cursor: pointer; white-space:nowrap; color: var(--text); }
-    .chip.active { background: var(--accent); color: white; border-color: var(--accent); }
-    
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: var(--font-head);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--subtext);
+        cursor: pointer;
+        flex: 1;
+        min-width: 60px;
+        padding: 3px 2px;
+        border-top: 2px solid transparent;
+        transition: color 0.15s ease;
+    }
+    .nav-item.active {
+        color: var(--accent);
+        font-weight: 700;
+        border-top-color: var(--accent);
+    }
+    .nav-icon { font-size: 22px; margin-bottom: 2px; }
+
+    .chip {
+        display: inline-block;
+        padding: 6px 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        margin-right: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        color: var(--text);
+        transition: all 0.15s ease;
+    }
+    .chip.active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+    }
+
     .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .status-dot { width:10px; height:10px; border-radius:50%; background:#ccc; flex:0 0 auto; cursor:pointer; }
-    .status-dot.online { background: var(--green); box-shadow: 0 0 5px var(--green); }
-    .status-dot.pending { background: var(--orange, #ff9500); box-shadow: 0 0 5px var(--orange, #ff9500); }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-dot.pending { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
     .status-dot.offline { background: #8e8e93; }
-    .status-dot.err { background: var(--red); box-shadow: 0 0 5px var(--red); }
+    .status-dot.err { background: var(--red); box-shadow: 0 0 6px var(--red); }
     .sync-status-text { font-size:10px; color:var(--subtext); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
-    .sync-box { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; }
+    .sync-box { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:12px; }
     .sync-row { display:flex; justify-content:space-between; gap:8px; font-size:12px; padding:3px 0; }
     .sync-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
- 
-    .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:50; display:none; align-items:flex-end; justify-content:center; backdrop-filter: blur(2px); }
-    .modal-content { background: var(--card); color: var(--text); width:100%; max-width:500px; border-radius: 20px 20px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease; box-sizing: border-box; }
+
+    .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,19,28,0.68); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+    .modal-content { background: var(--card); color: var(--text); width:100%; max-width:520px; border-radius: 14px 14px 0 0; border-top: 3px solid var(--accent); padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; box-sizing: border-box; }
     @keyframes slideUp { from {transform: translateY(100%)} to {transform: translateY(0)} }
- 
-    /* blokujący ekran "Przetwarzanie..." usunięty — praca odbywa się w tle */
-    
-    /* NAPRAWIONE POZYCJONOWANIE PODPOWIEDZI */
-    .suggestions { 
-        border: 1px solid var(--border); 
-        background: var(--card); 
+
+    .suggestions {
+        border: 1px solid var(--border);
+        background: var(--card);
         color: var(--text);
-        position: absolute; 
-        top: 100%; 
+        position: absolute;
+        top: 100%;
         left: 0;
-        width: 100%; 
-        z-index: 100; 
-        max-height: 180px; 
-        overflow-y: auto; 
-        border-radius: 0 0 10px 10px; 
-        box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-        display: none; 
+        width: 100%;
+        z-index: 100;
+        max-height: 180px;
+        overflow-y: auto;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 8px 20px rgba(39,46,64,0.16);
+        display: none;
     }
-    .suggestion-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .suggestion-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; }
     .suggestion-item:hover { background: var(--soft-blue); }
-    
-    .filters-scroll { 
-        overflow-x: auto; 
-        white-space: nowrap; 
-        padding-bottom: 5px; 
-        margin-bottom: 10px; 
-        -webkit-overflow-scrolling: touch; 
-        scrollbar-width: none; 
+
+    .filters-scroll {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
         -ms-overflow-style: none;
     }
     .filters-scroll::-webkit-scrollbar { display: none; }
-	
 
-    .medal-btn { width:30px; height:30px; border-radius:50%; border:2px solid #ccc; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; }
+    .medal-btn { width:30px; height:30px; border-radius:50%; border:2px solid var(--border); background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; }
     .medal-btn.active { border-color: transparent; color: white; }
 
     #att-send-btn {
@@ -183,26 +332,24 @@
         max-width: 460px;
         left: 50%;
         transform: translateX(-50%);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        box-shadow: 0 6px 18px rgba(241,77,88,0.35);
         z-index: 40;
     }
-    #att-send-btn:active {
-        transform: translateX(-50%) scale(0.98);
-    }
-    
+    #att-send-btn:active { transform: translateX(-50%) scale(0.98); }
+
     /* STYLE DLA WYMAGANIA & KATA */
     .search-box { position: relative; margin-bottom: 16px; max-width: 600px; margin-left: auto; margin-right: auto; }
-    .search-input { width: 100%; padding: 12px 38px 12px 14px; border-radius: 10px; border: 1px solid var(--border); background-color: var(--card); color: var(--text); font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s ease; margin-bottom: 0; }
+    .search-input { width: 100%; padding: 12px 38px 12px 14px; border-radius: 6px; border: 1px solid var(--border); background-color: var(--card); color: var(--text); font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s ease; margin-bottom: 0; }
     .search-input:focus { border-color: var(--accent); }
     .search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--subtext); font-size: 16px; cursor: pointer; padding: 4px; display: none; }
 
-    .category-tabs { display: flex; gap: 8px; margin-bottom: 16px; background-color: rgba(128, 128, 128, 0.12); padding: 4px; border-radius: 10px; max-width: 600px; margin-left: auto; margin-right: auto; }
-    .category-tab { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background-color: transparent; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; text-align: center; opacity: 0.65; }
-    .category-tab.active { background-color: var(--card); opacity: 1; border-color: var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .category-tabs { display: flex; gap: 8px; margin-bottom: 16px; background-color: var(--border); padding: 4px; border-radius: 8px; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .category-tab { flex: 1; padding: 10px 12px; border-radius: 6px; border: 1px solid transparent; background-color: transparent; color: var(--text); font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.4px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; text-align: center; opacity: 0.7; }
+    .category-tab.active { background-color: var(--primary); color: #ffffff; opacity: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
     .category-tab:active { transform: scale(0.98); }
 
     .accordion-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 600px; margin: 0 auto; }
-    .accordion-item { background-color: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s ease; }
+    .accordion-item { background-color: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: border-color 0.2s ease; }
     .accordion-header { padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; transition: background-color 0.2s ease; }
     .accordion-header:hover { background-color: var(--soft-blue); }
     .accordion-header-title { display: flex; flex-direction: column; gap: 3px; flex: 1; text-align: left; }
@@ -215,75 +362,77 @@
 
     .accordion-toggle { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 14px; transition: transform 0.3s ease; flex-shrink: 0; }
     .accordion-item.open .accordion-toggle { transform: rotate(180deg); }
-    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background-color: rgba(128, 128, 128, 0.03); }
+    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background-color: var(--surface-tint); }
     .accordion-body { padding: 12px 16px 16px 16px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); }
 
     .requirement-section { display: flex; flex-direction: column; gap: 4px; }
-    .requirement-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
-    .requirement-text { font-size: 13px; line-height: 1.5; color: var(--text); opacity: 0.9; }
+    .requirement-label { font-family: var(--font-head); font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; }
+    .requirement-text { font-size: 13px; line-height: 1.5; color: var(--text); opacity: 0.92; }
 
-    .kata-link-chip { display: inline-flex; align-items: center; gap: 5px; background-color: var(--soft-blue); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 6px; margin-top: 4px; transition: transform 0.15s ease, background-color 0.2s ease; }
+    .kata-link-chip { display: inline-flex; align-items: center; gap: 5px; background-color: var(--soft-blue); color: var(--primary); border: 1px solid var(--primary); border-radius: 5px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-right: 6px; margin-top: 4px; transition: transform 0.15s ease, background-color 0.2s ease; }
+    body.dark .kata-link-chip { color: var(--accent); border-color: var(--accent); }
     .kata-link-chip:active { transform: scale(0.95); }
 
-    .badge-kiai { display: inline-block; background-color: rgba(255, 59, 48, 0.15); color: var(--red); border: 1px solid rgba(255, 59, 48, 0.35); font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin: 0 2px; }
-    .badge-ibuki { display: inline-block; background-color: var(--soft-blue); color: var(--accent); border: 1px solid rgba(0, 122, 255, 0.35); font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin: 0 2px; }
+    .badge-kiai { display: inline-block; background-color: var(--soft-red); color: var(--accent); border: 1px solid rgba(241, 77, 88, 0.4); font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin: 0 2px; }
+    .badge-ibuki { display: inline-block; background-color: var(--soft-blue); color: var(--primary); border: 1px solid var(--border); font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin: 0 2px; }
+    body.dark .badge-ibuki { color: var(--text); }
     .badge-slow { color: var(--orange); font-weight: 600; }
 
     .action-buttons-row { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-    .trainer-button { padding: 11px 14px; background-color: var(--accent); border: none; border-radius: 8px; color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s ease; display: block; width: 100%; }
+    .trainer-button { padding: 11px 14px; background-color: var(--accent); border: none; border-radius: 6px; color: #ffffff; font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.5px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s ease; display: block; width: 100%; }
     .trainer-button:active { transform: scale(0.98); }
 
-    .ai-button { padding: 10px 14px; background-color: var(--soft-blue); border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; transition: all 0.2s ease; display: block; }
+    .ai-button { padding: 10px 14px; background-color: var(--soft-blue); border: 1px solid var(--primary); border-radius: 6px; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; transition: all 0.2s ease; display: block; }
+    body.dark .ai-button { border-color: var(--accent); color: var(--accent); }
     .ai-button:active { transform: scale(0.98); }
 
     /* MODAL TRYBU LICZENIA KATA */
     #kata-trainer-overlay.open { display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .trainer-modal { background-color: var(--card); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 500px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+    .trainer-modal { background-color: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; width: 100%; max-width: 500px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
     .trainer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .trainer-title { font-size: 17px; font-weight: 800; color: var(--text); }
-    .trainer-close { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 16px; font-weight: 700; cursor: pointer; }
+    .trainer-title { font-size: 18px; font-weight: 700; color: var(--text); }
+    .trainer-close { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 6px; font-weight: 700; cursor: pointer; }
     .trainer-progress-bar { width: 100%; height: 6px; background-color: var(--bg); border-radius: 3px; overflow: hidden; }
     .trainer-progress-fill { height: 100%; background-color: var(--accent); width: 0%; transition: width 0.2s ease; }
-    .trainer-step-box { background-color: var(--bg); border-radius: 14px; padding: 22px 18px; min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; border: 1px solid var(--border); }
-    .trainer-count-badge { font-size: 12px; font-weight: 700; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px; }
-    .trainer-command { font-size: 28px; font-weight: 800; color: var(--orange); }
+    .trainer-step-box { background-color: var(--bg); border-radius: 8px; padding: 22px 18px; min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; border: 1px solid var(--border); }
+    .trainer-count-badge { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px; }
+    .trainer-command { font-family: var(--font-head); font-size: 30px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
     .trainer-movement { font-size: 15px; line-height: 1.55; color: var(--text); }
     .trainer-controls { display: flex; gap: 10px; }
-    .trainer-nav-btn { flex: 1; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background-color: var(--bg); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .trainer-nav-btn { flex: 1; padding: 14px; border-radius: 6px; border: 1px solid var(--border); background-color: var(--bg); color: var(--text); font-family: var(--font-head); text-transform: uppercase; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
     .trainer-nav-btn.primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
     .trainer-nav-btn:disabled { opacity: 0.35; cursor: default; }
     .empty-state { text-align: center; padding: 30px 16px; color: var(--subtext); font-size: 14px; }
-    
+
     @media (min-width: 768px) {
         .app-container {
             max-width: 1200px;
             border-left: 1px solid var(--border);
             border-right: 1px solid var(--border);
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            box-shadow: 0 0 24px rgba(39,46,64,0.08);
         }
- 
-        #members-list, 
-        #att-list, 
-        #tournaments-list, 
+
+        #members-list,
+        #att-list,
+        #tournaments-list,
         #exam-sessions-list,
         #tournament-competitors-list {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 15px;
         }
- 
-        #members-list .card, 
-        #tournaments-list .card, 
+
+        #members-list .card,
+        #tournaments-list .card,
         #exam-sessions-list .card {
-            margin-bottom: 0; 
+            margin-bottom: 0;
         }
- 
-        .nav-bar { padding: 15px 0; padding-bottom: 15px; }
-        .nav-item { font-size: 13px; }
-        .nav-icon { font-size: 26px; }
+
+        .nav-bar { padding: 12px 0; padding-bottom: 12px; }
+        .nav-item { font-size: 12px; }
+        .nav-icon { font-size: 24px; }
     }
-	
-	/* UCHWYT MODALA (PILL HANDLE - iOS STYLE) */
+
     .modal-content::before {
         content: "";
         display: block;
@@ -310,14 +459,14 @@
         pointer-events: none;
     }
     .toast {
-        background: var(--card);
-        color: var(--text);
+        background: var(--primary);
+        color: #ffffff;
         padding: 12px 16px;
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.24);
+        border: 1px solid rgba(255,255,255,0.12);
         border-left: 5px solid var(--accent);
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 600;
         display: flex;
         align-items: center;
@@ -336,237 +485,261 @@
         to { opacity: 0; transform: translateY(-10px) scale(0.95); }
     }
 
-    /* KAFELKI KATEGORII WPŁAT ("ZA CO?") */
+    /* KAFELKI KATEGORII WPĹAT ("ZA CO?") */
     .pay-cat-tile {
         background: var(--bg);
-        padding: 12px 10px;
-        border-radius: 10px;
+        padding: 11px 10px;
+        border-radius: 6px;
         border: 1.5px solid var(--border);
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
         cursor: pointer;
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 600;
         color: var(--subtext);
         transition: all 0.15s ease;
         user-select: none;
-        text-align: center;
     }
-    .pay-cat-tile input {
-        display: none; /* Ukrywa surowy kwadratowy checkbox */
-    }
+    .pay-cat-tile input { display: none; }
     .pay-cat-tile:has(input:checked) {
-        background: var(--soft-blue);
+        background: var(--soft-red);
         border-color: var(--accent);
         color: var(--accent);
-        box-shadow: 0 2px 6px rgba(0, 122, 255, 0.15);
-    }
-    .pay-cat-tile:active {
-        transform: scale(0.97);
+        font-weight: 700;
     }
 
-	/* ===== EGZAMINY ===== */
-.exam-hero { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
-.exam-hero-title { font-size: 20px; font-weight: 800; }
-.exam-hero-sub { font-size: 12px; color: var(--subtext); margin: 3px 0 14px 0; }
-.exam-import-btn { background: linear-gradient(135deg, #ff9500, #ff6a00); margin-top: 0; box-shadow: 0 4px 12px rgba(255,149,0,0.3); }
-.exam-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--subtext); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
-.exam-or::before, .exam-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    /* NOWOCZESNY KREATOR EGZAMINU */
+    .exam-hero { border-left: 4px solid var(--accent); }
+    .exam-import-btn { background: linear-gradient(135deg, #f14d58, #272e40); margin-top: 0; box-shadow: 0 4px 12px rgba(241,77,88,0.28); }
+    .exam-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--subtext); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+    .exam-or::before, .exam-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
-/* Podgląd listy pobranej z Excela (excel-like, mobile-friendly) */
-.exam-preview { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); padding: 12px; }
-.exam-preview-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-.exam-preview-title { font-weight: 800; font-size: 15px; }
-.exam-preview-meta { font-size: 12px; color: var(--subtext); margin-top: 2px; }
-.exam-preview-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--card); }
-.exam-preview-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 96px; gap: 8px; align-items: center; padding: 10px 10px; border-top: 1px solid var(--border); font-size: 14px; }
-.exam-preview-row:first-child { border-top: none; }
-.exam-preview-row-head { background: var(--bg); font-size: 10px; font-weight: 800; color: var(--subtext); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; }
-.exam-preview-row:nth-child(even):not(.exam-preview-row-head) { background: #fafafa; }
-[data-theme="dark"] .exam-preview-row:nth-child(even):not(.exam-preview-row-head) { background: #252528; }
-.exam-preview-cell { min-width: 0; }
-.exam-preview-lp { color: var(--subtext); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.exam-preview-name { font-weight: 600; line-height: 1.3; word-break: break-word; }
-.exam-preview-rank { text-align: right; }
-.exam-rank-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; background: var(--soft-blue); color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
-.exam-preview-empty { padding: 16px; text-align: center; color: var(--subtext); font-size: 13px; }
-.tour-preview-row { grid-template-columns: 34px minmax(0, 1fr) 70px 72px; }
-.tour-preview-lp { text-align: center; }
-.tour-preview-year { color: var(--subtext); font-weight: 700; font-variant-numeric: tabular-nums; }
-.tour-preview-weight { text-align: right; color: var(--subtext); font-weight: 700; }
+    .exam-preview { margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 12px; }
+    .exam-preview-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .exam-preview-title { font-weight: 700; font-size: 16px; }
+    .exam-preview-meta { font-size: 12px; color: var(--subtext); margin-top: 2px; }
+    .exam-preview-table { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--card); }
+    .exam-preview-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 96px; gap: 8px; align-items: center; padding: 10px 10px; border-top: 1px solid var(--border); font-size: 14px; }
+    .exam-preview-row:first-child { border-top: none; }
+    .exam-preview-row-head { background: var(--primary); font-family: var(--font-head); font-size: 11px; font-weight: 700; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; }
+    .exam-preview-row:nth-child(even):not(.exam-preview-row-head) { background: var(--row-even); }
+    body.dark .exam-preview-row:nth-child(even):not(.exam-preview-row-head) { background: var(--row-even); }
+    .exam-preview-cell { min-width: 0; }
+    .exam-preview-lp { color: var(--subtext); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+    .exam-preview-name { font-weight: 600; line-height: 1.3; word-break: break-word; }
+    .exam-preview-rank { text-align: right; }
+    .exam-rank-pill { display: inline-block; padding: 4px 8px; border-radius: 4px; background: var(--soft-red); color: var(--accent); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .exam-preview-empty { padding: 16px; text-align: center; color: var(--subtext); font-size: 13px; }
+    .tour-preview-row { grid-template-columns: 34px minmax(0, 1fr) 70px 72px; }
+    .tour-preview-lp { text-align: center; }
+    .tour-preview-year { color: var(--subtext); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .tour-preview-weight { text-align: right; color: var(--subtext); font-weight: 700; }
 
-/* Czytelne listy zgłoszeń (excel-like na telefonie) */
-.data-hero { margin-bottom: 12px; padding: 14px; border-left: 4px solid #ff9500; }
-.data-hero-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
-.data-hero-sub { font-size: 11.5px; color: var(--subtext); margin-bottom: 10px; }
-.data-group { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
-.data-group-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 11px 12px; background: var(--bg); cursor: pointer; }
-.data-group-title { font-weight: 800; font-size: 14px; }
-.data-group-meta { font-size: 11px; color: var(--subtext); font-weight: 600; margin-top: 2px; }
-.data-group-arrow { color: var(--subtext); font-size: 12px; }
-.data-group-body { padding: 8px; }
-.data-group-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.data-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    table.data-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    table.data-table th, table.data-table td { padding: 10px 10px; border: 1px solid #3a3a3a; text-align: left; font-size: 13px; vertical-align: middle; }
-    table.data-table thead th { background: rgba(201,162,39,0.12); color: #f0d77a; font-weight: 700; }
-    table.data-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
-    table.data-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+    /* LISTY ZGĹOSZEĹ & TABELE */
+    .data-hero { margin-bottom: 12px; padding: 14px; border-left: 4px solid var(--accent); }
+    .data-hero-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .data-hero-sub { font-size: 11.5px; color: var(--subtext); margin-bottom: 10px; }
+    .data-group { margin-bottom: 12px; border: 1px solid var(--table-border); border-radius: 8px; overflow: hidden; background: var(--card); }
+    .data-group-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 11px 12px; background: var(--group-head-bg); color: var(--text); cursor: pointer; }
+    .data-group-title { font-weight: 700; font-size: 15px; }
+    .data-group-meta { font-size: 11px; color: var(--subtext); font-weight: 600; margin-top: 2px; }
+    .data-group-arrow { color: var(--accent); font-size: 12px; }
+    .data-group-body { padding: 8px; background: var(--group-body-bg); }
+    .data-group-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 
-    /* Wiersze list (zamówienia/zgłoszenia) - dark mode friendly */
-    .data-row { background: #1a1a1a; color: var(--text); border-bottom: 1px solid #2f2f2f; }
-    .data-row:nth-child(even) { background: #202020; }
-    .data-row:hover { background: #262626; }
-    .data-row-head { background: #2a2412 !important; color: #f0d77a; font-weight: 700; }
-    .data-group { background: transparent; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
-    .data-group-head { background: #1f1f1f; color: var(--text); }
-    .data-group-body { background: #161616; }
-    .data-cell { color: var(--text); }
-    .data-name { color: var(--text); }
-    .data-detail, .data-group-meta { color: var(--subtext); }
-    .mini-btn { background: #2a2a2a; color: var(--text); border: 1px solid #444; }
-    .mini-btn:hover { background: #333; }
-    .status-pill { border: 1px solid rgba(255,255,255,0.08); }
-    .section-box { border: 1px solid var(--border); background: rgba(255,255,255,0.02); border-radius: 12px; padding: 14px; margin-top: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
-    #debts-inline-list, #att-history-inline-list, #pay-history-inline-list { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: rgba(0,0,0,0.12); }
-.data-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 9px; border-top: 1px solid var(--border); font-size: 13px; }
-.data-row:first-child { border-top: none; }
-.data-row-head { background: var(--bg); font-size: 10px; font-weight: 800; color: var(--subtext); text-transform: uppercase; padding: 7px 9px; letter-spacing: 0.4px; }
-.data-row:nth-child(even):not(.data-row-head) { background: #fafafa; }
-[data-theme="dark"] .data-row:nth-child(even):not(.data-row-head) { background: #252528; }
-.data-row.done-row { opacity: 0.65; }
-.data-cell { min-width: 0; }
-.data-lp { color: var(--subtext); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.data-name { font-weight: 700; line-height: 1.35; word-break: break-word; }
-.data-detail { font-size: 11.5px; color: var(--subtext); margin-top: 3px; line-height: 1.4; }
-.data-right { text-align: right; flex-shrink: 0; }
-.data-detail-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-.data-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.data-note { font-size: 11px; color: var(--subtext); }
-.data-group[open] .data-group-arrow { transform: rotate(90deg); }
-.hub-sticky-save { position: sticky; bottom: 10px; z-index: 4; margin-top: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
-.cfg-section { margin-bottom: 10px; }
-.cfg-section > summary { list-style: none; cursor: pointer; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cfg-section > summary::-webkit-details-marker { display: none; }
-.cfg-section > summary:hover { border-color: var(--accent); }
-.cfg-section-body { padding: 10px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; }
-.cfg-product { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
-.cfg-product > summary { cursor: pointer; padding: 10px; list-style: none; font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cfg-product > summary::-webkit-details-marker { display: none; }
-.cfg-product-body { padding: 10px; border-top: 1px dashed var(--border); }
-.cfg-section[open] .cfg-section-arrow, .cfg-product[open] .cfg-product-arrow { transform: rotate(90deg); }
-.cfg-section-arrow, .cfg-product-arrow { display: inline-block; transition: transform 0.15s ease; color: var(--subtext); }
-.cfg-summary-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.cfg-summary-meta { font-size: 10.5px; color: var(--subtext); font-weight: 600; }
-.cfg-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
-.cfg-pill-on { background: var(--soft-green); color: var(--green); }
-.cfg-pill-off { background: var(--soft-red); color: var(--red); }
+    .data-table { border: 1px solid var(--table-border); border-radius: 8px; overflow: hidden; }
+    table.data-table { width: 100%; border-collapse: collapse; background: var(--table-bg); color: var(--text); border: 1px solid var(--table-border); border-radius: 8px; overflow: hidden; }
+    table.data-table th, table.data-table td { padding: 10px 10px; border: 1px solid var(--table-border); text-align: left; font-size: 13px; vertical-align: middle; color: var(--text); }
+    table.data-table thead th { background: var(--table-head-bg); color: var(--table-head-text); font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; border-bottom: 2px solid var(--accent); }
+    table.data-table tbody tr:nth-child(even) { background: var(--row-even); }
+    table.data-table tbody tr:hover { background: var(--row-hover); }
 
-.exam-session-card { cursor: pointer; padding: 16px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.exam-session-card:active { transform: scale(0.985); }
-.exam-session-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.exam-session-name { font-weight: 800; font-size: 16px; line-height: 1.25; }
-.exam-session-meta { font-size: 12px; color: var(--subtext); margin-top: 3px; }
-.exam-del-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--red); font-size: 15px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.exam-progress { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; display: flex; margin-top: 14px; }
-.exam-progress span { height: 100%; transition: width 0.3s ease; }
-.seg-pass { background: var(--green); }
-.seg-fail { background: var(--red); }
-.seg-absent { background: var(--orange); }
-.exam-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.exam-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
-.badge-wait { background: var(--soft-blue); color: var(--accent); }
-.badge-pass { background: var(--soft-green); color: var(--green); }
-.badge-fail { background: var(--soft-red); color: var(--red); }
-.badge-absent { background: var(--soft-amber); color: var(--orange); }
+    .data-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 9px; border-top: 1px solid var(--table-border); font-size: 13px; background: var(--row-bg); color: var(--text); }
+    .data-row:first-child { border-top: none; }
+    .data-row:nth-child(even):not(.data-row-head) { background: var(--row-even); }
+    .data-row:hover { background: var(--row-hover); }
+    .data-row-head { background: var(--row-head-bg); color: var(--row-head-text); font-family: var(--font-head); font-weight: 700; font-size: 11px; text-transform: uppercase; padding: 7px 9px; letter-spacing: 0.5px; border-bottom: 2px solid var(--accent); }
+    .data-cell { min-width: 0; color: var(--text); }
+    .data-lp { color: var(--subtext); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+    .data-name { font-weight: 700; line-height: 1.35; word-break: break-word; color: var(--text); }
+    .data-detail { font-size: 11.5px; color: var(--subtext); margin-top: 3px; line-height: 1.4; }
+    .data-right { text-align: right; flex-shrink: 0; }
+    .data-detail-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .data-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .data-note { font-size: 11px; color: var(--subtext); }
+    .data-group[open] .data-group-arrow { transform: rotate(90deg); }
 
-.exam-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
-.exam-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-.exam-stat { background: var(--bg); border-radius: 12px; padding: 10px 4px; text-align: center; border: 1px solid var(--border); }
-.exam-stat b { display: block; font-size: 20px; line-height: 1.1; }
-.exam-stat span { font-size: 9px; text-transform: uppercase; color: var(--subtext); letter-spacing: 0.4px; }
+    .section-box { border: 1px solid var(--table-border); background: var(--card); border-radius: 8px; padding: 14px; margin-top: 12px; box-shadow: 0 4px 14px rgba(39,46,64,0.06); }
+    #debts-inline-list, #att-history-inline-list, #pay-history-inline-list { border: 1px solid var(--table-border); border-radius: 8px; padding: 10px; background: var(--surface-tint); }
 
-.exam-cand { background: var(--card); border: 1px solid var(--border); border-left: 5px solid #c6c6c8; border-radius: 14px; padding: 12px; margin-bottom: 10px; transition: border-color 0.3s ease, opacity 0.3s ease; }
-.exam-cand.st-PASS { border-left-color: var(--green); }
-.exam-cand.st-FAILED { border-left-color: var(--red); }
-.exam-cand.st-ABSENT { border-left-color: var(--orange); opacity: 0.8; }
-.exam-cand-top { display: flex; align-items: center; gap: 12px; }
-.exam-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--soft-blue); color: var(--accent); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.exam-cand-name { font-weight: 700; font-size: 15px; }
-.exam-rank-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; flex-wrap: wrap; font-size: 12px; color: var(--subtext); }
-.rank-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 11px; font-weight: 700; color: var(--text); }
-.rank-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25); }
-.exam-target-select { font-size: 12px; padding: 4px 6px; font-weight: 700; margin: 0; width: auto; max-width: 150px; border-radius: 8px; }
-.exam-actions { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 12px; }
-.exam-act { padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1.5px solid; background: transparent; transition: transform 0.1s; }
-.exam-act:active { transform: scale(0.96); }
-.exam-act.pass { background: var(--green); border-color: var(--green); color: #fff; }
-.exam-act.fail { border-color: var(--red); color: var(--red); }
-.exam-act.absent { border-color: #8e8e93; color: #8e8e93; }
-.exam-result { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 13px; font-weight: 700; }
-.exam-undo { background: none; border: 1px solid var(--border); color: var(--subtext); border-radius: 8px; padding: 4px 10px; font-size: 11px; cursor: pointer; }
+    .hub-sticky-save { position: sticky; bottom: 10px; z-index: 4; margin-top: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+    .cfg-section { margin-bottom: 10px; }
+    .cfg-section > summary { list-style: none; cursor: pointer; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cfg-section > summary::-webkit-details-marker { display: none; }
+    .cfg-section > summary:hover { border-color: var(--accent); }
+    .cfg-section-body { padding: 10px; border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; }
+    .cfg-product { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+    .cfg-product > summary { cursor: pointer; padding: 10px; list-style: none; font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cfg-product > summary::-webkit-details-marker { display: none; }
+    .cfg-product-body { padding: 10px; border-top: 1px dashed var(--border); }
+    .cfg-section[open] .cfg-section-arrow, .cfg-product[open] .cfg-product-arrow { transform: rotate(90deg); }
 
-/* ===== ZGŁOSZENIA Z SHODAN HUB & STEROWANIE ===== */
-.nav-item { position: relative; }
-.nav-badge {
-    position: absolute; top: 2px; right: 6px; min-width: 17px; height: 17px; padding: 0 5px;
-    border-radius: 999px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
-    display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(255,59,48,0.4);
-}
-.env-banner {
-    display: none; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 7px 14px; background: var(--soft-amber); color: var(--orange);
-    border-bottom: 1px solid rgba(255,149,0,0.35); font-size: 12px; font-weight: 700; flex-shrink: 0;
-}
-.env-banner.visible { display: flex; }
-.env-banner button {
-    background: var(--card); color: var(--orange); border: 1px solid rgba(255,149,0,0.45);
-    border-radius: 8px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
-}
-.mini-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
-}
-.mini-btn:active { transform: scale(0.96); }
-.mini-btn-danger { color: var(--red); border-color: rgba(255,59,48,0.35); background: var(--soft-red); }
-.status-pill {
-    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
-    font-size: 11px; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--subtext); white-space: nowrap;
-}
-.status-pill.ok { background: var(--soft-green); border-color: transparent; color: var(--green); }
-.status-pill.warn { background: var(--soft-amber); border-color: transparent; color: var(--orange); }
-.status-pill.err { background: var(--soft-red); border-color: transparent; color: var(--red); }
-.sub-card {
-    background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
-    border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-.sub-card.done { border-left-color: var(--green); opacity: 0.74; }
-.sub-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.sub-tag {
-    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
-    padding: 3px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-}
-.sub-tag.warn { background: var(--soft-amber); border-color: transparent; color: var(--orange); }
-.sub-tag.danger { background: var(--soft-red); border-color: transparent; color: var(--red); }
-.sub-tag.ok { background: var(--soft-green); border-color: transparent; color: var(--green); }
-.sub-actions {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px;
-    border-top: 1px dashed var(--border); align-items: center; justify-content: space-between;
-}
-.cfg-form-box {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px;
-}
-.cfg-form-head {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; font-size: 14px; gap: 8px;
-}
-.cfg-toggle-label {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
-}
-.cfg-toggle-label input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .exam-cand { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 8px; padding: 12px; margin-bottom: 10px; transition: border-color 0.3s ease, opacity 0.3s ease; }
+    .exam-cand.is-pass { border-left-color: var(--green); }
+    .exam-cand.is-absent { border-left-color: #8e8e93; opacity: 0.72; }
+    .exam-cand-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .exam-cand-name { font-size: 16px; font-weight: 700; line-height: 1.25; }
+    .exam-cand-sub { font-size: 12px; color: var(--subtext); margin-top: 3px; }
+    .exam-cand-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .exam-act { padding: 10px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: var(--font-head); text-transform: uppercase; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .exam-act:active { transform: scale(0.97); }
+    .exam-act.pass { background: var(--green); border-color: var(--green); color: #fff; }
+    .exam-act.absent { border-color: #8e8e93; color: #8e8e93; }
+    .exam-cand.is-absent .exam-act.absent { background: #8e8e93; color: #fff; }
 
+    .nav-item { position: relative; }
+    .nav-badge {
+        position: absolute; top: 2px; right: calc(50% - 22px);
+        min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+        border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+        display: none; align-items: center; justify-content: center; line-height: 1;
+    }
+    .nav-badge.show { display: inline-flex; }
+    .env-banner {
+        background: var(--soft-amber); border-bottom: 1px solid rgba(230,119,0,0.35);
+        color: var(--orange); font-size: 11px; font-weight: 700; padding: 6px 12px;
+        display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .env-banner button {
+        background: var(--card); color: var(--orange); border: 1px solid rgba(230,119,0,0.45);
+        border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        padding: 6px 10px; border-radius: 6px; border: 1px solid var(--mini-btn-border);
+        background: var(--mini-btn-bg); color: var(--text); font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.3px; font-size: 12px; font-weight: 700; cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .mini-btn:hover { background: var(--mini-btn-hover); }
+    .mini-btn:active { transform: scale(0.96); }
+    .mini-btn-danger { color: var(--red); border-color: rgba(224,49,49,0.35); background: var(--soft-red); }
+    .status-pill {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 4px;
+        font-size: 11px; font-weight: 700; background: var(--bg); border: 1px solid var(--table-border); color: var(--subtext); white-space: nowrap;
+    }
+    .status-pill.ok { background: var(--soft-green); border-color: rgba(30,158,90,0.35); color: var(--ok-text); }
+    .status-pill.wait { background: var(--soft-amber); border-color: rgba(230,119,0,0.35); color: var(--warn-text); }
+    .sub-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .sub-card.done { opacity: 0.72; border-left: 4px solid var(--green); }
+    .sub-card.pending { border-left: 4px solid var(--accent); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .kpi-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .kpi-value { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--primary); }
+    body.dark .kpi-value { color: #ffffff; }
+    .kpi-label { font-size: 11px; color: var(--subtext); margin-top: 2px; }
+
+    /* ==================== KLASYCZNY STYL (PRZEŁĄCZALNY 1 KLIKNIĘCIEM) ==================== */
+    body.theme-classic {
+        --primary: #007aff;
+        --bg: #f2f2f7;
+        --card: #ffffff;
+        --text: #000000;
+        --subtext: #666666;
+        --accent: #007aff;
+        --accent-hover: #0062cc;
+        --nav: #ffffff;
+        --border: #c6c6c8;
+        --green: #34c759;
+        --red: #ff3b30;
+        --orange: #ff9500;
+        --soft-blue: #e6f2ff;
+        --soft-red: #ffeceb;
+        --soft-green: #e6f4ea;
+        --soft-amber: #fff8e1;
+        --table-bg: #ffffff;
+        --table-border: #d1d1d6;
+        --table-head-bg: #e6ebf2;
+        --table-head-text: #1b2a3a;
+        --row-bg: #ffffff;
+        --row-even: #f7f8fa;
+        --row-hover: #eef3f9;
+        --row-head-bg: #e6ebf2;
+        --row-head-text: #364656;
+        --group-head-bg: #f0f3f7;
+        --group-body-bg: #ffffff;
+        --mini-btn-bg: #ffffff;
+        --mini-btn-hover: #e6ebf2;
+        --mini-btn-border: #c6c6c8;
+        --surface-tint: #f5f7fa;
+        --danger-text: #b42318;
+        --warn-text: #9a5b00;
+        --ok-text: #1e8e3e;
+        --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-head: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body.theme-classic.dark {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #ffffff;
+        --subtext: #98989f;
+        --accent: #0a84ff;
+        --accent-hover: #3399ff;
+        --nav: #1c1c1e;
+        --border: #38383a;
+        --soft-blue: rgba(10, 132, 255, 0.18);
+        --soft-red: rgba(255, 59, 48, 0.18);
+        --soft-green: rgba(52, 199, 89, 0.18);
+        --soft-amber: rgba(255, 149, 0, 0.18);
+        --table-bg: #1c1c1e;
+        --table-border: #3a3a3a;
+        --table-head-bg: #2a2412;
+        --table-head-text: #f0d77a;
+        --row-bg: #1a1a1a;
+        --row-even: #202020;
+        --row-hover: #2a2a2d;
+        --row-head-bg: #2a2412;
+        --row-head-text: #f0d77a;
+        --group-head-bg: #1f1f1f;
+        --group-body-bg: #161616;
+        --mini-btn-bg: #2a2a2a;
+        --mini-btn-hover: #333333;
+        --mini-btn-border: #444444;
+        --surface-tint: rgba(255, 255, 255, 0.02);
+        --danger-text: #ffb3b3;
+        --warn-text: #ffd27a;
+        --ok-text: #5cb85c;
+    }
+    body.theme-classic h1, body.theme-classic h2, body.theme-classic h3, body.theme-classic h4,
+    body.theme-classic .exam-preview-title, body.theme-classic .data-hero-title,
+    body.theme-classic .data-group-title, body.theme-classic .trainer-title,
+    body.theme-classic .accordion-header-name, body.theme-classic .btn,
+    body.theme-classic .nav-item, body.theme-classic .trainer-button,
+    body.theme-classic .mini-btn, body.theme-classic table.data-table thead th,
+    body.theme-classic .data-row-head {
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    body.theme-classic .header {
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+        box-shadow: none;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    body.theme-classic .header .sync-status-text { color: var(--subtext); }
+    body.theme-classic .header button { color: inherit; }
+    body.theme-classic.dark .header { background: rgba(28, 28, 30, 0.85); color: #ffffff; }
+    body.theme-classic .card { border-radius: 12px; border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    body.theme-classic .btn { border-radius: 10px; font-weight: 600; }
+    body.theme-classic .chip { border-radius: 16px; background: var(--bg); font-weight: 400; }
+    body.theme-classic .chip.active { background: var(--accent); color: #ffffff; }
+    body.theme-classic .nav-item { border-top: none; font-size: 10px; }
+    body.theme-classic table.data-table thead th { border-bottom: 1px solid var(--table-border); }
+    body.theme-classic .modal-content { border-top: none; border-radius: 20px 20px 0 0; }
+    body.theme-classic .toast { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     </style>
 </head>
 <body>
@@ -599,7 +772,8 @@
             <span onclick="appLogout()" style="font-size:20px; cursor:pointer;" title="Wyloguj">🔒</span>
             <div id="conn-status" class="status-dot" onclick="openSettingsModal()" title="Status synchronizacji"></div>
             <span id="sync-status-text" class="sync-status-text" onclick="openSettingsModal()" title="Synchronizacja w tle"></span>
-            <span onclick="toggleTheme()" style="font-size:22px; cursor:pointer;">🌓</span>
+            <span onclick="toggleUiStyle()" style="font-size:20px; cursor:pointer;" title="Przełącz styl (Nowy / Klasyczny)">🎨</span>
+            <span onclick="toggleTheme()" style="font-size:22px; cursor:pointer;" title="Jasny / Ciemny motyw">🌓</span>
         </div>
     </div>
     <div id="test-env-banner" class="env-banner">
@@ -1093,6 +1267,10 @@
         <div class="card" style="border-left:4px solid var(--accent)">
             <h4 style="margin-top:0">✅ Ostatnia obecność</h4>
             <div id="prof-att">Ładowanie...</div>
+        </div>
+        <div class="card" style="border-left:4px solid var(--orange)">
+            <h4 style="margin:0 0 8px 0">🛡️ Zwolnienia i umorzenia składek</h4>
+            <div id="prof-exemptions" style="font-size:12px; color:var(--subtext);">Ładowanie...</div>
         </div>
     </div>
 </div>
@@ -1594,6 +1772,7 @@
         window._tournamentsCache = readJsonCache(SYNC_KEYS.tournaments, {});
         window._examsCache = readJsonCache(SYNC_KEYS.exams, {});
         debtsCache = readJsonCache(SYNC_KEYS.debts, debtsCache);
+        try { migrateAllAttendanceGroups(); } catch(e) { console.warn('Migracja grup obecności:', e); }
         updateSyncStatus();
     }
 
@@ -1877,13 +2056,18 @@
         const key = `${iso}||${groupName}`;
         let session = reportsCache.attendance.find(a => a.dateKey === iso && a.grupa === groupName);
         if (!session) {
-            session = { dateKey: iso, displayDate: display, grupa: groupName, licznik: 0, listaOsob: [], wpisy: [] };
+            session = { dateKey: iso, displayDate: display, data: display, date: iso, grupa: groupName, licznik: 0, listaOsob: [], wpisy: [], obecni: [] };
             reportsCache.attendance.unshift(session);
         }
+        if (!session.data) session.data = session.displayDate || session.dateKey;
+        if (!session.date) session.date = session.dateKey;
+        if (!Array.isArray(session.obecni)) session.obecni = Array.isArray(session.wpisy) ? session.wpisy : [];
         (payloadList || []).forEach(p => {
             if (!session.listaOsob.includes(p.imie)) {
                 session.listaOsob.push(p.imie);
-                session.wpisy.push({ id: `LOCAL-${Date.now()}`, memberId: '', imie: p.imie });
+                const wpis = { id: `LOCAL-${Date.now()}`, memberId: '', imie: p.imie };
+                session.wpisy.push(wpis);
+                session.obecni.push({ imie: p.imie });
                 session.licznik++;
             }
         });
@@ -1906,6 +2090,10 @@
                 uwagi: p.uwagi || '',
                 dateKey: dateKey,
                 displayDate: dateKey.split('-').reverse().join('.'),
+                data: dateKey.split('-').reverse().join('.'),
+                date: dateKey,
+                status: 'Opłacone',
+                tytul: (Array.isArray(p.kategorie) ? p.kategorie.join(', ') : String(p.kategorie || '')) + (p.zaMiesiac ? ` — ${monthKeyToLabel(p.zaMiesiac)}` : ''),
                 zaMiesiac: p.zaMiesiac || dateKey.substring(0, 7)
             });
         });
@@ -2092,6 +2280,247 @@
         const day = String(d.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
     }
+    // --- Normalizacja różnych kształtów wpisów w cache (zapis lokalny / dane z serwera) ---
+    const PL_MONTH_NAMES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+    const MONTHS_EN_TO_NUM = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+    function toIsoDate(d) {
+        const s = String(d || '').trim();
+        let m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
+        if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+        m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+        return '';
+    }
+    function getSessionDate(rec) {
+        return String((rec && (rec.data || rec.date || rec.dateKey || rec.displayDate)) || '').trim();
+    }
+    function getSessionNames(rec) {
+        if (!rec) return [];
+        const arr = Array.isArray(rec.obecni) ? rec.obecni : (Array.isArray(rec.listaOsob) ? rec.listaOsob : []);
+        return arr.map(p => String((p && (p.imie || p.name)) || p || '').trim()).filter(Boolean);
+    }
+    function getPaymentDate(pay) {
+        return String((pay && (pay.data || pay.date || pay.dataWplaty || pay.data_platnosci ||
+            pay.dataPlatnosci || pay.termin || pay.kiedy || pay.dateISO || pay.dateKey || pay.displayDate)) || '').trim();
+    }
+    function isPaymentPaid(pay) {
+        if (!pay) return false;
+        const st = String(pay.status || pay.state || pay.statusPlatnosci || '').toLowerCase().trim();
+        if (st) {
+            if (/nie\s*opłac|nieopłac|nie\s*zapłac|niezapłac|unpaid|pending|oczekuj|zaleg/i.test(st)) return false;
+            return /opłac|oplac|zapłac|zaplac|wpłac|wplac|paid|zrealiz|completed|\bok\b/i.test(st);
+        }
+        return !!(pay.imie || pay.name || pay.osoba || pay.kwota || pay.amount);
+    }
+    // Zwraca zbiór WSZYSTKICH miesięcy opłaconych jedną wpłatą (tytuł może wymieniać kilka miesięcy)
+    function getPaymentPaidMonthKeys(pay) {
+        const result = new Set();
+        if (!pay) return result;
+        const dateStr = getPaymentDate(pay);
+        const dateMk = getMonthKey(dateStr);
+        const defaultYear = dateMk ? parseInt(dateMk.slice(0, 4), 10) : new Date().getFullYear();
+        const explicit = [pay.zaMiesiac, pay.za_miesiac, pay.miesiac, pay.miesiace]
+            .flat().map(v => String(v ?? '').trim()).filter(Boolean);
+        explicit.forEach(v => {
+            const mk = normalizeMonthKey(v);
+            if (mk) result.add(mk);
+        });
+        const source = [pay.tytul, pay.title, pay.opis, pay.zaCo, pay.za_co, pay.tytulPlatnosci,
+            pay.kat, pay.kategorie, ...explicit]
+            .filter(Boolean).map(v => Array.isArray(v) ? v.join(', ') : String(v)).join(' ');
+        const firstYear = source.match(/20\d{2}/);
+        let currentYear = firstYear ? parseInt(firstYear[0], 10) : defaultYear;
+        const monthRegex = new RegExp(`(${PL_MONTH_NAMES.join('|')})|\\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b`, 'gi');
+        let m;
+        while ((m = monthRegex.exec(source)) !== null) {
+            const tail = source.slice(m.index + m[0].length, m.index + m[0].length + 12);
+            const ym = tail.match(/^\D*(20\d{2})/);
+            if (ym) currentYear = parseInt(ym[1], 10);
+            const idx = m[1]
+                ? PL_MONTH_NAMES.indexOf(m[1].toLowerCase())
+                : (parseInt(MONTHS_EN_TO_NUM[m[2][0].toUpperCase() + m[2].slice(1).toLowerCase()], 10) - 1);
+            if (idx >= 0) result.add(`${currentYear}-${String(idx + 1).padStart(2, '0')}`);
+        }
+        // Wpłata za składkę bez podania miesiąca — zalicza miesiąc daty wpłaty
+        if (result.size === 0 && dateMk && /składka|skladka/i.test(source)) result.add(dateMk);
+        return result;
+    }
+
+    // --- Przenoszenie starych obecności przy zmianie grupy ---
+    function moveMemberAttendanceInCache(name, targetGroup) {
+        if (!reportsCache || !Array.isArray(reportsCache.attendance) || !name) return 0;
+        const normG = g => String(g || '').trim().toLowerCase();
+        const targetG = normG(targetGroup);
+        const targetLabel = String(targetGroup || '');
+        const nk = normName(name);
+        const hasMember = rec => getSessionNames(rec).some(n => normName(n) === nk);
+        const removeMember = rec => {
+            if (Array.isArray(rec.obecni)) rec.obecni = rec.obecni.filter(p => normName((p && (p.imie || p.name)) || p) !== nk);
+            if (Array.isArray(rec.listaOsob)) rec.listaOsob = rec.listaOsob.filter(n => normName(n) !== nk);
+            if (Array.isArray(rec.wpisy)) rec.wpisy = rec.wpisy.filter(p => normName((p && (p.imie || p.name)) || p) !== nk);
+            if (typeof rec.licznik === 'number') rec.licznik = getSessionNames(rec).length;
+        };
+        const addMember = rec => {
+            if (!Array.isArray(rec.obecni)) rec.obecni = [];
+            if (!Array.isArray(rec.listaOsob)) rec.listaOsob = [];
+            if (!Array.isArray(rec.wpisy)) rec.wpisy = [];
+            if (!rec.obecni.some(p => normName((p && (p.imie || p.name)) || p) === nk)) rec.obecni.push({ imie: name });
+            if (!rec.listaOsob.some(n => normName(n) === nk)) rec.listaOsob.push(name);
+            if (!rec.wpisy.some(p => normName((p && (p.imie || p.name)) || p) === nk)) rec.wpisy.push({ imie: name });
+            rec.licznik = Math.max(rec.listaOsob.length, rec.obecni.length);
+        };
+
+        let moved = 0;
+        const keep = [];
+        const emptied = new Set();
+        reportsCache.attendance.forEach(rec => {
+            if (!hasMember(rec) || normG(rec.grupa) === targetG) { keep.push(rec); return; }
+            const iso = toIsoDate(getSessionDate(rec));
+            const others = getSessionNames(rec).filter(n => normName(n) !== nk);
+            const target = iso ? reportsCache.attendance.find(r =>
+                r !== rec && normG(r.grupa) === targetG && toIsoDate(getSessionDate(r)) === iso) : null;
+            if (target) {
+                addMember(target);
+                if (others.length) { removeMember(rec); keep.push(rec); if (!getSessionNames(rec).length) emptied.add(rec); }
+                moved++;
+                return;
+            }
+            if (others.length === 0) {
+                rec.grupa = targetLabel;
+                keep.push(rec);
+                moved++;
+            } else {
+                const clone = JSON.parse(JSON.stringify(rec));
+                clone.grupa = targetLabel;
+                clone.obecni = [{ imie: name }];
+                clone.listaOsob = [name];
+                clone.wpisy = [{ imie: name }];
+                clone.licznik = 1;
+                delete clone.id;
+                delete clone.key;
+                keep.push(clone);
+                removeMember(rec);
+                keep.push(rec);
+                if (!getSessionNames(rec).length) emptied.add(rec);
+                moved++;
+            }
+        });
+        reportsCache.attendance = keep.filter(r => !emptied.has(r) || getSessionNames(r).length > 0);
+        return moved;
+    }
+    function migrateAllAttendanceGroups() {
+        if (!reportsCache || !Array.isArray(reportsCache.attendance) || !Array.isArray(members)) return 0;
+        let total = 0;
+        members.forEach(m => {
+            const name = String(m.imie || m.name || '').trim();
+            if (name) total += moveMemberAttendanceInCache(name, m.grupa || '');
+        });
+        if (total) persistReportsCache(true);
+        return total;
+    }
+
+    // --- Wspólna obsługa stałych wyjątków i umorzeń miesięcznych ---
+    const PERMANENT_EXEMPTIONS = ['Nikola Zawadzka', 'Wiktor Habryń', 'Wiktor Słodkowski', 'Milena Szymczak', 'Marcin Kuśmierski'];
+    function getExemptionInfo(name, exemptionList) {
+        const nk = normName(name);
+        const sysPermanent = PERMANENT_EXEMPTIONS.map(normName).includes(nk);
+        const months = new Set();
+        const items = [];
+        let dbPermanent = false;
+        (exemptionList || []).forEach(ex => {
+            const exName = ex && (ex.imieNazwisko || ex.name || ex.imie || (typeof ex === 'string' ? ex : ''));
+            if (!exName || normName(exName) !== nk) return;
+            const rawMonth = String((ex && (ex.month || ex.miesiac)) || '').trim();
+            if (!rawMonth) {
+                dbPermanent = true;
+                items.push({ id: ex.id || '', month: '', reason: ex.reason || 'Stałe zwolnienie' });
+            } else {
+                const mk = normalizeMonthKey(rawMonth);
+                if (mk) {
+                    months.add(mk);
+                    items.push({ id: ex.id || '', month: mk, reason: ex.reason || 'Umorzenie miesiąca' });
+                }
+            }
+        });
+        return { sysPermanent, dbPermanent, permanent: sysPermanent || dbPermanent, months, items };
+    }
+
+    window.addMemberExemption = function(isPermanent = false) {
+        const name = currentProfileName;
+        if (!name) return;
+        let month = '';
+        if (!isPermanent) {
+            const inp = document.getElementById('prof-ex-month');
+            month = inp ? String(inp.value || '').trim() : '';
+            if (!month) return showToast('Wybierz miesiąc do umorzenia.', 'warning');
+        }
+        const mem = (members || []).find(m => normName(m.imie || m.name) === normName(name));
+        const reason = isPermanent ? 'Stałe zwolnienie ze składek' : 'Umorzenie miesiąca';
+        const tempId = makeOpId('EX');
+
+        if (!reportsCache || typeof reportsCache !== 'object') reportsCache = { attendance: [], payments: [], exemptions: [] };
+        if (!Array.isArray(reportsCache.exemptions)) reportsCache.exemptions = [];
+        const nk = normName(name);
+        const exists = reportsCache.exemptions.some(ex =>
+            normName(ex && (ex.imieNazwisko || ex.name || ex.imie)) === nk &&
+            String((ex && (ex.month || ex.miesiac)) || '').trim() === month
+        );
+        if (exists) return showToast('Taki wyjątek/umorzenie już istnieje.', 'info');
+
+        reportsCache.exemptions.push({
+            id: tempId,
+            imieNazwisko: name,
+            name: name,
+            memberId: (mem && mem.id) || '',
+            month: month,
+            reason: reason
+        });
+        persistReportsCache(true);
+
+        queueApiPost({
+            type: 'addExemption',
+            name: name,
+            memberId: (mem && mem.id) || '',
+            month: month,
+            reason: reason
+        }, {
+            prefix: 'EX',
+            label: isPermanent ? `Zwolnienie: ${name}` : `Umorzenie ${month}: ${name}`,
+            consolidateKey: `ex-add:${nk}:${month || 'perm'}`
+        });
+
+        showToast(isPermanent ? '✅ Zwolniono ze składek lokalnie.' : `✅ Umorzono ${month} lokalnie.`);
+        window.openProfile(name);
+        if (typeof window.fetchAndRenderDebts === 'function') window.fetchAndRenderDebts(false);
+    };
+
+    window.removeMemberExemption = function(id, month) {
+        const name = currentProfileName;
+        if (!name) return;
+        const nk = normName(name);
+        if (reportsCache && Array.isArray(reportsCache.exemptions)) {
+            reportsCache.exemptions = reportsCache.exemptions.filter(ex => {
+                if (id && ex.id && String(ex.id) === String(id)) return false;
+                const exNk = normName(ex && (ex.imieNazwisko || ex.name || ex.imie));
+                const exM = String((ex && (ex.month || ex.miesiac)) || '').trim();
+                return !(exNk === nk && exM === String(month || '').trim());
+            });
+            persistReportsCache(true);
+        }
+
+        const payload = (id && !String(id).startsWith('EX-'))
+            ? { type: 'deleteExemption', id: String(id), name, month: String(month || '') }
+            : { type: 'deleteExemption', name, month: String(month || '') };
+        queueApiPost(payload, {
+            prefix: 'EXDEL',
+            label: `Usuń zwolnienie: ${name}`,
+            consolidateKey: `ex-del:${nk}:${month || 'perm'}`
+        });
+
+        showToast('🗑️ Usunięto zwolnienie lokalnie.');
+        window.openProfile(name);
+        if (typeof window.fetchAndRenderDebts === 'function') window.fetchAndRenderDebts(false);
+    };
 
     // Wyliczanie wieku ucznia na podstawie daty urodzenia (np. "09-LIS-2001" lub "2012-05-10")
     function getMemberAge(urStr) {
@@ -2199,6 +2628,7 @@
                 } else {
                     members = nextMembers;
                     saveToCache();
+                    try { migrateAllAttendanceGroups(); } catch(e) { console.warn('Migracja grup obecności:', e); }
                 }
                 renderList();
                 console.log("✅ Pobrano z bazy: " + members.length);
@@ -2593,15 +3023,27 @@
     window.openProfile = async function(name) {
         currentProfileName = name;
         const modal = document.getElementById('modal-profile');
-        if (modal) modal.style.display = 'block';
-
+        
         const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val ?? ''; };
         const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
+        // Szybkie wyczyszczenie przed animacją, żeby zapobiec "mruganiu" starych danych
+        setText('prof-name', name);
+        setText('prof-rank', '');
+        setText('prof-year', '');
+        setText('prof-contact-who', '');
+        if (document.getElementById('prof-phone')) document.getElementById('prof-phone').textContent = '-';
+        if (document.getElementById('prof-email')) document.getElementById('prof-email').textContent = '-';
+        setHtml('prof-payments', '<div style="padding:8px;color:var(--subtext);">⏳ Ładuję profil…</div>');
+        setHtml('prof-att', '');
+        setHtml('prof-exemptions', '<span style="color:var(--subtext);">⏳ Ładuję…</span>');
+
+        if (modal) modal.style.display = 'flex';
+
         const renderProfile = () => {
             if (!reportsCache) {
-                setHtml('prof-payments', '<div style="color:#c9a227;">⏳ Brak danych w cache. Połącz z internetem i odśwież.</div>');
-                setHtml('prof-att', '<div style="color:#c9a227;">⏳ Brak danych w cache.</div>');
+                setHtml('prof-payments', '<div style="color:var(--warn-text);">⏳ Brak danych w cache. Połącz z internetem i odśwież.</div>');
+                setHtml('prof-att', '<div style="color:var(--warn-text);">⏳ Brak danych w cache.</div>');
                 return false;
             }
             const attendance = reportsCache.attendance || [];
@@ -2627,13 +3069,13 @@
                 groupSel.innerHTML = '<option value="">(brak)</option>' + groups.map(g => `<option value="${g.replace(/"/g,'&quot;')}" ${g===cur?'selected':''}>${g}</option>`).join('');
             }
 
-            const toIso = (d) => { const s=String(d||'').trim(); let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[1]}-${m[2]}-${m[3]}`:s; };
+            const nk = normName(name);
             let totalSessions = 0;
             let presentCount = 0;
             let lastSeen = '';
             attendance.forEach(session => {
-                const found = (session.obecni || []).find(p => (p.imie||p.name||'').toLowerCase().trim() === name.toLowerCase().trim());
-                const iso = toIso(session.data||session.date||'');
+                const found = getSessionNames(session).some(n => normName(n) === nk);
+                const iso = toIsoDate(getSessionDate(session));
                 if (found) { presentCount++; if (iso && iso > lastSeen) lastSeen = iso; }
             });
             const memberGroups = String(mem.grupa || '').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
@@ -2644,80 +3086,94 @@
             if (totalSessions === 0) totalSessions = presentCount;
             const attendancePct = totalSessions > 0 ? Math.round((presentCount/totalSessions)*100) : 0;
 
-            const myPayments = payments.filter(p => String(p.imie||p.name||'').toLowerCase().trim() === name.toLowerCase().trim());
-            myPayments.sort((a,b) => String(b.data||b.date||'').localeCompare(String(a.data||a.date||'')));
+            const myPayments = payments.filter(p => normName(p.imie||p.name) === nk);
+            myPayments.sort((a,b) => toIsoDate(getPaymentDate(b)).localeCompare(toIsoDate(getPaymentDate(a))));
 
             let memberStart = null;
             let memberActivity = new Set();
             attendance.forEach(session => {
-                const mKey = getMonthKey(session.data || session.date);
+                const mKey = getMonthKey(getSessionDate(session));
                 if (!mKey) return;
-                const found = (session.obecni || []).find(p => (p.imie||p.name||'').toLowerCase().trim() === name.toLowerCase().trim());
-                if (found) { if (!memberStart || mKey < memberStart) memberStart = mKey; memberActivity.add(mKey); }
+                if (getSessionNames(session).some(n => normName(n) === nk)) {
+                    if (!memberStart || mKey < memberStart) memberStart = mKey;
+                    memberActivity.add(mKey);
+                }
             });
             const paidSet = new Set();
             myPayments.forEach(pay => {
-                const st = String(pay.status||'').toLowerCase();
-                if(st !== 'opłacone' && st !== 'oplacone' && st !== 'paid') return;
-                let year = new Date().getFullYear();
-                const title = String(pay.tytul||pay.title||pay.za_co||pay.miesiac||'');
-                const ym = title.match(/20\d{2}/); if (ym) year = parseInt(ym[0]);
-                const miesiacePL = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
-                miesiacePL.forEach((mn, idx)=>{ if(title.toLowerCase().includes(mn)) paidSet.add(`${year}-${String(idx+1).padStart(2,'0')}`); });
+                if (!isPaymentPaid(pay)) return;
+                getPaymentPaidMonthKeys(pay).forEach(mk => paidSet.add(mk));
             });
-            const nk = normName(name);
-            const isExempt = exemptions.some(ex => normName(ex && (ex.imieNazwisko||ex.name||ex.imie)) === nk);
+            const exInfo = getExemptionInfo(name, exemptions);
+            const isExemptPermanent = exInfo.permanent;
+            const exemptMonths = exInfo.months;
             let missing = []; let debt = 0;
             const rate = getMonthlyRateForPerson(name, config);
-            if (!isExempt && memberStart) {
+            if (!isExemptPermanent && memberStart) {
                 let cur = memberStart; const todayKey = getMonthKey(new Date().toISOString());
                 while (cur <= todayKey) {
-                    if (memberActivity.has(cur) && !paidSet.has(cur)) { missing.push(formatMonthPL(cur)); debt += rate; }
+                    if (memberActivity.has(cur) && !paidSet.has(cur) && !exemptMonths.has(cur)) { missing.push(formatMonthPL(cur)); debt += rate; }
                     cur = nextMonth(cur);
                 }
             }
+
+            const exItemsHtml = exInfo.items.map(it => {
+                const label = it.month ? formatMonthPL(it.month) : 'Stałe zwolnienie (z arkusza)';
+                return `<span style="display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; background:var(--soft-amber); border:1px solid var(--orange); color:var(--warn-text); font-size:11px; font-weight:700;">${label} <button type="button" onclick="removeMemberExemption('${escapeAttr(it.id)}','${escapeAttr(it.month)}')" style="border:none; background:none; color:var(--danger-text); cursor:pointer; font-weight:800; padding:0 2px; font-size:13px;" title="Usuń">×</button></span>`;
+            }).join('');
+            const curYm = getLocalTodayDateString().slice(0, 7);
+            const exHtml = `
+                ${exInfo.sysPermanent ? `<div style="color:var(--ok-text); font-weight:700; margin-bottom:8px;">✅ Stały wyjątek systemowy</div>` : ''}
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:${exItemsHtml ? '10px' : '0'};">${exItemsHtml || (!exInfo.sysPermanent ? '<span style="color:var(--subtext);">Brak wpisanych umorzeń.</span>' : '')}</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+                    <input type="month" id="prof-ex-month" value="${curYm}" style="width:auto; flex:1; min-width:130px; margin:0; padding:7px 9px; font-size:12px;">
+                    <button type="button" class="mini-btn" onclick="addMemberExemption(false)">Umórz miesiąc</button>
+                    ${!exInfo.permanent ? `<button type="button" class="mini-btn" onclick="addMemberExemption(true)">Zwolnij na stałe</button>` : ''}
+                </div>`;
+            setHtml('prof-exemptions', exHtml);
 
             const lastLabel = lastSeen ? (function(iso){ const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${m[3]}.${m[2]}.${m[1]}`:iso; })(lastSeen) : '-';
             const attHtml = `
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-bottom:10px;">
                     <div class="kpi-card"><div class="kpi-value">${presentCount} / ${totalSessions}</div><div class="kpi-label">Obecności / max</div></div>
-                    <div class="kpi-card"><div class="kpi-value" style="color:${attendancePct>=70?'#5cb85c':(attendancePct>=40?'#d4a017':'#ff6b6b')}">${attendancePct}%</div><div class="kpi-label">Frekwencja</div></div>
+                    <div class="kpi-card"><div class="kpi-value" style="color:${attendancePct>=70?'var(--ok-text)':(attendancePct>=40?'var(--warn-text)':'var(--danger-text)')}">${attendancePct}%</div><div class="kpi-label">Frekwencja</div></div>
                     <div class="kpi-card"><div class="kpi-value">${lastLabel}</div><div class="kpi-label">Ostatni trening</div></div>
                 </div>
-                <div style="font-size:13px; color:${debt>0?'#ff8888':'#5cb85c'}; font-weight:700;">${isExempt ? '✅ Zwolniony(a) ze składek na stałe' : (debt>0 ? `⚠️ Zaległość: ${debt} zł (${missing.join(', ')})` : 'Brak zaległości 🎉')}</div>
+                <div style="font-size:13px; color:${debt>0?'var(--danger-text)':'var(--ok-text)'}; font-weight:700;">${isExemptPermanent ? '✅ Zwolniony(a) ze składek na stałe' : (debt>0 ? `⚠️ Zaległość: ${debt} zł (${missing.join(', ')})` : 'Brak zaległości 🎉')}</div>
             `;
             setHtml('prof-att', attHtml);
 
             if (myPayments.length) {
                 setHtml('prof-payments', `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>
-                    ${myPayments.slice(0,20).map(p=>{ const st=String(p.status||'').toLowerCase(); const c=(st==='opłacone'||st==='oplacone')?'#5cb85c':'#d4a017'; return `<tr><td>${p.data||p.date||''}</td><td>${p.tytul||p.title||p.za_co||p.miesiac||''}</td><td>${(p.kwota??p.amount??'')!==''? (p.kwota??p.amount)+' zł':''}</td><td style="color:${c};font-weight:700;">${p.status||''}</td></tr>`; }).join('')}
+                    ${myPayments.slice(0,20).map(p=>{ const c=isPaymentPaid(p)?'var(--ok-text)':'var(--warn-text)'; return `<tr><td>${getPaymentDate(p)}</td><td>${p.tytul||p.title||p.za_co||p.miesiac||''}</td><td>${(p.kwota??p.amount??'')!==''? (p.kwota??p.amount)+' zł':''}</td><td style="color:${c};font-weight:700;">${p.status||''}</td></tr>`; }).join('')}
                 </tbody></table></div>`);
             } else {
-                setHtml('prof-payments', '<div style="color:#888;">Brak wpłat w bazie.</div>');
+                setHtml('prof-payments', '<div style="color:var(--subtext);">Brak wpłat w bazie.</div>');
             }
             return true;
         };
 
-        try {
-            if (!reportsCache) { const cached = readJsonCache(SYNC_KEYS.reports, null); if (cached) reportsCache = cached; }
-            const had = !!reportsCache;
-            if (had) { renderProfile(); }
-            else { setHtml('prof-payments','<div style="padding:8px;color:#8aa0b6;">⏳ Ładuję profil…</div>'); setHtml('prof-att',''); }
-
-            if (navigator.onLine) {
-                if (had) {
-                    ensureReportsCache(true, true).then(() => { try { renderProfile(); } catch(e){} }).catch(()=>{});
-                } else {
-                    await ensureReportsCache(false, true);
-                    renderProfile();
+        setTimeout(async () => {
+            try {
+                if (!reportsCache) { const cached = readJsonCache(SYNC_KEYS.reports, null); if (cached) reportsCache = cached; }
+                const had = !!reportsCache;
+                if (had) { renderProfile(); }
+                
+                if (navigator.onLine) {
+                    if (had) {
+                        ensureReportsCache(true, true).then(() => { try { renderProfile(); } catch(e){} }).catch(()=>{});
+                    } else {
+                        await ensureReportsCache(false, true);
+                        renderProfile();
+                    }
+                } else if (!had) {
+                    setHtml('prof-payments','<div style="padding:8px;color:var(--warn-text);">📴 Brak danych profilu w cache. Połącz z internetem i odśwież.</div>');
                 }
-            } else if (!had) {
-                setHtml('prof-payments','<div style="padding:8px;color:#c9a227;">📴 Brak danych profilu w cache. Połącz z internetem i odśwież.</div>');
+            } catch(e) {
+                console.error(e);
+                if (!reportsCache) setHtml('prof-payments', '<div style="color:var(--danger-text);padding:8px;">Błąd profilu: '+e.message+'</div>');
             }
-        } catch(e) {
-            console.error(e);
-            if (!reportsCache) setHtml('prof-payments', '<div style="color:#ff8888;padding:8px;">Błąd profilu: '+e.message+'</div>');
-        }
+        }, 50); // krótkie opóźnienie, żeby animacja modala zdążyła popłynąć w 60fps
     }
 
     window.saveGroupChange = function() {
@@ -2725,10 +3181,20 @@
         if(!confirm(`Zmienić grupę ${currentProfileName} na ${newGroup}?`)) return;
  
         const m = members.find(x => x.imie === currentProfileName);
-        if(m) m.grupa = (newGroup === "BRAK" ? "" : newGroup);
+        const oldGroup = m ? (m.grupa || '') : '';
+        const targetGroup = (newGroup === "BRAK" ? "" : newGroup);
+        if(m) m.grupa = targetGroup;
         localStorage.setItem('sh_members', JSON.stringify(members));
+
+        // Przenieś wszystkie stare obecności tej osoby do nowej grupy (bez duplikatów)
+        let movedSessions = 0;
+        try {
+            if (!reportsCache) reportsCache = readJsonCache(SYNC_KEYS.reports, null);
+            movedSessions = moveMemberAttendanceInCache(currentProfileName, targetGroup);
+            if (movedSessions) persistReportsCache(true);
+        } catch(e) { console.warn('Przenoszenie obecności po zmianie grupy:', e); }
         
-        queueApiPost({type:'updateGroup', imie: currentProfileName, newGroup}, {
+        queueApiPost({type:'updateGroup', imie: currentProfileName, newGroup, oldGroup, moveAttendance: true}, {
             prefix: 'MEM',
             label: `Grupa: ${currentProfileName}`,
             consolidateKey: `group:${currentProfileName}`
@@ -2736,7 +3202,13 @@
         
         renderMembers();
         renderGroupFilters();
-        showToast('✅ Grupa zmieniona lokalnie!');
+        if (movedSessions && typeof window.fetchAndRenderInlineAttendance === 'function') window.fetchAndRenderInlineAttendance(false);
+        if (movedSessions && typeof window.fetchAndRenderDebts === 'function') window.fetchAndRenderDebts(false);
+        const profileModal = document.getElementById('modal-profile');
+        if (movedSessions && profileModal && profileModal.style.display === 'flex') window.openProfile(currentProfileName);
+        showToast(movedSessions
+            ? `✅ Grupa zmieniona — przeniesiono ${movedSessions} zapisów obecności!`
+            : '✅ Grupa zmieniona lokalnie!');
     }
  
     // --- 3. OBECNOŚĆ + LICZNIK + ODRABIANIE ---
@@ -2879,7 +3351,11 @@
                 await waitForOutbox();
                 if (navigator.onLine) await flushOutbox(true);
                 const fresh = await apiGet('getReports');
-                if (fresh) { reportsCache = fresh; persistReportsCache(true); }
+                if (fresh) {
+                    reportsCache = fresh;
+                    try { migrateAllAttendanceGroups(); } catch(e) { console.warn('Migracja grup obecności:', e); }
+                    persistReportsCache(true);
+                }
             } catch(e) {
                 syncMeta.lastError = String((e && e.message) || e || 'Błąd pobierania raportów');
                 console.warn('ensureReportsCache (tło):', syncMeta.lastError);
@@ -2976,7 +3452,7 @@
                         <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Max (grupa)</div>
                     </div>
                     <div style="background:var(--bg); border-radius:8px; padding:10px; text-align:center; border:1px solid var(--border);">
-                        <div style="font-size:22px; font-weight:bold; color:${pct>=70?'#5cb85c':(pct>=40?'#d4a017':'#ff6b6b')};">${pct}%</div>
+                        <div style="font-size:22px; font-weight:bold; color:${pct>=70?'var(--ok-text)':(pct>=40?'var(--warn-text)':'var(--danger-text)')};">${pct}%</div>
                         <div style="font-size:10px; color:var(--subtext); text-transform:uppercase;">Frekwencja</div>
                     </div>
                 </div>
@@ -2992,11 +3468,17 @@
     };
 
 
+    let transactionQueue = [];
+
     window.toggleMonthSelect = function() {
         const cat = document.getElementById('cat-skladka');
         const cont = document.getElementById('month-select-container');
         if (!cat || !cont) return;
         cont.style.display = cat.checked ? 'block' : 'none';
+        if (cat.checked) {
+            const sel = document.getElementById('pay-for-month');
+            if (sel && sel.options.length === 0 && typeof populatePayMonths === 'function') populatePayMonths();
+        }
     }
  
     window.showSuggestions = function(val) {
@@ -3221,65 +3703,77 @@
         const renderFrom = (cache, exemptionList) => {
             const attendance = cache && cache.attendance ? cache.attendance : [];
             const payments = cache && cache.payments ? cache.payments : [];
-            const exemptionSet = new Set(['nikola zawadzka']); // stały wyjątek
-            (exemptionList || []).forEach(ex => { const nk = normName(ex && (ex.imieNazwisko || ex.name || ex.imie)); if (nk) exemptionSet.add(nk); });
+            const exemptionSet = new Set(PERMANENT_EXEMPTIONS.map(normName)); // stałe wyjątki
+            const exemptMonths = {}; // normName -> Set(monthKey)
+            (exemptionList || []).forEach(ex => {
+                const nk = normName(ex && (ex.imieNazwisko || ex.name || ex.imie || (typeof ex === 'string' ? ex : '')));
+                if (!nk) return;
+                const month = String(ex && (ex.month || ex.miesiac || '')).trim();
+                if (!month) {
+                    exemptionSet.add(nk); // pusty miesiąc = zwolniony na stałe
+                } else {
+                    const mk = normalizeMonthKey(month);
+                    if (mk) {
+                        if (!exemptMonths[nk]) exemptMonths[nk] = new Set();
+                        exemptMonths[nk].add(mk);
+                    }
+                }
+            });
 
             if (attendance.length === 0) {
                 container.innerHTML = '<div style="padding:20px; text-align:center;">Brak danych o obecności (offline lub brak cache). Odśwież, gdy będzie internet.</div>';
                 return;
             }
 
+            const displayNames = {};
+            (members || []).forEach(m => {
+                const nm = String(m.imie || m.name || '').trim();
+                if (nm) displayNames[normName(nm)] = nm;
+            });
             let memberStartDates = {};
             let memberActivity = {};
-            let memberPresenceCount = {}; // name -> monthKey -> count
+            let memberPresenceCount = {}; // normName -> monthKey -> count
             attendance.forEach(session => {
-                const mKey = getMonthKey(session.data || session.date);
+                const mKey = getMonthKey(getSessionDate(session));
                 if (!mKey) return;
-                (session.obecni || []).forEach(p => {
-                    const name = (p.imie || p.name || '').trim();
-                    if (!name) return;
-                    if (!memberActivity[name]) memberActivity[name] = new Set();
-                    memberActivity[name].add(mKey);
-                    if (!memberStartDates[name] || mKey < memberStartDates[name]) memberStartDates[name] = mKey;
-                    if (!memberPresenceCount[name]) memberPresenceCount[name] = {};
-                    memberPresenceCount[name][mKey] = (memberPresenceCount[name][mKey] || 0) + 1;
+                getSessionNames(session).forEach(name => {
+                    const nk = normName(name);
+                    if (!nk) return;
+                    if (!displayNames[nk]) displayNames[nk] = name;
+                    if (!memberActivity[nk]) memberActivity[nk] = new Set();
+                    memberActivity[nk].add(mKey);
+                    if (!memberStartDates[nk] || mKey < memberStartDates[nk]) memberStartDates[nk] = mKey;
+                    if (!memberPresenceCount[nk]) memberPresenceCount[nk] = {};
+                    memberPresenceCount[nk][mKey] = (memberPresenceCount[nk][mKey] || 0) + 1;
                 });
             });
 
             let paidMap = {};
             payments.forEach(pay => {
-                const st = String(pay.status||pay.state||'').toLowerCase();
-                if(st !== 'opłacone' && st !== 'oplacone' && st !== 'paid') return;
-                const name = (pay.imie || pay.name || pay.osoba || '').trim();
-                if (!name) return;
-                let year = new Date().getFullYear();
-                const title = String(pay.tytul || pay.title || pay.opis || pay.miesiac || pay.za_co || '');
-                const yearMatch = title.match(/20\d{2}/);
-                if(yearMatch) year = parseInt(yearMatch[0]);
-                const miesiacePL = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
-                miesiacePL.forEach((mName, index) => {
-                    if (title.toLowerCase().includes(mName)) {
-                        const mKey = `${year}-${String(index + 1).padStart(2, '0')}`;
-                        if (!paidMap[name]) paidMap[name] = new Set();
-                        paidMap[name].add(mKey);
-                    }
+                if (!isPaymentPaid(pay)) return;
+                const nk = normName(pay.imie || pay.name || pay.osoba);
+                if (!nk) return;
+                getPaymentPaidMonthKeys(pay).forEach(mKey => {
+                    if (!paidMap[nk]) paidMap[nk] = new Set();
+                    paidMap[nk].add(mKey);
                 });
             });
 
             const todayKey = getMonthKey(new Date().toISOString());
             let debtors = [];
 
-            for (const [name, startMonth] of Object.entries(memberStartDates)) {
-                const nk = normName(name);
-                if (nk && exemptionSet.has(nk)) continue;
+            for (const [nk, startMonth] of Object.entries(memberStartDates)) {
+                if (exemptionSet.has(nk)) continue;
+                const name = displayNames[nk] || nk;
                 let currentM = startMonth;
                 let missingDetails = [];
                 let guard = 0;
                 while (currentM <= todayKey && guard < 240) {
-                    const wasActive = memberActivity[name] && memberActivity[name].has(currentM);
-                    const hasPaid = paidMap[name] && paidMap[name].has(currentM);
-                    if (wasActive && !hasPaid) {
-                        const cnt = (memberPresenceCount[name] && memberPresenceCount[name][currentM]) ? memberPresenceCount[name][currentM] : 0;
+                    const wasActive = memberActivity[nk] && memberActivity[nk].has(currentM);
+                    const hasPaid = paidMap[nk] && paidMap[nk].has(currentM);
+                    const isExemptMonth = exemptMonths[nk] && exemptMonths[nk].has(currentM);
+                    if (wasActive && !hasPaid && !isExemptMonth) {
+                        const cnt = (memberPresenceCount[nk] && memberPresenceCount[nk][currentM]) ? memberPresenceCount[nk][currentM] : 0;
                         missingDetails.push({ month: currentM, label: formatMonthPL(currentM), count: cnt });
                     }
                     currentM = nextMonth(currentM);
@@ -3305,8 +3799,8 @@
 
             let html = `
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-                    <div style="font-size:12px; color:var(--subtext);">Zaległości = miesiące z obecnością bez opłaconej składki (bez kwot). Stały wyjątek: Nikola Zawadzka.</div>
-                    <div style="font-size:12px; color:#ff8888; font-weight:700;">Zalegających: ${debtors.length}</div>
+                    <div style="font-size:12px; color:var(--subtext);">Zaległości = miesiące z obecnością bez opłaconej składki (bez kwot). Stałe wyjątki: N. Zawadzka, W. Habryń, W. Słodkowski, M. Szymczak, M. Kuśmierski.</div>
+                    <div style="font-size:12px; color:var(--danger-text); font-weight:700;">Zalegających: ${debtors.length}</div>
                 </div>
                 <div style="overflow:auto;">
                 <table class="data-table">
@@ -3323,9 +3817,9 @@
             debtors.forEach(d => {
                 const avatar = d.photo
                     ? `<img src="${d.photo}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #555;">`
-                    : `<div style="width:28px;height:28px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:12px;">🥋</div>`;
+                    : `<div style="width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;">🥋</div>`;
                 const monthsHtml = d.missingDetails.map(md => {
-                    return `<span style="display:inline-block; margin:2px 4px 2px 0; padding:4px 8px; border-radius:999px; background:rgba(255,107,107,0.12); border:1px solid rgba(255,107,107,0.35); color:#ffb3b3; font-size:11px; white-space:nowrap;">${md.label} <span style="color:#ffd27a;font-weight:700;">(${md.count} tr.)</span></span>`;
+                    return `<span style="display:inline-block; margin:2px 4px 2px 0; padding:4px 8px; border-radius:999px; background:var(--danger-soft); border:1px solid var(--red); color:var(--danger-text); font-size:11px; white-space:nowrap;">${md.label} <span style="color:var(--warn-text);font-weight:700;">(${md.count} tr.)</span></span>`;
                 }).join('');
                 html += `
                     <tr>
@@ -3336,7 +3830,7 @@
                             </div>
                         </td>
                         <td>${monthsHtml}</td>
-                        <td style="font-weight:800; color:#ff8888; text-align:center;">${d.missingCount}</td>
+                        <td style="font-weight:800; color:var(--danger-text); text-align:center;">${d.missingCount}</td>
                         <td><button class="btn btn-sm" style="width:auto;margin:0;font-size:11px;padding:5px 10px;" onclick="openProfile(decodeURIComponent('${encodeURIComponent(d.name)}'))">Profil</button></td>
                     </tr>`;
             });
@@ -3361,18 +3855,18 @@
 
             const had = !!reportsCache;
             if (had) { renderFrom(reportsCache, exemptionList); }
-            else { container.innerHTML = '<div style="padding:16px; color:#8aa0b6;">⏳ Liczę zaległości…</div>'; }
+            else { container.innerHTML = '<div style="padding:16px; color:var(--subtext);">⏳ Liczę zaległości…</div>'; }
 
             if (navigator.onLine) {
                 await ensureReportsCache(forceRefresh || !reportsCache, true);
                 if (reportsCache && Array.isArray(reportsCache.exemptions) && reportsCache.exemptions.length) exemptionList = reportsCache.exemptions;
                 renderFrom(reportsCache || {attendance:[],payments:[],feeConfig:{kwotaMiesiac:100,ulgoweStawki:{}}}, exemptionList);
             } else if (!had) {
-                container.innerHTML = '<div style="padding:16px; color:#c9a227;">📴 Offline — brak danych do policzenia zaległości.</div>';
+                container.innerHTML = '<div style="padding:16px; color:var(--warn-text);">📴 Offline — brak danych do policzenia zaległości.</div>';
             }
         } catch(e) {
             console.error(e);
-            container.innerHTML = '<div style="color:#ff8888; padding:20px;">❌ Błąd obliczania: ' + e.message + '</div>';
+            container.innerHTML = '<div style="color:var(--danger-text); padding:20px;">❌ Błąd obliczania: ' + e.message + '</div>';
         }
     };
 
@@ -3382,9 +3876,19 @@
         const str = String(raw).trim();
         const isoMatch = str.match(/^(\d{4})-(\d{2})/);
         if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}`;
-        const jsDateMatch = str.match(/([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
-        if (jsDateMatch && MONTHS_EN_TO_NUM[jsDateMatch[1]]) {
-            return `${jsDateMatch[3]}-${MONTHS_EN_TO_NUM[jsDateMatch[1]]}`;
+        const shortDate = str.match(/^(\d{1,2})[.\/-](\d{4})$/);
+        if (shortDate) return `${shortDate[2]}-${shortDate[1].padStart(2, '0')}`;
+        const jsDateMatch = str.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})?\s*,?\s*(20\d{2})\b/i);
+        if (jsDateMatch) {
+            const mon = jsDateMatch[1][0].toUpperCase() + jsDateMatch[1].slice(1).toLowerCase();
+            if (MONTHS_EN_TO_NUM[mon]) return `${jsDateMatch[3]}-${MONTHS_EN_TO_NUM[mon]}`;
+        }
+        const plMonth = str.toLowerCase().match(/(styczeń|luty|marzec|kwiecień|maj|czerwiec|lipiec|sierpień|wrzesień|październik|listopad|grudzień)/);
+        if (plMonth) {
+            const idx = PL_MONTH_NAMES.indexOf(plMonth[1]);
+            const yearMatch = str.match(/20\d{2}/);
+            const year = yearMatch ? yearMatch[0] : String(new Date().getFullYear());
+            return `${year}-${String(idx + 1).padStart(2,'0')}`;
         }
         const d = new Date(str);
         if (!isNaN(d.getTime())) {
@@ -3427,11 +3931,14 @@
         await ensureReportsCache();
         const attendance = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
         const payments = (reportsCache && reportsCache.payments) ? reportsCache.payments : [];
+        const exemptions = (reportsCache && reportsCache.exemptions) ? reportsCache.exemptions : [];
 
+        const nk = normName(name);
+        const exInfo = getExemptionInfo(name, exemptions);
         const attendedMonths = new Set();
         attendance.forEach(a => {
-            if ((a.listaOsob || []).includes(name)) {
-                const mk = normalizeMonthKey(a.dateKey);
+            if (getSessionNames(a).some(n => normName(n) === nk)) {
+                const mk = getMonthKey(getSessionDate(a));
                 if (mk) attendedMonths.add(mk);
             }
         });
@@ -3442,10 +3949,9 @@
         }
 
         const paidMonths = new Set();
-        payments.filter(p => p.imie === name).forEach(p => {
-            const isSkladka = (p.kat || '').includes('Składka');
-            const mk = normalizeMonthKey(p.zaMiesiac || p.dateKey);
-            if (isSkladka && mk) paidMonths.add(mk);
+        payments.filter(p => normName(p.imie || p.name || p.osoba) === nk && isPaymentPaid(p)).forEach(p => {
+            const isSkladka = /składka|skladka/i.test(String(p.kat || p.kategorie || p.tytul || p.title || p.opis || p.zaMiesiac || ''));
+            if (isSkladka) getPaymentPaidMonthKeys(p).forEach(mk => paidMonths.add(mk));
         });
 
         const sortedMonths = Array.from(attendedMonths).sort().reverse();
@@ -3453,17 +3959,20 @@
         let dueCount = 0;
         const rowsHtml = sortedMonths.map(monthKey => {
             const isPaid = paidMonths.has(monthKey);
-            if (!isPaid) dueCount++;
+            const isExempt = exInfo.permanent || exInfo.months.has(monthKey);
+            if (!isPaid && !isExempt) dueCount++;
             const label = monthKeyToLabel(monthKey);
             return `
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
                     <span style="font-size:14px; font-weight:600;">${label}</span>
                     ${isPaid
-                        ? `<span style="color:var(--green); font-weight:bold; font-size:12px;">✅ OPŁACONE</span>`
-                        : `<div style="display:flex; align-items:center; gap:8px;">
-                             <span style="color:var(--red); font-weight:bold; font-size:12px;">❌ ZALEGŁOŚĆ</span>
-                             <button class="btn btn-green" style="width:auto; margin:0; padding:4px 8px; font-size:11px;" onclick="quickPayDebt('${escapeAttr(name)}', '${escapeAttr(monthKey)}')">💰 Opłać</button>
-                           </div>`
+                        ? `<span style="color:var(--ok-text); font-weight:bold; font-size:12px;">✅ OPŁACONE</span>`
+                        : (isExempt
+                            ? `<span style="color:var(--ok-text); font-weight:bold; font-size:12px;">🛡️ ZWOLNIONY / UMORZONE</span>`
+                            : `<div style="display:flex; align-items:center; gap:8px;">
+                                 <span style="color:var(--danger-text); font-weight:bold; font-size:12px;">❌ ZALEGŁOŚĆ</span>
+                                 <button class="btn btn-green" style="width:auto; margin:0; padding:4px 8px; font-size:11px;" onclick="quickPayDebt('${escapeAttr(name)}', '${escapeAttr(monthKey)}')">💰 Opłać</button>
+                               </div>`)
                     }
                 </div>
             `;
@@ -3473,8 +3982,8 @@
             <div class="card" style="border-left:4px solid ${dueCount > 0 ? 'var(--red)' : 'var(--green)'}; margin-top:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <h4 style="margin:0">👤 ${name}</h4>
-                    <span style="font-size:12px; font-weight:bold; color:${dueCount > 0 ? 'var(--red)' : 'var(--green)'};">
-                        ${dueCount > 0 ? dueCount + ' zaległ. ❌' : 'Wszystko opłacone ✅'}
+                    <span style="font-size:12px; font-weight:bold; color:${dueCount > 0 ? 'var(--danger-text)' : 'var(--ok-text)'};">
+                        ${exInfo.permanent ? 'Zwolniony na stałe 🛡️' : (dueCount > 0 ? dueCount + ' zaległ. ❌' : 'Wszystko opłacone ✅')}
                     </span>
                 </div>
                 <div style="font-size:11px; color:var(--subtext); margin-bottom:8px;">
@@ -3541,7 +4050,40 @@
         }).join('');
     }
 
+    function populatePayMonths() {
+        const sel = document.getElementById('pay-for-month');
+        if (!sel) return;
+        const now = new Date();
+        const months = [];
+        // 6 miesięcy wstecz i 2 do przodu
+        for (let offset = -6; offset <= 2; offset++) {
+            const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            months.push({ key, label: monthKeyToLabel(key) });
+        }
+        const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const prevValue = sel.value;
+        sel.innerHTML = '<option value="">-- wybierz miesiąc --</option>' + months.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+        // Zachowaj poprzedni wybór, jeśli nadal istnieje; inaczej ustaw bieżący miesiąc
+        if (prevValue && sel.querySelector('option[value="' + prevValue + '"]')) {
+            sel.value = prevValue;
+        } else {
+            sel.value = currentKey;
+        }
+    }
+
+    function initPaymentsForm() {
+        const dateEl = document.getElementById('pay-date');
+        if (dateEl && !dateEl.value) {
+            dateEl.value = (typeof getLocalTodayDateString === 'function')
+                ? getLocalTodayDateString()
+                : new Date().toISOString().slice(0, 10);
+        }
+        populatePayMonths();
+        if (typeof toggleMonthSelect === 'function') toggleMonthSelect();
+    }
     function initAppListeners() {
+        initPaymentsForm();
         if (window._tournamentsCache && Object.keys(window._tournamentsCache).length) renderTournamentsList(window._tournamentsCache);
         onValue(ref(db, 'tournaments'), (snap) => {
             const data = snap.val() || {};
@@ -3822,7 +4364,7 @@
         const payload = importedTournamentPreview.slice();
         importedTournamentPreview = [];
         const container = document.getElementById('tour-import-preview') || document.getElementById('tournament-import-preview');
-        if (container) container.innerHTML = '<div style="color:#5cb85c; padding:10px;">✅ Przyjęto do zapisu.</div>';
+        if (container) container.innerHTML = '<div style="color:var(--ok-text); padding:10px;">✅ Przyjęto do zapisu.</div>';
 
         try {
             const newRef = push(ref(db, 'tournaments'), { name: sessionName });
@@ -3962,7 +4504,7 @@
         const payload = importedExamPreview.slice();
         importedExamPreview = [];
         const container = document.getElementById('exam-import-preview');
-        if (container) container.innerHTML = '<div style="color:#5cb85c; padding:10px;">✅ Przyjęto do zapisu.</div>';
+        if (container) container.innerHTML = '<div style="color:var(--ok-text); padding:10px;">✅ Przyjęto do zapisu.</div>';
 
         try {
             const newRef = push(ref(db, 'exams'), { name: sessionName });
@@ -4293,7 +4835,7 @@
         if (ordersCache.length) { try { renderOrdersList(ordersCache); } catch(e){} }
         else { if (container) container.innerHTML = '<div class="loader">Ładowanie zamówień...</div>'; }
         if (!navigator.onLine) {
-            if (!ordersCache.length && container) container.innerHTML = '<div style="padding:16px;color:#c9a227;">📴 Offline — brak zamówień w cache.</div>';
+            if (!ordersCache.length && container) container.innerHTML = '<div style="padding:16px;color:var(--warn-text);">📴 Offline — brak zamówień w cache.</div>';
             return;
         }
         // odśwież w tle, bez blokującego loadera
@@ -4306,7 +4848,7 @@
             renderOrdersList(ordersCache);
         } catch (e) {
             console.warn('fetchOrders:', e.message || e);
-            if (!ordersCache.length && container) container.innerHTML = '<div style="color:#ff8888; padding:20px;">Błąd: ' + e.message + '</div>';
+            if (!ordersCache.length && container) container.innerHTML = '<div style="color:var(--danger-text); padding:20px;">Błąd: ' + e.message + '</div>';
         }
     }
 
@@ -4829,6 +5371,7 @@
             if (!submissionsCache && typeof window.fetchSubmissions === 'function') window.fetchSubmissions();
             else if (typeof window.renderSubmissionsView === 'function') window.renderSubmissionsView();
         }
+        if (id === 'platnosci') initPaymentsForm();
         if (id === 'kata') renderKata();
         if (id === 'requirements') renderRequirements();
     };
@@ -4838,6 +5381,15 @@
         localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
     };
     if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+
+    window.toggleUiStyle = function() {
+        const isClassic = document.body.classList.toggle('theme-classic');
+        localStorage.setItem('sh_ui_style', isClassic ? 'classic' : 'modern');
+        if (typeof showToast === 'function') {
+            showToast(isClassic ? '🎨 Przełączono na styl klasyczny' : '🎨 Przełączono na styl sportowy (nowy)');
+        }
+    };
+    if (localStorage.getItem('sh_ui_style') === 'classic') document.body.classList.add('theme-classic');
 
     // Nieblokujący wskaźnik pracy w tle (bez pełnoekranowego ekranu "Przetwarzanie...")
     let _bgBusy = 0;
@@ -5035,40 +5587,38 @@
                 window.nav('obecnosc', btn || null);
             }
             const dateInput = document.getElementById('att-date');
-            if (dateInput && rec.data) {
-                // rec.data może być DD.MM.YYYY
-                const m = String(rec.data).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-                if (m) dateInput.value = `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
-                else dateInput.value = rec.data;
+            if (dateInput) {
+                const iso = toIsoDate(rec.data);
+                if (iso) dateInput.value = iso;
             }
             // ustaw grupę (UI używa chipów/filtra, nie selecta)
             if (rec.grupa) {
                 if (typeof window.filterAtt === 'function') {
-                    // spróbuj znaleźć chip grupy
                     const chips = Array.from(document.querySelectorAll('#att-group-filters .chip'));
                     const match = chips.find(c => (c.textContent||'').trim().toLowerCase().startsWith(String(rec.grupa).trim().toLowerCase()));
                     window.filterAtt(rec.grupa, match || null);
                 }
             }
-            // zaznacz obecnych po wyrenderowaniu listy
+            // odtwórz zaznaczenie obecnych w stan attSelection i odśwież listę
             setTimeout(() => {
                 try {
-                    const present = new Set((rec.obecni||[]).map(p => String((p && (p.imie||p.name)) || p || '').toLowerCase().trim()));
-                    document.querySelectorAll('#att-list input[type=checkbox][data-name]').forEach(cb => {
-                        const nm = String(cb.dataset.name||'').toLowerCase().trim();
-                        cb.checked = present.has(nm);
+                    const present = new Set(getSessionNames(rec));
+                    attSelection = {};
+                    attCurrentList.forEach(m => { if (present.has(m.imie)) attSelection[m.imie] = true; });
+                    present.forEach(nm => {
+                        if (!attCurrentList.some(m => m.imie === nm)) {
+                            const mo = (members || []).find(m => m.imie === nm);
+                            if (mo) attCurrentList.push(mo);
+                            attSelection[nm] = true;
+                        }
                     });
-                    // fallback: stare checkboxy bez data-name
-                    if (present.size && !document.querySelector('#att-list input[type=checkbox][data-name]')) {
-                        document.querySelectorAll('#att-list input[type=checkbox]').forEach(cb => {
-                            const label = cb.closest('label');
-                            const nm = String((label?.textContent)||cb.value||'').toLowerCase().trim();
-                            if (present.has(nm)) cb.checked = true;
-                        });
-                    }
-                    if (typeof window.updateAttCount === 'function') window.updateAttCount();
+                    ['att-list', 'att-guest-box', 'att-send-btn'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.classList.remove('hidden');
+                    });
+                    renderAttCurrentList();
                 } catch(e) { console.warn(e); }
-            }, 500);
+            }, 250);
             showToast('✏️ Wczytano obecność do edycji.', 'info');
         } catch(e) { console.error(e); showToast('Błąd odczytu wpisu.', 'error'); }
     };
@@ -5079,9 +5629,11 @@
             queueApiPost({ type:'deleteAttendance', data: rec.data, grupa: rec.grupa }, { prefix:'ATTDEL', label:`Usuń obecność ${rec.data}`, consolidateKey:`attdel:${rec.data}:${rec.grupa}` });
             // usuń lokalnie z cache
             if (reportsCache && Array.isArray(reportsCache.attendance)) {
-                const normD = (d)=>{ const m=String(d||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:String(d||''); };
-                const rd = normD(rec.data);
-                reportsCache.attendance = reportsCache.attendance.filter(a => !(normD(a.data||a.date)===rd && String(a.grupa||'')===String(rec.grupa||'')));
+                const rd = toIsoDate(rec.data);
+                if (rd) {
+                    reportsCache.attendance = reportsCache.attendance.filter(a =>
+                        !(toIsoDate(getSessionDate(a)) === rd && String(a.grupa||'') === String(rec.grupa||'')));
+                }
                 persistReportsCache(true);
             }
             showToast('🗑️ Usunięto lokalnie — wyśle się automatycznie.', 'info');
@@ -5092,8 +5644,9 @@
         const container = document.getElementById('att-history-inline-list') || document.getElementById('inline-attendance-container');
         const render = () => {
             if (!container) return;
+            try { migrateAllAttendanceGroups(); } catch(e) {}
             const data = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
-            if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak danych obecności.</div>'; return; }
+            if (!data.length) { container.innerHTML = '<div style="color:var(--subtext); padding:10px;">Brak danych obecności.</div>'; return; }
 
             const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
             const toIso = (d) => {
@@ -5155,7 +5708,7 @@
             const activeGroups = selected.length ? groupOrder.filter(g => selected.includes(g)) : groupOrder;
 
             const filters = `
-                <div style="margin-bottom:12px; padding:10px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,0.02);">
+                <div style="margin-bottom:12px; padding:10px; border:1px solid var(--table-border); border-radius:10px; background:var(--surface-tint);">
                     <div style="display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
                         <div style="font-weight:700; color:var(--text);">Filtr grup (możesz wybrać kilka)</div>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -5166,7 +5719,7 @@
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         ${groupOrder.map(ng => {
                             const checked = !selected.length || selected.includes(ng);
-                            return `<label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--subtext); cursor:pointer; padding:4px 6px; border-radius:6px; background:#1f1f1f; border:1px solid #333;">
+                            return `<label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text); cursor:pointer; padding:4px 6px; border-radius:6px; background:var(--card); border:1px solid var(--table-border);">
                                 <input type="checkbox" class="att-group-filter" data-group="${ng}" ${checked ? 'checked' : ''} style="width:14px;height:14px; margin:0; accent-color:var(--accent);">
                                 <span>${groupLabel[ng] || ng}</span>
                             </label>`;
@@ -5192,9 +5745,9 @@
                             <tbody>
                                 ${people.length ? people.map(p => {
                                     const pct = maxT ? Math.round((p.present / maxT) * 100) : 0;
-                                    const color = pct >= 70 ? '#5cb85c' : (pct >= 40 ? '#d4a017' : '#ff6b6b');
+                                    const color = pct >= 70 ? 'var(--ok-text)' : (pct >= 40 ? 'var(--warn-text)' : 'var(--danger-text)');
                                     return `<tr><td>${p.name}</td><td style="font-weight:700;">${p.present} / ${maxT}</td><td style="font-weight:700; color:${color};">${pct}%</td><td>${p.lastLabel || '-'}</td></tr>`;
-                                }).join('') : `<tr><td colspan="4" style="color:#888;">Brak osób w grupie.</td></tr>`}
+                                }).join('') : `<tr><td colspan="4" style="color:var(--subtext);">Brak osób w grupie.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -5244,228 +5797,14 @@
         };
 
         if (reportsCache) { try { render(); } catch(e){} }
-        else if (container) container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie obecności…</div>';
-        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
+        else if (container) container.innerHTML = '<div style="padding:10px;color:var(--subtext);">Ładowanie obecności…</div>';
+        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:var(--warn-text);">📴 Offline — brak cache.</div>'; return; }
         try {
             await ensureReportsCache(forceRefresh || !reportsCache, true);
             render();
         } catch(e) {
             console.warn('inline attendance:', e);
-            if (!reportsCache && container) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
-        }
-    };
-
-    window.openAttendanceFromInline = function(encoded) {
-        try {
-            const rec = JSON.parse(decodeURIComponent(encoded));
-            // przełącz na zakładkę obecności i wczytaj dane
-            if (typeof window.nav === 'function') {
-                const btn = document.querySelector(".nav-item[onclick*=\"'obecnosc'\"]");
-                window.nav('obecnosc', btn || null);
-            }
-            const dateInput = document.getElementById('att-date');
-            if (dateInput && rec.data) {
-                // rec.data może być DD.MM.YYYY
-                const m = String(rec.data).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-                if (m) dateInput.value = `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
-                else dateInput.value = rec.data;
-            }
-            // ustaw grupę (UI używa chipów/filtra, nie selecta)
-            if (rec.grupa) {
-                if (typeof window.filterAtt === 'function') {
-                    // spróbuj znaleźć chip grupy
-                    const chips = Array.from(document.querySelectorAll('#att-group-filters .chip'));
-                    const match = chips.find(c => (c.textContent||'').trim().toLowerCase().startsWith(String(rec.grupa).trim().toLowerCase()));
-                    window.filterAtt(rec.grupa, match || null);
-                }
-            }
-            // zaznacz obecnych po wyrenderowaniu listy
-            setTimeout(() => {
-                try {
-                    const present = new Set((rec.obecni||[]).map(p => String((p && (p.imie||p.name)) || p || '').toLowerCase().trim()));
-                    document.querySelectorAll('#att-list input[type=checkbox][data-name]').forEach(cb => {
-                        const nm = String(cb.dataset.name||'').toLowerCase().trim();
-                        cb.checked = present.has(nm);
-                    });
-                    // fallback: stare checkboxy bez data-name
-                    if (present.size && !document.querySelector('#att-list input[type=checkbox][data-name]')) {
-                        document.querySelectorAll('#att-list input[type=checkbox]').forEach(cb => {
-                            const label = cb.closest('label');
-                            const nm = String((label?.textContent)||cb.value||'').toLowerCase().trim();
-                            if (present.has(nm)) cb.checked = true;
-                        });
-                    }
-                    if (typeof window.updateAttCount === 'function') window.updateAttCount();
-                } catch(e) { console.warn(e); }
-            }, 500);
-            showToast('✏️ Wczytano obecność do edycji.', 'info');
-        } catch(e) { console.error(e); showToast('Błąd odczytu wpisu.', 'error'); }
-    };
-    window.deleteAttendanceFromInline = function(encoded) {
-        try {
-            const rec = JSON.parse(decodeURIComponent(encoded));
-            if (!confirm(`Usunąć obecność z ${rec.data} (${rec.grupa})?`)) return;
-            queueApiPost({ type:'deleteAttendance', data: rec.data, grupa: rec.grupa }, { prefix:'ATTDEL', label:`Usuń obecność ${rec.data}`, consolidateKey:`attdel:${rec.data}:${rec.grupa}` });
-            // usuń lokalnie z cache
-            if (reportsCache && Array.isArray(reportsCache.attendance)) {
-                const normD = (d)=>{ const m=String(d||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:String(d||''); };
-                const rd = normD(rec.data);
-                reportsCache.attendance = reportsCache.attendance.filter(a => !(normD(a.data||a.date)===rd && String(a.grupa||'')===String(rec.grupa||'')));
-                persistReportsCache(true);
-            }
-            showToast('🗑️ Usunięto lokalnie — wyśle się automatycznie.', 'info');
-            if (typeof window.fetchAndRenderInlineAttendance === 'function') window.fetchAndRenderInlineAttendance(false);
-        } catch(e) { console.error(e); showToast('Błąd usuwania.', 'error'); }
-    };
-    window.fetchAndRenderInlineAttendance = async function(forceRefresh = false) {
-        const container = document.getElementById('att-history-inline-list') || document.getElementById('inline-attendance-container');
-        const render = () => {
-            if (!container) return;
-            const data = (reportsCache && reportsCache.attendance) ? reportsCache.attendance : [];
-            if (!data.length) { container.innerHTML = '<div style="color:#777; padding:10px;">Brak danych obecności.</div>'; return; }
-
-            // helpery
-            const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
-            const toIso = (d) => {
-                const s = String(d||'').trim();
-                let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-                m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
-                return s;
-            };
-            const fmtDate = (d) => {
-                const iso = toIso(d); const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-                return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d||'');
-            };
-
-            // 1) statystyki sesji per grupa (max treningów)
-            const groupSessions = {}; // normGroup -> count
-            const groupLabel = {};    // normGroup -> label
-            data.forEach(rec => {
-                const g = String(rec.grupa||'Brak grupy').trim() || 'Brak grupy';
-                const ng = norm(g);
-                groupSessions[ng] = (groupSessions[ng] || 0) + 1;
-                if (!groupLabel[ng]) groupLabel[ng] = g;
-            });
-
-            // 2) statystyki osób per grupa
-            const byGroup = {}; // ng -> { nameNorm: {name, present, lastIso, lastLabel, groupLabel} }
-            data.forEach(rec => {
-                const g = String(rec.grupa||'Brak grupy').trim() || 'Brak grupy';
-                const ng = norm(g);
-                if (!byGroup[ng]) byGroup[ng] = {};
-                const iso = toIso(rec.data || rec.date || rec.displayDate || '');
-                const label = fmtDate(rec.data || rec.displayDate || rec.date || '');
-                const presentList = Array.isArray(rec.obecni) ? rec.obecni : (Array.isArray(rec.listaOsob) ? rec.listaOsob.map(n=>({imie:n})) : []);
-                presentList.forEach(p => {
-                    const name = String((p && (p.imie || p.name)) || p || '').trim();
-                    if (!name) return;
-                    const nn = norm(name);
-                    if (!byGroup[ng][nn]) byGroup[ng][nn] = { name, present: 0, lastIso: '', lastLabel: '', group: groupLabel[ng] || g };
-                    byGroup[ng][nn].present += 1;
-                    if (iso && (!byGroup[ng][nn].lastIso || iso > byGroup[ng][nn].lastIso)) {
-                        byGroup[ng][nn].lastIso = iso;
-                        byGroup[ng][nn].lastLabel = label;
-                    }
-                    // preferuj ładniejszą wersję imienia
-                    if (name.length >= byGroup[ng][nn].name.length) byGroup[ng][nn].name = name;
-                });
-            });
-
-            // 3) Upewnij się, że członkowie z bazy są widoczni nawet przy 0 obecności
-            (members || []).forEach(m => {
-                const name = String(m.imie || m.name || ((String(m.nazwisko||'').trim()+' '+String(m.imie||'').trim()).trim()) || '').trim();
-                if (!name) return;
-                const groups = String(m.grupa || '').split(',').map(s=>s.trim()).filter(Boolean);
-                const targetGroups = groups.length ? groups : ['Brak grupy'];
-                targetGroups.forEach(g => {
-                    const ng = norm(g);
-                    if (!groupLabel[ng]) groupLabel[ng] = g;
-                    if (groupSessions[ng] === undefined) groupSessions[ng] = 0;
-                    if (!byGroup[ng]) byGroup[ng] = {};
-                    const nn = norm(name);
-                    if (!byGroup[ng][nn]) byGroup[ng][nn] = { name, present: 0, lastIso: '', lastLabel: '-', group: groupLabel[ng] || g };
-                });
-            });
-
-            const groupOrder = Object.keys(groupLabel).sort((a,b)=> (groupLabel[a]||a).localeCompare(groupLabel[b]||b, 'pl'));
-
-            let html = `<div style="display:flex; flex-direction:column; gap:14px;">`;
-            groupOrder.forEach(ng => {
-                const label = groupLabel[ng] || ng;
-                const maxT = groupSessions[ng] || 0;
-                const peopleObj = byGroup[ng] || {};
-                const people = Object.values(peopleObj).sort((a,b)=> a.name.localeCompare(b.name, 'pl'));
-                const avg = people.length ? Math.round(people.reduce((s,p)=>s + (maxT ? (p.present/maxT*100) : 0), 0) / people.length) : 0;
-
-                html += `
-                <div class="section-box" style="margin:0; padding:12px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                        <div style="font-weight:800; color:var(--accent); font-size:15px;">${label}</div>
-                        <div style="font-size:12px; color:var(--subtext);">${people.length} osób • ${maxT} treningów • śr. frekwencja ${avg}%</div>
-                    </div>
-                    <div style="overflow:auto;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Imię i nazwisko</th>
-                                    <th style="white-space:nowrap;">Obecności</th>
-                                    <th>%</th>
-                                    <th style="white-space:nowrap;">Ostatni trening</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${people.length ? people.map(p => {
-                                    const pct = maxT ? Math.round((p.present / maxT) * 100) : 0;
-                                    const color = pct >= 70 ? '#5cb85c' : (pct >= 40 ? '#d4a017' : '#ff6b6b');
-                                    return `<tr>
-                                        <td>${p.name}</td>
-                                        <td style="font-weight:700;">${p.present} / ${maxT}</td>
-                                        <td style="font-weight:700; color:${color};">${pct}%</td>
-                                        <td>${p.lastLabel || '-'}</td>
-                                    </tr>`;
-                                }).join('') : `<tr><td colspan="4" style="color:#888;">Brak osób w grupie.</td></tr>`}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>`;
-            });
-            html += `</div>`;
-
-            // 4) (opcjonalnie zwinięte) surowa historia sesji - przydatna do edycji/usuwania
-            const sorted = [...data].sort((a,b) => toIso(b.data||b.date||'').localeCompare(toIso(a.data||a.date||''))).slice(0, 120);
-            html += `<details style="margin-top:14px;">
-                <summary style="cursor:pointer; color:var(--subtext); font-size:13px;">Pokaż historię sesji (edycja/usuwanie)</summary>
-                <div style="overflow:auto; margin-top:10px;">
-                    <table class="data-table"><thead><tr><th>Data</th><th>Grupa</th><th>Obecni</th><th>Akcje</th></tr></thead><tbody>
-                        ${sorted.map(rec => {
-                            const count = Array.isArray(rec.obecni) ? rec.obecni.length : (rec.liczbaObecnych || rec.licznik || 0);
-                            const payload = encodeURIComponent(JSON.stringify({data: rec.data||rec.date||rec.displayDate||'', grupa: rec.grupa||'', typ: rec.typ||'', obecni: rec.obecni|| (rec.listaOsob||[]).map(n=>({imie:n})) }));
-                            return `<tr>
-                                <td>${rec.data||rec.displayDate||rec.date||''}</td>
-                                <td>${rec.grupa||''}</td>
-                                <td>${count}</td>
-                                <td style="white-space:nowrap;">
-                                    <button class="btn-icon btn-edit" onclick="openAttendanceFromInline('${payload}')">Edytuj</button>
-                                    <button class="btn-icon btn-del" onclick="deleteAttendanceFromInline('${payload}')">Usuń</button>
-                                </td>
-                            </tr>`;
-                        }).join('')}
-                    </tbody></table>
-                </div>
-            </details>`;
-
-            container.innerHTML = html;
-        };
-
-        if (reportsCache) { try { render(); } catch(e){} }
-        else if (container) container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie obecności…</div>';
-        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
-        try {
-            await ensureReportsCache(forceRefresh || !reportsCache, true);
-            render();
-        } catch(e) {
-            console.warn('inline attendance:', e);
-            if (!reportsCache && container) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
+            if (!reportsCache && container) container.innerHTML = '<div style="color:var(--danger-text)">Błąd: '+e.message+'</div>';
         }
     };
 
@@ -5491,8 +5830,8 @@
             const data = (reportsCache && reportsCache.payments) ? reportsCache.payments : [];
             const norm = (p) => {
                 const imie = p.imie || p.name || p.osoba || p.kto || p.uczen || '';
-                const dataP = p.data || p.date || p.dataWplaty || p.data_platnosci || p.dataPlatnosci || p.termin || p.kiedy || p.dateISO || '';
-                let tytul = p.tytul || p.title || p.opis || p.zaCo || p.za_co || p.tytulPlatnosci || '';
+                const dataP = getPaymentDate(p);
+                let tytul = p.tytul || p.title || p.opis || p.zaCo || p.za_co || p.tytulPlatnosci || p.kat || p.kategorie || '';
                 const mies = p.zaMiesiac || p.za_miesiac || p.miesiac || p.miesiace || '';
                 if (!tytul && mies) tytul = `Składka: ${mies}`;
                 else if (tytul && mies && !String(tytul).toLowerCase().includes(String(mies).toLowerCase())) tytul = `${tytul} (${mies})`;
@@ -5521,8 +5860,7 @@
                     if (!hay.includes(q)) return false;
                 }
                 if (fStatus !== 'all') {
-                    const st = String(r.status||'').toLowerCase();
-                    const isPaid = (st === 'opłacone' || st === 'oplacone' || st === 'paid');
+                    const isPaid = isPaymentPaid({ status: r.status, imie: r.imie, kwota: r.kwota });
                     if (fStatus === 'paid' && !isPaid) return false;
                     if (fStatus === 'pending' && isPaid) return false;
                 }
@@ -5555,12 +5893,13 @@
                 </div>`;
 
             if (!rows.length) {
-                container.innerHTML = controls + '<div style="color:#777; padding:10px;">Brak płatności dla wybranego filtra.</div>';
+                container.innerHTML = controls + '<div style="color:var(--subtext); padding:10px;">Brak płatności dla wybranego filtra.</div>';
             } else {
                 let html = controls + `<div style="overflow:auto;"><table class="data-table"><thead><tr><th>Data</th><th>Osoba</th><th>Tytuł</th><th>Kwota</th><th>Status</th></tr></thead><tbody>`;
                 rows.slice(0, 300).forEach(r => {
                     const st = String(r.status||'').toLowerCase();
-                    const color = st === 'opłacone' || st === 'oplacone' || st === 'paid' ? '#5cb85c' : (st === 'oczekuje' ? '#d4a017' : '#ccc');
+                    const paid = isPaymentPaid({ status: r.status, imie: r.imie, kwota: r.kwota });
+                    const color = paid ? 'var(--ok-text)' : (st.includes('oczek') ? 'var(--warn-text)' : 'var(--subtext)');
                     const kw = (r.kwota === '' || r.kwota === undefined || r.kwota === null) ? '' : (String(r.kwota).trim() + (String(r.kwota).includes('zł') ? '' : ' zł'));
                     html += `<tr>
                         <td style="white-space:nowrap;">${fmt(r.data)}</td>
@@ -5584,14 +5923,14 @@
         };
 
         if (reportsCache) { try { render(); } catch(e){} }
-        else if (container) container.innerHTML = '<div style="padding:10px;color:#8aa0b6;">Ładowanie płatności…</div>';
-        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:#c9a227;">📴 Offline — brak cache.</div>'; return; }
+        else if (container) container.innerHTML = '<div style="padding:10px;color:var(--subtext);">Ładowanie płatności…</div>';
+        if (!navigator.onLine) { if (!reportsCache && container) container.innerHTML = '<div style="padding:10px;color:var(--warn-text);">📴 Offline — brak cache.</div>'; return; }
         try {
             await ensureReportsCache(forceRefresh || !reportsCache, true);
             render();
         } catch(e) {
             console.warn('inline payments:', e);
-            if (!reportsCache && container) container.innerHTML = '<div style="color:#ff8888">Błąd: '+e.message+'</div>';
+            if (!reportsCache && container) container.innerHTML = '<div style="color:var(--danger-text)">Błąd: '+e.message+'</div>';
         }
     };
 
@@ -5652,7 +5991,7 @@
             if (container) container.innerHTML = '<div class="loader">Pobieranie zgłoszeń...</div>';
         }
         if (!navigator.onLine) {
-            if (!cached && container) container.innerHTML = '<div style="padding:16px;color:#c9a227;">📴 Offline — brak zgłoszeń w cache.</div>';
+            if (!cached && container) container.innerHTML = '<div style="padding:16px;color:var(--warn-text);">📴 Offline — brak zgłoszeń w cache.</div>';
             return;
         }
         try {
@@ -5666,7 +6005,7 @@
             }
         } catch (e) {
             console.warn('fetchSubmissions:', e.message || e);
-            if (!cached && !submissionsCache && container) container.innerHTML = '<div style="color:#ff8888; padding:20px;">Błąd: ' + e.message + '</div>';
+            if (!cached && !submissionsCache && container) container.innerHTML = '<div style="color:var(--danger-text); padding:20px;">Błąd: ' + e.message + '</div>';
         }
     };
 
