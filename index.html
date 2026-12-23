@@ -2601,7 +2601,24 @@
         if (members && members.length) { try { renderList(); } catch(e) {} }
         const hadLocal = members && members.length > 0;
         if (!navigator.onLine) { if (!hadLocal) showToast('📴 Offline — pokazuję dane lokalne.', 'warning'); return; }
-        if (!silent && !hadLocal) { /* brak blokującego loadera */ }
+
+        const applyMembersList = (nextMembers, sourceLabel) => {
+            const pendingLocal = (outbox || []).some(op => op && op.status !== 'attention' && (op.type === 'upsertMember' || op.type === 'deleteMember'));
+            if (pendingLocal && members && members.length) {
+                console.log('⏭️ Pomijam nadpisanie members — są lokalne zmiany w kolejce sync.');
+            } else {
+                members = nextMembers;
+                saveToCache();
+                syncMeta.membersAt = Date.now();
+                writeSyncMeta();
+                updateSyncStatus();
+                try { migrateAllAttendanceGroups(); } catch(e) { console.warn('Migracja grup obecności:', e); }
+            }
+            renderList();
+            console.log(`✅ Pobrano klubowiczów (${sourceLabel}): ` + members.length);
+        };
+
+        let loaded = false;
         try {
             const { get, ref } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js");
             const snapshot = await Promise.race([
@@ -2621,24 +2638,41 @@
                     imie: val.name || ((String(val.nazwisko || '').trim() + ' ' + String(val.imie || '').trim()).trim()),
                     importOstatni: normalizeImportFlag(val.importOstatni ?? val.import_ostatni ?? val.importLast ?? val.import_last)
                 }));
-                // Nie nadpisuj lokalnych zmian, które czekają jeszcze w outbox.
-                const pendingLocal = (outbox || []).some(op => op && op.status !== 'attention' && (op.type === 'upsertMember' || op.type === 'deleteMember'));
-                if (pendingLocal && members && members.length) {
-                    console.log('⏭️ Pomijam nadpisanie members — są lokalne zmiany w kolejce sync.');
-                } else {
-                    members = nextMembers;
-                    saveToCache();
-                    try { migrateAllAttendanceGroups(); } catch(e) { console.warn('Migracja grup obecności:', e); }
-                }
-                renderList();
-                console.log("✅ Pobrano z bazy: " + members.length);
-            } else {
-                if (!hadLocal) { members = []; renderList(); }
+                applyMembersList(nextMembers, 'Firebase');
+                loaded = true;
             }
         } catch(e) {
-            console.warn('syncMembers (tło/offline):', e.message || e);
-            if(!silent && !hadLocal) showToast('⚠️ Brak połączenia — pokazuję dane lokalne.', 'warning');
-            if (hadLocal) { try { renderList(); } catch(_) {} }
+            console.warn('syncMembers (Firebase):', e.message || e);
+        }
+
+        // Fallback: pobierz z Arkusza Google (Apps Script getMembers), gdy Firebase jest pusty lub niedostępny
+        if (!loaded) {
+            try {
+                const sheetRes = await apiGet('getMembers');
+                const arr = Array.isArray(sheetRes) ? sheetRes : (sheetRes && Array.isArray(sheetRes.members) ? sheetRes.members : null);
+                if (arr && arr.length) {
+                    const nextMembers = arr.map((val, idx) => ({
+                        ...val,
+                        id: val.id || `SHEET-${idx}`,
+                        name: val.imie || val.name || '',
+                        imie: val.imie || val.name || ''
+                    }));
+                    applyMembersList(nextMembers, 'Arkusz');
+                    loaded = true;
+                }
+            } catch(e2) {
+                console.warn('syncMembers (Arkusz fallback):', e2.message || e2);
+            }
+        }
+
+        if (!loaded) {
+            if (!hadLocal) {
+                members = [];
+                renderList();
+                if (!silent) showToast('⚠️ Brak połączenia — pokazuję dane lokalne.', 'warning');
+            } else {
+                try { renderList(); } catch(_) {}
+            }
         }
         /* no blocking loader */
     }
