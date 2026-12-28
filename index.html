@@ -1013,9 +1013,11 @@
             </p>
             
             <label style="font-size:12px; font-weight:bold; color:var(--text);">Do kogo wysłać?</label>
-            <div class="row" style="margin-top:5px; margin-bottom:15px;">
-                <button id="msg-mode-group" class="btn" style="margin:0;" onclick="setMsgMode('GROUP')">👥 Grupa</button>
-                <button id="msg-mode-individual" class="btn btn-outline" style="margin:0;" onclick="setMsgMode('INDIVIDUAL')">👤 Konkretna osoba</button>
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:5px; margin-bottom:15px;">
+                <button id="msg-mode-group" class="btn" style="margin:0; padding:10px 8px; font-size:12.5px;" onclick="setMsgMode('GROUP')">👥 Grupa</button>
+                <button id="msg-mode-orders" class="btn btn-outline" style="margin:0; padding:10px 8px; font-size:12.5px;" onclick="setMsgMode('ORDERS')">🛍️ Zamówienia</button>
+                <button id="msg-mode-exams" class="btn btn-outline" style="margin:0; padding:10px 8px; font-size:12.5px;" onclick="setMsgMode('EXAMS')">🥋 Egzaminy</button>
+                <button id="msg-mode-individual" class="btn btn-outline" style="margin:0; padding:10px 8px; font-size:12.5px;" onclick="setMsgMode('INDIVIDUAL')">👤 Konkretna osoba</button>
             </div>
 
             <div id="msg-group-container">
@@ -1037,6 +1039,42 @@
                 </div>
             </div>
 
+            <div id="msg-orders-container" style="display:none;">
+                <select id="msg-orders-filter" style="margin-bottom:10px; font-weight:bold;" onchange="renderMsgOrdersChecklist()"></select>
+                <div style="margin-bottom: 15px;">
+                    <div onclick="toggleMsgCustomChecklist('orders')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:12px; font-weight:bold; color:var(--accent); background:var(--soft-blue); padding:8px 12px; border-radius:8px; border:1px solid var(--accent);">
+                        <span id="msg-orders-checklist-title">🛍️ Dostosuj listę zamawiających ▼</span>
+                        <span id="msg-orders-checklist-count" style="font-size:11px; opacity:0.85;"></span>
+                    </div>
+                    <div id="msg-orders-contact-hint" style="display:none; font-size:11px; color:var(--warn-text); margin-top:5px; padding-left:2px;"></div>
+                    <div id="msg-orders-checklist-body" style="display:none; margin-top:8px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; max-height:240px; overflow-y:auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:5px;">
+                            <span style="font-size:11px; color:var(--subtext); font-weight:600;">Odznacz osoby, do których nie chcesz wysyłać:</span>
+                            <button type="button" class="btn btn-outline" style="width:auto; margin:0; padding:2px 8px; font-size:10px;" onclick="toggleAllMsgCustomChecklist('orders')">Odznacz/Zaznacz wszystkich</button>
+                        </div>
+                        <div id="msg-orders-checklist-items" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="msg-exams-container" style="display:none;">
+                <select id="msg-exams-filter" style="margin-bottom:10px; font-weight:bold;" onchange="renderMsgExamsChecklist()"></select>
+                <div style="margin-bottom: 15px;">
+                    <div onclick="toggleMsgCustomChecklist('exams')" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:12px; font-weight:bold; color:var(--accent); background:var(--soft-blue); padding:8px 12px; border-radius:8px; border:1px solid var(--accent);">
+                        <span id="msg-exams-checklist-title">🥋 Dostosuj listę zdających ▼</span>
+                        <span id="msg-exams-checklist-count" style="font-size:11px; opacity:0.85;"></span>
+                    </div>
+                    <div id="msg-exams-contact-hint" style="display:none; font-size:11px; color:var(--warn-text); margin-top:5px; padding-left:2px;"></div>
+                    <div id="msg-exams-checklist-body" style="display:none; margin-top:8px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; max-height:240px; overflow-y:auto;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:5px;">
+                            <span style="font-size:11px; color:var(--subtext); font-weight:600;">Odznacz osoby, do których nie chcesz wysyłać:</span>
+                            <button type="button" class="btn btn-outline" style="width:auto; margin:0; padding:2px 8px; font-size:10px;" onclick="toggleAllMsgCustomChecklist('exams')">Odznacz/Zaznacz wszystkich</button>
+                        </div>
+                        <div id="msg-exams-checklist-items" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                </div>
+            </div>
+
             <div id="msg-individual-container" style="display:none; margin-bottom:15px;">
                 <div style="position:relative">
                     <input id="msg-individual-name" placeholder="Wpisz nazwisko ucznia..." autocomplete="off" onkeyup="showMsgIndividualSuggestions(this.value)">
@@ -1053,6 +1091,7 @@
                 <span class="chip" onclick="applyMsgTemplate('odwolany')">📅 Odwołany trening</span>
                 <span class="chip" onclick="applyMsgTemplate('skladka')">💳 Przypomnienie o składce</span>
                 <span class="chip" onclick="applyMsgTemplate('egzamin')">🥋 Egzamin na pasy</span>
+                <span class="chip" onclick="applyMsgTemplate('zamowienie')">📦 Odbiór zamówienia</span>
                 <span class="chip" onclick="applyMsgTemplate('turniej')">🏆 Zapisy na turniej</span>
             </div>
 
@@ -2617,6 +2656,10 @@
             }
             renderGroupFilters();
             renderMembers();
+            if (typeof msgMode !== 'undefined') {
+                if (msgMode === 'ORDERS' && typeof window.renderMsgOrdersChecklist === 'function') window.renderMsgOrdersChecklist({ preserveExclusions: true });
+                if (msgMode === 'EXAMS' && typeof window.renderMsgExamsChecklist === 'function') window.renderMsgExamsChecklist({ preserveExclusions: true });
+            }
             console.log(`✅ Pobrano klubowiczów (${sourceLabel}): ` + members.length);
         };
 
@@ -2750,37 +2793,93 @@
     let msgMode = "GROUP";
     let msgIndividualQueue = [];
     let msgGroupExcluded = new Set(); // Przechowuje odznaczone nazwiska w trybie grupy
+    let msgOrdersExcluded = new Set(); // Przechowuje odznaczone klucze (normName) w trybie zamówień
+    let msgExamsExcluded = new Set();  // Przechowuje odznaczone klucze (normName) w trybie egzaminów
+    let msgSubsFetchStarted = false;
 
     window.applyMsgTemplate = function(type) {
         const box = document.getElementById('msg-body');
         const templates = {
-            odwolany: "Dzień dobry,\ninformujemy, że dzisiejszy trening Karate Kyokushin zostaje odwołany. Zapraszamy na kolejne zajęcia zgodnie z grafikiem!\nPozdrawiamy, Klub Karate Shodan",
-            skladka: "Dzień dobry,\nuprzejmie przypominamy o uregulowaniu bieżącej składki członkowskiej w Klubie Karate Shodan.\nPozdrawiamy!",
-            egzamin: "Dzień dobry,\nprzypominamy o zbliżającym się egzaminie na stopnie kyu. Prosimy o zapisy u trenera oraz zabranie kompletnego i czystego Karate-Gi.\nOsu! Klub Shodan",
-            turniej: "Dzień dobry,\nruszyły zapisy na nadchodzący turniej karate! Osoby chętne do startu w Kata lub Kumite prosimy o zgłoszenie się u trenera na najbliższym treningu.\nOsu! Klub Shodan"
+            odwolany: "Dzień dobry,\ninformujemy, że dzisiejszy trening Karate Kyokushin zostaje odwołany. Zapraszamy na kolejne zajęcia zgodnie z grafikiem!\nPozdrawiamy,\nKlub Karate Kyokushin SHODAN",
+            skladka: "Dzień dobry,\nuprzejmie przypominamy o uregulowaniu bieżącej składki członkowskiej.\nPozdrawiamy,\nKlub Karate Kyokushin SHODAN",
+            egzamin: "Dzień dobry,\nprzypominamy o zbliżającym się egzaminie na stopnie kyu. Prosimy o potwierdzenie obecności u trenera oraz zabranie kompletnego i czystego Karate-Gi.\nOsu!\nKlub Karate Kyokushin SHODAN",
+            zamowienie: "Dzień dobry,\ninformujemy, że zamówiony sprzęt klubowy jest gotowy do odbioru na najbliższym treningu. Prosimy o uregulowanie ewentualnej wpłaty zgodnie z zamówieniem.\nOsu!\nKlub Karate Kyokushin SHODAN",
+            turniej: "Dzień dobry,\nruszyły zapisy na nadchodzący turniej karate! Osoby chętne do startu w Kata lub Kumite prosimy o zgłoszenie się u trenera na najbliższym treningu.\nOsu!\nKlub Karate Kyokushin SHODAN"
         };
         if (templates[type]) box.value = templates[type];
     }
 
-    window.setMsgMode = function(mode) {
-        msgMode = mode;
-        const groupBtn = document.getElementById('msg-mode-group');
-        const indivBtn = document.getElementById('msg-mode-individual');
-        const groupContainer = document.getElementById('msg-group-container');
-        const indivContainer = document.getElementById('msg-individual-container');
+    function findMemberForMessage(name) {
+        const target = normName(name);
+        if (!target) return null;
+        const list = members || [];
+        let found = list.find(m => normName(m.imie || m.name) === target);
+        if (found) return found;
+        const targetTokens = target.split(' ').filter(Boolean).sort().join(' ');
+        if (targetTokens.includes(' ')) {
+            found = list.find(m => normName(m.imie || m.name).split(' ').filter(Boolean).sort().join(' ') === targetTokens);
+        }
+        return found || null;
+    }
 
-        if (mode === 'GROUP') {
-            groupBtn.classList.remove('btn-outline');
-            indivBtn.classList.add('btn-outline');
-            groupContainer.style.display = 'block';
-            indivContainer.style.display = 'none';
-        } else {
-            indivBtn.classList.remove('btn-outline');
-            groupBtn.classList.add('btn-outline');
-            groupContainer.style.display = 'none';
-            indivContainer.style.display = 'block';
+    function ensureSubmissionsForMessaging() {
+        if (!submissionsCache) {
+            const cached = readJsonCache(SYNC_KEYS.submissions, null);
+            if (cached && (cached.turnieje || cached.egzaminy || cached.zamowienia)) {
+                submissionsCache = cached;
+            }
+        }
+        if (navigator.onLine && !msgSubsFetchStarted && typeof window.fetchSubmissions === 'function') {
+            msgSubsFetchStarted = true;
+            Promise.resolve(window.fetchSubmissions(true)).finally(() => {
+                if (msgMode === 'ORDERS') renderMsgOrdersChecklist({ preserveExclusions: true });
+                if (msgMode === 'EXAMS') renderMsgExamsChecklist({ preserveExclusions: true });
+            });
         }
     }
+
+    window.setMsgMode = function(mode) {
+        msgMode = mode;
+        const buttons = {
+            GROUP: document.getElementById('msg-mode-group'),
+            ORDERS: document.getElementById('msg-mode-orders'),
+            EXAMS: document.getElementById('msg-mode-exams'),
+            INDIVIDUAL: document.getElementById('msg-mode-individual')
+        };
+        const containers = {
+            GROUP: document.getElementById('msg-group-container'),
+            ORDERS: document.getElementById('msg-orders-container'),
+            EXAMS: document.getElementById('msg-exams-container'),
+            INDIVIDUAL: document.getElementById('msg-individual-container')
+        };
+
+        Object.keys(buttons).forEach(k => {
+            const btn = buttons[k];
+            if (!btn) return;
+            if (k === mode) btn.classList.remove('btn-outline');
+            else btn.classList.add('btn-outline');
+        });
+        Object.keys(containers).forEach(k => {
+            const box = containers[k];
+            if (box) box.style.display = (k === mode) ? 'block' : 'none';
+        });
+
+        if (mode === 'ORDERS') {
+            ensureSubmissionsForMessaging();
+            populateMsgOrdersFilterOptions();
+            renderMsgOrdersChecklist();
+        } else if (mode === 'EXAMS') {
+            ensureSubmissionsForMessaging();
+            populateMsgExamsFilterOptions();
+            renderMsgExamsChecklist();
+        }
+    }
+
+    window.openMessageFromSubmissions = function(mode) {
+        if (typeof window.nav === 'function') window.nav('komunikacja');
+        window.setMsgMode(mode);
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(_) {}
+    };
 
     // --- CHECKLISTA GRUPOWA (ODZNACZANIE OSÓB) ---
     window.toggleMsgGroupChecklist = function() {
@@ -2795,6 +2894,345 @@
                 : '👥 Zwiń listę odbiorców ▲';
         }
     };
+
+    window.toggleMsgCustomChecklist = function(kind) {
+        const body = document.getElementById(`msg-${kind}-checklist-body`);
+        const title = document.getElementById(`msg-${kind}-checklist-title`);
+        if (!body) return;
+        const isOpen = body.style.display !== 'none';
+        body.style.display = isOpen ? 'none' : 'block';
+        if (title) {
+            const icon = kind === 'orders' ? '🛍️' : '🥋';
+            const noun = kind === 'orders' ? 'zamawiających' : 'zdających';
+            title.innerText = isOpen
+                ? `${icon} Dostosuj listę ${noun} ▼`
+                : `${icon} Zwiń listę ${noun} ▲`;
+        }
+    };
+
+    function getOrderKindFilterKey(label) {
+        const name = String(label || '').trim().toLowerCase();
+        if (/basic/i.test(name)) return 'KIND_BASIC';
+        if (/premium/i.test(name)) return 'KIND_PREMIUM';
+        if (/pas\b|obi/i.test(name)) return 'KIND_BELT';
+        if (/ochraniacz|protect/i.test(name)) return 'KIND_PROTECT';
+        return 'KIND_OTHER';
+    }
+
+    function getOrdersSourceRaw() {
+        if (submissionsCache && Array.isArray(submissionsCache.zamowienia)) return submissionsCache.zamowienia;
+        if (Array.isArray(ordersCache)) return ordersCache;
+        return [];
+    }
+
+    function filterOrdersForMsg(allOrders, filterVal) {
+        return allOrders.filter(o => {
+            if (!o || !String(o.imie || '').trim()) return false;
+            if (filterVal === 'ALL') return true;
+            if (filterVal === 'UNPAID') return o.oplacone !== 'TAK';
+            if (filterVal === 'UNISSUED') return o.wydane !== 'TAK';
+            if (filterVal === 'PAID_UNISSUED') return o.oplacone === 'TAK' && o.wydane !== 'TAK';
+            if (filterVal && filterVal.startsWith('KIND_')) return getOrderKindFilterKey(o.przedmiot) === filterVal;
+            return true;
+        });
+    }
+
+    function countUniqueOrderPeople(allOrders, filterVal) {
+        const set = new Set();
+        filterOrdersForMsg(allOrders, filterVal).forEach(o => {
+            const k = normName(o.imie);
+            if (k) set.add(k);
+        });
+        return set.size;
+    }
+
+    function populateMsgOrdersFilterOptions() {
+        const sel = document.getElementById('msg-orders-filter');
+        if (!sel) return;
+        const prev = sel.value || 'ALL';
+        const allOrders = getOrdersSourceRaw();
+        const opts = [
+            { val: 'ALL', label: `🛍️ Wszyscy zamawiający (${countUniqueOrderPeople(allOrders, 'ALL')} os.)` },
+            { val: 'UNPAID', label: `❌ Tylko nieopłacone (${countUniqueOrderPeople(allOrders, 'UNPAID')} os.)` },
+            { val: 'UNISSUED', label: `⏳ Tylko do wydania (${countUniqueOrderPeople(allOrders, 'UNISSUED')} os.)` },
+            { val: 'PAID_UNISSUED', label: `✅ Opłacone, do wydania (${countUniqueOrderPeople(allOrders, 'PAID_UNISSUED')} os.)` },
+            { val: 'KIND_BASIC', label: `🥋 Gi Basic (${countUniqueOrderPeople(allOrders, 'KIND_BASIC')} os.)` },
+            { val: 'KIND_PREMIUM', label: `🥋 Gi Premium (${countUniqueOrderPeople(allOrders, 'KIND_PREMIUM')} os.)` },
+            { val: 'KIND_BELT', label: `🎗️ Pasy (${countUniqueOrderPeople(allOrders, 'KIND_BELT')} os.)` },
+            { val: 'KIND_PROTECT', label: `🛡️ Ochraniacze (${countUniqueOrderPeople(allOrders, 'KIND_PROTECT')} os.)` },
+            { val: 'KIND_OTHER', label: `📦 Inne (${countUniqueOrderPeople(allOrders, 'KIND_OTHER')} os.)` }
+        ];
+        sel.innerHTML = opts.map(o => `<option value="${esc(o.val)}">${esc(o.label)}</option>`).join('');
+        if (opts.some(o => o.val === prev)) sel.value = prev;
+        else sel.value = 'ALL';
+    }
+
+    function getBaseRecipientsForOrders() {
+        const filterVal = document.getElementById('msg-orders-filter')?.value || 'ALL';
+        const filtered = filterOrdersForMsg(getOrdersSourceRaw(), filterVal);
+        const byPerson = new Map();
+
+        filtered.forEach(o => {
+            const name = String(o.imie || '').trim();
+            const key = normName(name);
+            if (!key) return;
+            const member = findMemberForMessage(name);
+            const itemLabel = String(o.przedmiot || '').trim() || 'Zamówienie';
+            const sizeLabel = String(o.rozmiar || '').trim();
+            const desc = sizeLabel ? `${itemLabel} (${sizeLabel})` : itemLabel;
+            const phone = String(o.telefon || '').trim() || String(member?.telefon || '').trim();
+            const email = String(o.email || '').trim() || String(member?.email || '').trim();
+
+            let entry = byPerson.get(key);
+            if (!entry) {
+                entry = {
+                    key,
+                    imie: name,
+                    items: [],
+                    telefon: phone,
+                    email: email,
+                    hasUnpaid: false,
+                    hasUnissued: false
+                };
+                byPerson.set(key, entry);
+            }
+            if (!entry.telefon && phone) entry.telefon = phone;
+            if (!entry.email && email) entry.email = email;
+            if (o.oplacone !== 'TAK') entry.hasUnpaid = true;
+            if (o.wydane !== 'TAK') entry.hasUnissued = true;
+            entry.items.push(desc);
+        });
+
+        return Array.from(byPerson.values())
+            .map(entry => ({
+                ...entry,
+                subLabel: entry.items.join(', ')
+            }))
+            .sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
+    }
+
+    function getExamsSourceRaw() {
+        if (submissionsCache && Array.isArray(submissionsCache.egzaminy)) return submissionsCache.egzaminy;
+        return [];
+    }
+
+    function filterExamsForMsg(allExams, filterVal) {
+        return allExams.filter(e => {
+            if (!e || !String(e.imie || '').trim()) return false;
+            if (filterVal === 'ALL') return true;
+            if (filterVal === 'PENDING') return !e.zgodaTrenera;
+            if (filterVal === 'APPROVED') return !!e.zgodaTrenera;
+            if (filterVal && filterVal.startsWith('DATE::')) {
+                return String(e.dataEgzaminu || '').trim() === filterVal.slice(6);
+            }
+            if (filterVal && filterVal.startsWith('RANK::')) {
+                return String(e.stopien || '').trim() === filterVal.slice(6);
+            }
+            return true;
+        });
+    }
+
+    function countUniqueExamPeople(allExams, filterVal) {
+        const set = new Set();
+        filterExamsForMsg(allExams, filterVal).forEach(e => {
+            const k = normName(e.imie);
+            if (k) set.add(k);
+        });
+        return set.size;
+    }
+
+    function populateMsgExamsFilterOptions() {
+        const sel = document.getElementById('msg-exams-filter');
+        if (!sel) return;
+        const prev = sel.value || 'ALL';
+        const allExams = getExamsSourceRaw();
+        const opts = [
+            { val: 'ALL', label: `🥋 Wszyscy zdający (${countUniqueExamPeople(allExams, 'ALL')} os.)` },
+            { val: 'APPROVED', label: `✅ Ze zgodą trenera (${countUniqueExamPeople(allExams, 'APPROVED')} os.)` },
+            { val: 'PENDING', label: `⏳ Bez zgody trenera (${countUniqueExamPeople(allExams, 'PENDING')} os.)` }
+        ];
+
+        const dates = [...new Set(allExams.map(e => String(e.dataEgzaminu || '').trim()).filter(Boolean))];
+        dates.forEach(d => {
+            const val = 'DATE::' + d;
+            opts.push({ val, label: `📅 Termin: ${d} (${countUniqueExamPeople(allExams, val)} os.)` });
+        });
+
+        const ranks = [...new Set(allExams.map(e => String(e.stopien || '').trim()).filter(Boolean))];
+        if (ranks.length > 1) {
+            ranks.forEach(r => {
+                const val = 'RANK::' + r;
+                opts.push({ val, label: `🎯 Stopień: ${r} (${countUniqueExamPeople(allExams, val)} os.)` });
+            });
+        }
+
+        sel.innerHTML = opts.map(o => `<option value="${esc(o.val)}">${esc(o.label)}</option>`).join('');
+        if (opts.some(o => o.val === prev)) sel.value = prev;
+        else sel.value = 'ALL';
+    }
+
+    function getBaseRecipientsForExams() {
+        const filterVal = document.getElementById('msg-exams-filter')?.value || 'ALL';
+        const filtered = filterExamsForMsg(getExamsSourceRaw(), filterVal);
+        const byPerson = new Map();
+
+        filtered.forEach(e => {
+            const name = String(e.imie || '').trim();
+            const key = normName(name);
+            if (!key) return;
+            const member = findMemberForMessage(name);
+            const phone = String(e.telefon || '').trim() || String(member?.telefon || '').trim();
+            const email = String(e.email || '').trim() || String(member?.email || '').trim();
+            const part = [
+                e.stopien ? `na ${e.stopien}` : '',
+                e.dataEgzaminu ? `${e.dataEgzaminu}` : '',
+                e.zgodaTrenera ? '✅' : '⏳'
+            ].filter(Boolean).join(' · ');
+
+            let entry = byPerson.get(key);
+            if (!entry) {
+                entry = {
+                    key,
+                    imie: name,
+                    items: [],
+                    telefon: phone,
+                    email: email
+                };
+                byPerson.set(key, entry);
+            }
+            if (!entry.telefon && phone) entry.telefon = phone;
+            if (!entry.email && email) entry.email = email;
+            if (part && !entry.items.includes(part)) entry.items.push(part);
+        });
+
+        return Array.from(byPerson.values())
+            .map(entry => ({
+                ...entry,
+                subLabel: entry.items.join(' | ') || 'Zgłoszenie na egzamin'
+            }))
+            .sort((a, b) => a.imie.localeCompare(b.imie, 'pl'));
+    }
+
+    function renderCustomMsgChecklist(kind, opts = {}) {
+        const isOrders = kind === 'orders';
+        const excludedSet = isOrders ? msgOrdersExcluded : msgExamsExcluded;
+        if (!opts.preserveExclusions) excludedSet.clear();
+
+        if (isOrders) populateMsgOrdersFilterOptions();
+        else populateMsgExamsFilterOptions();
+
+        const baseList = isOrders ? getBaseRecipientsForOrders() : getBaseRecipientsForExams();
+        const container = document.getElementById(`msg-${kind}-checklist-items`);
+        const countBadge = document.getElementById(`msg-${kind}-checklist-count`);
+        const hintEl = document.getElementById(`msg-${kind}-contact-hint`);
+        if (!container) return;
+
+        // Usuń wykluczenia nieistniejące w aktualnej liście
+        const validKeys = new Set(baseList.map(r => r.key));
+        for (const k of Array.from(excludedSet)) {
+            if (!validKeys.has(k)) excludedSet.delete(k);
+        }
+
+        const activeCount = baseList.length - excludedSet.size;
+        if (countBadge) countBadge.innerText = `${activeCount}/${baseList.length} os.`;
+
+        const emptyMsg = isOrders
+            ? 'Brak zamówień dla wybranego filtra.'
+            : 'Brak zapisów na egzamin dla wybranego filtra.';
+
+        if (baseList.length === 0) {
+            container.innerHTML = `<div style="font-size:12px; color:var(--subtext); text-align:center; padding:10px;">${emptyMsg}</div>`;
+            if (hintEl) { hintEl.style.display = 'none'; hintEl.textContent = ''; }
+            return;
+        }
+
+        container.innerHTML = baseList.map((r) => {
+            const hasPhone = r.telefon && r.telefon.trim() !== "";
+            const hasEmail = r.email && r.email.trim() !== "";
+            const isChecked = !excludedSet.has(r.key);
+            return `
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:var(--card); border-radius:6px; border:1px solid var(--border); font-size:13px; cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleMsgCustomMember('${kind}', '${escapeAttr(r.key)}', this.checked)" style="width:16px; height:16px; margin:0; flex-shrink:0; cursor:pointer;">
+                        <div style="min-width:0;">
+                            <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.imie)}</div>
+                            <div style="font-size:10.5px; color:var(--subtext); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.subLabel || '')}</div>
+                        </div>
+                    </div>
+                    <div style="font-size:11px; color:var(--subtext); display:flex; gap:6px; flex-shrink:0;">
+                        ${hasPhone ? '<span>📞</span>' : '<span style="opacity:0.3" title="Brak numeru">📞</span>'}
+                        ${hasEmail ? '<span>✉️</span>' : '<span style="opacity:0.3" title="Brak e-maila">✉️</span>'}
+                    </div>
+                </label>
+            `;
+        }).join('');
+
+        updateMsgCustomContactHint(kind, baseList);
+    }
+
+    function updateMsgCustomContactHint(kind, baseListOpt) {
+        const hintEl = document.getElementById(`msg-${kind}-contact-hint`);
+        if (!hintEl) return;
+        const isOrders = kind === 'orders';
+        const excludedSet = isOrders ? msgOrdersExcluded : msgExamsExcluded;
+        const baseList = baseListOpt || (isOrders ? getBaseRecipientsForOrders() : getBaseRecipientsForExams());
+        const active = baseList.filter(r => !excludedSet.has(r.key));
+        const noPhonePeople = active.filter(r => !r.telefon || !r.telefon.trim()).map(r => r.imie);
+        const noEmailPeople = active.filter(r => !r.email || !r.email.trim()).map(r => r.imie);
+        const parts = [];
+        if (noPhonePeople.length > 0) parts.push(`bez tel. (${noPhonePeople.length}): ${noPhonePeople.join(', ')}`);
+        if (noEmailPeople.length > 0) parts.push(`bez e-maila (${noEmailPeople.length}): ${noEmailPeople.join(', ')}`);
+        if (parts.length > 0) {
+            hintEl.textContent = `ℹ️ W zaznaczonych — ${parts.join(' · ')}`;
+            hintEl.style.display = 'block';
+        } else {
+            hintEl.style.display = 'none';
+            hintEl.textContent = '';
+        }
+    }
+
+    window.renderMsgOrdersChecklist = function(opts = {}) {
+        renderCustomMsgChecklist('orders', opts);
+    };
+
+    window.renderMsgExamsChecklist = function(opts = {}) {
+        renderCustomMsgChecklist('exams', opts);
+    };
+
+    window.toggleMsgCustomMember = function(kind, key, isChecked) {
+        const excludedSet = kind === 'orders' ? msgOrdersExcluded : msgExamsExcluded;
+        if (isChecked) excludedSet.delete(key);
+        else excludedSet.add(key);
+        updateMsgCustomActiveCount(kind);
+    };
+
+    window.toggleAllMsgCustomChecklist = function(kind) {
+        const checkboxes = document.querySelectorAll(`#msg-${kind}-checklist-items input[type="checkbox"]`);
+        if (checkboxes.length === 0) return;
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        const newState = !allChecked;
+
+        checkboxes.forEach(cb => cb.checked = newState);
+        const isOrders = kind === 'orders';
+        const excludedSet = isOrders ? msgOrdersExcluded : msgExamsExcluded;
+        const baseList = isOrders ? getBaseRecipientsForOrders() : getBaseRecipientsForExams();
+        if (newState) {
+            excludedSet.clear();
+        } else {
+            baseList.forEach(r => excludedSet.add(r.key));
+        }
+        updateMsgCustomActiveCount(kind, baseList);
+    };
+
+    function updateMsgCustomActiveCount(kind, baseListOpt) {
+        const isOrders = kind === 'orders';
+        const excludedSet = isOrders ? msgOrdersExcluded : msgExamsExcluded;
+        const baseList = baseListOpt || (isOrders ? getBaseRecipientsForOrders() : getBaseRecipientsForExams());
+        const activeCount = Math.max(0, baseList.length - excludedSet.size);
+        const countBadge = document.getElementById(`msg-${kind}-checklist-count`);
+        if (countBadge) countBadge.innerText = `${activeCount}/${baseList.length} os.`;
+        updateMsgCustomContactHint(kind, baseList);
+    }
 
     window.renderMsgGroupMembersChecklist = function() {
         msgGroupExcluded.clear();
@@ -2936,7 +3374,12 @@
 
     function getSelectedMembersForMessage() {
         if (msgMode === 'INDIVIDUAL') return msgIndividualQueue;
-        
+        if (msgMode === 'ORDERS') {
+            return getBaseRecipientsForOrders().filter(r => !msgOrdersExcluded.has(r.key));
+        }
+        if (msgMode === 'EXAMS') {
+            return getBaseRecipientsForExams().filter(r => !msgExamsExcluded.has(r.key));
+        }
         // W trybie grupowym bierzemy bazę i odsiewamy osoby odznaczone na liście
         const base = getBaseMembersForSelectedGroup();
         return base.filter(m => !msgGroupExcluded.has(m.imie));
@@ -2950,8 +3393,25 @@
         
         const body = document.getElementById('msg-body').value;
         
-        const emails = targetMembers.map(m => m.email).filter(e => e && e.trim() !== "");
+        const seenEmails = new Set();
+        const emails = [];
+        const missingNames = [];
+        targetMembers.forEach(m => {
+            const raw = String(m.email || '').trim();
+            if (!raw) {
+                missingNames.push(m.imie || '—');
+                return;
+            }
+            const k = raw.toLowerCase();
+            if (!seenEmails.has(k)) {
+                seenEmails.add(k);
+                emails.push(raw);
+            }
+        });
         if(emails.length === 0) return alert("❌ Brak zapisanych adresów e-mail dla zaznaczonych osób!");
+        if (missingNames.length > 0 && typeof showToast === 'function') {
+            showToast(`⚠️ Pominięto bez e-maila (${missingNames.length}): ${missingNames.slice(0, 3).join(', ')}${missingNames.length > 3 ? '…' : ''}`, 'warning');
+        }
         
         const bccList = emails.join(',');
         const subject = encodeURIComponent("Ogłoszenie - Klub Karate Kyokushin SHODAN");
@@ -2968,10 +3428,27 @@
         
         const body = document.getElementById('msg-body').value;
         
-        const phones = targetMembers.map(m => m.telefon).filter(p => p && p.trim() !== "");
+        const seenPhones = new Set();
+        const phones = [];
+        const missingNames = [];
+        targetMembers.forEach(m => {
+            const clean = String(m.telefon || '').replace(/\s+/g, '');
+            if (!clean) {
+                missingNames.push(m.imie || '—');
+                return;
+            }
+            const key = clean.replace(/[^\d+]/g, '');
+            if (!seenPhones.has(key)) {
+                seenPhones.add(key);
+                phones.push(clean);
+            }
+        });
         if(phones.length === 0) return alert("❌ Brak zapisanych numerów telefonu dla zaznaczonych osób!");
+        if (missingNames.length > 0 && typeof showToast === 'function') {
+            showToast(`⚠️ Pominięto bez telefonu (${missingNames.length}): ${missingNames.slice(0, 3).join(', ')}${missingNames.length > 3 ? '…' : ''}`, 'warning');
+        }
         
-        const phoneList = phones.map(p => p.replace(/\s+/g, '')).join(',');
+        const phoneList = phones.join(',');
         const bodyEnc = encodeURIComponent(body);
         
         const userAgent = navigator.userAgent || navigator.vendor || window.opera;
@@ -3726,7 +4203,7 @@
         const phone = (m && m.telefon) ? m.telefon.replace(/\s+/g, '') : '';
         if (!phone) return alert(`❌ Brak zapisanego numeru telefonu dla: ${imie}`);
 
-        const msg = `Dzień dobry, przypominamy o uregulowaniu składki członkowskiej za ${monthLabel} dla: ${imie}. Pozdrawiamy, Klub Karate Shodan`;
+        const msg = `Dzień dobry, przypominamy o uregulowaniu składki członkowskiej za ${monthLabel} dla: ${imie}. Pozdrawiamy,\nKlub Karate Kyokushin SHODAN`;
         const userAgent = navigator.userAgent || navigator.vendor || window.opera;
         const sep = (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) ? '&' : '?';
         window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
@@ -5409,6 +5886,11 @@
             if (!submissionsCache && typeof window.fetchSubmissions === 'function') window.fetchSubmissions();
             else if (typeof window.renderSubmissionsView === 'function') window.renderSubmissionsView();
         }
+        if (id === 'komunikacja') {
+            ensureSubmissionsForMessaging();
+            if (msgMode === 'ORDERS') renderMsgOrdersChecklist({ preserveExclusions: true });
+            if (msgMode === 'EXAMS') renderMsgExamsChecklist({ preserveExclusions: true });
+        }
         if (id === 'platnosci') initPaymentsForm();
         if (id === 'kata') renderKata();
         if (id === 'requirements') renderRequirements();
@@ -6040,6 +6522,8 @@
                 saveJsonCache(SYNC_KEYS.submissions, data);
                 if (typeof window.renderSubmissionsView==='function') window.renderSubmissionsView(); else if (typeof renderSubmissionsView==='function') renderSubmissionsView();
                 if (Array.isArray(data.zamowienia)) { ordersCache = data.zamowienia; persistOrdersCache(); }
+                if (msgMode === 'ORDERS' && typeof window.renderMsgOrdersChecklist === 'function') window.renderMsgOrdersChecklist({ preserveExclusions: true });
+                if (msgMode === 'EXAMS' && typeof window.renderMsgExamsChecklist === 'function') window.renderMsgExamsChecklist({ preserveExclusions: true });
             }
         } catch (e) {
             console.warn('fetchSubmissions:', e.message || e);
@@ -6108,6 +6592,7 @@
                         📋 Zgłoszenia na egzamin z SHODAN Hub (${list.length})
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <button class="mini-btn" onclick="openMessageFromSubmissions('EXAMS')">📢 Napisz do zdających</button>
                         ${pendingCount > 0 ? `<button class="mini-btn" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="approveAllExamSubmissions()">✅ Zgoda dla wszystkich (${pendingCount})</button>` : ''}
                         <button class="mini-btn" id="btn-toggle-exam-list" onclick="toggleExamListCollapsed()">${examListCollapsed ? '🔽 Rozwiń listę' : '🔼 Zwiń listę'}</button>
                     </div>
@@ -6292,7 +6777,15 @@
                 </details>`;
             }).join('');
 
-            container.innerHTML = supplierBox + groupsHtml;
+            const ordersHeaderBar = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 10px 2px;">
+                    <div style="font-size:12px; font-weight:800; color:var(--subtext); text-transform:uppercase;">
+                        🛍️ Zamówienia sprzętu (${list.length})
+                    </div>
+                    <button class="mini-btn" onclick="openMessageFromSubmissions('ORDERS')">📢 Napisz do zamawiających</button>
+                </div>`;
+
+            container.innerHTML = ordersHeaderBar + supplierBox + groupsHtml;
             return;
         }
 
