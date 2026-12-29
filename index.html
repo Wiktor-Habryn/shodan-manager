@@ -3388,17 +3388,30 @@
             return;
         }
 
+        const phoneCounts = new Map();
+        if (isOrders) {
+            baseList.forEach(r => {
+                const digits = String(r.telefon || '').replace(/\D+/g, '').slice(-9);
+                if (digits.length >= 6) phoneCounts.set(digits, (phoneCounts.get(digits) || 0) + 1);
+            });
+        }
+
         container.innerHTML = baseList.map((r) => {
             const hasPhone = r.telefon && r.telefon.trim() !== "";
             const hasEmail = r.email && r.email.trim() !== "";
             const isChecked = !excludedSet.has(r.key);
+            const digits = String(r.telefon || '').replace(/\D+/g, '').slice(-9);
+            const sharedCount = (isOrders && digits.length >= 6) ? (phoneCounts.get(digits) || 0) : 0;
+            const sharedTag = sharedCount >= 2
+                ? ` <span style="color:var(--accent); font-weight:700;">· 👨‍👩‍👧‍👦 wspólny tel. (${sharedCount} os.)</span>`
+                : '';
             return `
                 <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:var(--card); border-radius:6px; border:1px solid var(--border); font-size:13px; cursor:pointer;">
                     <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                         <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleMsgCustomMember('${kind}', '${escapeAttr(r.key)}', this.checked)" style="width:16px; height:16px; margin:0; flex-shrink:0; cursor:pointer;">
                         <div style="min-width:0;">
                             <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.imie)}</div>
-                            <div style="font-size:10.5px; color:var(--subtext); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.subLabel || '')}</div>
+                            <div style="font-size:10.5px; color:var(--subtext); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.subLabel || '')}${sharedTag}</div>
                         </div>
                     </div>
                     <div style="font-size:11px; color:var(--subtext); display:flex; gap:6px; flex-shrink:0;">
@@ -6907,6 +6920,16 @@
 
         if (activeSubTab === 'zamowienia') {
             if (eventSelect) eventSelect.style.display = 'none';
+            const nowMs = Date.now();
+            const needReportsBg = !reportsCache || !Array.isArray(reportsCache.payments) || !syncMeta.reportsAt || (nowMs - syncMeta.reportsAt > 120000);
+            if (navigator.onLine && needReportsBg && (!window._ordersReportsSyncInFlight) && (!window._ordersReportsLastCheck || nowMs - window._ordersReportsLastCheck > 30000)) {
+                window._ordersReportsSyncInFlight = true;
+                window._ordersReportsLastCheck = nowMs;
+                ensureReportsCache(true, true).finally(() => {
+                    window._ordersReportsSyncInFlight = false;
+                    if (activeSubTab === 'zamowienia') renderSubmissionsView();
+                });
+            }
             const all = [...(submissionsCache.zamowienia || [])].reverse();
             const list = all.filter(o => {
                 const isDone = o.oplacone === 'TAK' && o.wydane === 'TAK';
@@ -7044,16 +7067,23 @@
                     const dataPL = /^\d{4}-\d{2}-\d{2}$/.test(dataISO)
                         ? `${dataISO.slice(8, 10)}.${dataISO.slice(5, 7)}.${dataISO.slice(0, 4)}`
                         : dataISO;
+                    const matchedMember = (typeof findMemberForMessage === 'function') ? findMemberForMessage(o.imie) : null;
+                    const phone = String(o.telefon || '').trim() || String(matchedMember?.telefon || '').trim();
+                    const cleanPhone = phone.replace(/\s+/g, '');
+                    const inDb = paid && hasOrderPaymentInCache(o);
                     return `
                     <div class="data-row ${allDone ? 'done-row' : ''}">
                         <div class="data-cell data-lp">${rowNo}</div>
                         <div class="data-cell">
                             <div class="data-name">${esc(o.imie)}</div>
-                            <div class="data-detail">${esc(przedmiot)}${rozmiar ? ` · rozmiar <b>${esc(rozmiar)}</b>` : ''}${o.telefon ? ` · 📞 ${esc(o.telefon)}` : ''}</div>
+                            <div class="data-detail">${esc(przedmiot)}${rozmiar ? ` · rozmiar <b>${esc(rozmiar)}</b>` : ''}${phone ? ` · 📞 ${esc(phone)}` : ''}</div>
                             <div class="data-actions">
-                                <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia', ${o.row}, ${!paid})">${paid ? '↩️ Cofnij wpłatę' : '✅ Opłacone'}</button>
-                                ${paid && !hasOrderPaymentInCache(o) ? `<button class="mini-btn" onclick="openOrderPaymentModal(${o.row}, true)" title="Zapisz tę wpłatę w bazie danych">💳 Zapisz w bazie</button>` : ''}
+                                <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia', ${o.row}, ${!paid})">${paid ? '↩️ Cofnij status' : '✅ Opłacone'}</button>
+                                ${paid && !inDb ? `<button class="mini-btn" onclick="openOrderPaymentModal(${o.row}, true)" title="Zapisz tę wpłatę w bazie danych">💳 Zapisz w bazie</button>` : ''}
+                                ${inDb ? `<button class="mini-btn mini-btn-danger" onclick="undoOrderPaymentFromDb(${o.row})" title="Usuń wpłatę z bazy i cofnij opłacenie">↩️ Usuń z bazy</button>` : ''}
                                 <button class="mini-btn" onclick="toggleSubmissionCheck('zamowienia_wydane', ${o.row}, ${!issued})">${issued ? '↩️ Cofnij wydanie' : '📦 Wydano'}</button>
+                                <button class="mini-btn" onclick="sendOrderItemSMS(${o.row})" title="Wyślij SMS do zamawiającego">💬 SMS</button>
+                                ${cleanPhone ? `<a class="mini-btn" href="tel:${escapeAttr(cleanPhone)}" title="Zadzwoń" style="text-decoration:none;">📞</a>` : ''}
                                 <button class="mini-btn mini-btn-danger" title="Usuń zamówienie" onclick="deleteSubmissionRow('zamowienia', ${o.row}, '${escapeAttr(o.imie)}', '${escapeAttr(przedmiot + (rozmiar ? ' ' + rozmiar : ''))}')">🗑️</button>
                             </div>
                         </div>
@@ -7062,7 +7092,7 @@
                             <div class="data-detail">${esc(dataPL)}</div>
                             <div class="data-detail-row" style="justify-content:flex-end;">
                                 <span class="status-pill ${paid ? 'ok' : 'err'}">${paid ? '✅ Opłacone' : '❌ Czeka'}</span>
-                                ${paid && hasOrderPaymentInCache(o) ? '<span class="status-pill ok">💳 W bazie</span>' : ''}
+                                ${inDb ? '<span class="status-pill ok">💳 W bazie</span>' : ''}
                                 <span class="status-pill ${issued ? 'ok' : 'warn'}">${issued ? '📦 Wydane' : '⏳ Do wydania'}</span>
                             </div>
                         </div>
@@ -7091,6 +7121,9 @@
             }).join('');
 
             const unsyncedPaidCount = list.filter(o => o.oplacone === 'TAK' && !hasOrderPaymentInCache(o)).length;
+            const paidUnissuedTargets = list.filter(o => o.oplacone === 'TAK' && o.wydane !== 'TAK');
+            window._lastPaidUnissuedOrders = paidUnissuedTargets;
+            const paidUnissuedCount = paidUnissuedTargets.length;
             const unpaidPeopleSet = new Set(list.filter(o => o.oplacone !== 'TAK' && String(o.imie || '').trim()).map(o => normName(o.imie)));
             const unpaidPeopleCount = unpaidPeopleSet.size;
             const ordersHeaderBar = `
@@ -7100,6 +7133,7 @@
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         ${unsyncedPaidCount > 0 ? `<button class="mini-btn" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="openBulkOrderPaymentsModal()">💳 Przenieś opłacone do bazy (${unsyncedPaidCount})</button>` : ''}
+                        ${paidUnissuedCount > 0 ? `<button class="mini-btn" onclick="bulkMarkPaidOrdersIssued()">📦 Wydaj opłacone (${paidUnissuedCount})</button>` : ''}
                         <button class="mini-btn" onclick="openMessageFromSubmissions('ORDERS')">📢 Napisz do zamawiających</button>
                         ${unpaidPeopleCount > 0 ? `<button class="mini-btn" style="border-color:var(--red); color:var(--danger-text);" onclick="openMessageFromSubmissions('ORDERS', 'UNPAID')">💸 Napisz do nieopłaconych (${unpaidPeopleCount})</button>` : ''}
                     </div>
@@ -7789,14 +7823,14 @@
         return `ORDPAY:${dateRaw}|${imieNorm}|${itemNorm}|${sizeNorm}`;
     }
 
-    function hasOrderPaymentInCache(o) {
-        if (!o || !reportsCache || !Array.isArray(reportsCache.payments)) return false;
+    function findOrderPaymentInCache(o) {
+        if (!o || !reportsCache || !Array.isArray(reportsCache.payments)) return null;
         const key = makeOrderPaymentKey(o);
         const dateDay = String(o.data || '').slice(0, 10);
         const itemLow = String(o.przedmiot || '').trim().toLowerCase();
         const sizeLow = String(o.rozmiar || '').trim().toLowerCase();
         const orderTokens = normName(o.imie || '').split(' ').filter(Boolean).sort().join(' ');
-        return reportsCache.payments.some(p => {
+        return reportsCache.payments.find(p => {
             if ((p.id && p.id === key) || (p.idempKey && p.idempKey === key)) return true;
             const pNotes = String(p.uwagi || p.opis || '').toLowerCase();
             if (!pNotes) return false;
@@ -7808,8 +7842,154 @@
             const matchesItem = itemLow ? pNotes.includes(itemLow) : true;
             const matchesSize = sizeLow ? pNotes.includes(sizeLow) : true;
             return matchesDate && matchesItem && matchesSize;
-        });
+        }) || null;
     }
+
+    function hasOrderPaymentInCache(o) {
+        return !!findOrderPaymentInCache(o);
+    }
+
+    window.sendOrderItemSMS = function(row) {
+        const item = findSubmissionRow('zamowienia', row)
+            || (ordersCache || []).find(x => Number(x.row) === Number(row));
+        if (!item) return showToast('❌ Nie znaleziono zamówienia.', 'error');
+        const matchedMember = (typeof findMemberForMessage === 'function') ? findMemberForMessage(item.imie) : null;
+        const phone = String(item.telefon || '').trim() || String(matchedMember?.telefon || '').trim();
+        const cleanPhone = phone.replace(/\s+/g, '');
+        if (!cleanPhone) {
+            return showToast(`❌ Brak numeru telefonu dla: ${item.imie}`, 'error');
+        }
+        const przedmiot = String(item.przedmiot || '').trim() || 'sprzęt klubowy';
+        const rozmiar = String(item.rozmiar || '').trim();
+        const itemDesc = rozmiar ? `${przedmiot} (${rozmiar})` : przedmiot;
+        const price = getOrderItemPrice(przedmiot);
+        let msg;
+        if (item.oplacone !== 'TAK') {
+            msg = `Dzień dobry,\nprzypominamy o uregulowaniu wpłaty${price > 0 ? ' (' + price + ' zł)' : ''} za zamówiony sprzęt: ${itemDesc} dla: ${item.imie}.\nOsu!\nKlub Karate Kyokushin SHODAN`;
+        } else if (item.wydane !== 'TAK') {
+            msg = `Dzień dobry,\ninformujemy, że opłacony sprzęt: ${itemDesc} dla: ${item.imie} jest gotowy do odbioru na najbliższym treningu.\nOsu!\nKlub Karate Kyokushin SHODAN`;
+        } else {
+            msg = `Dzień dobry,\nkontakt w sprawie zamówienia: ${itemDesc} dla: ${item.imie}.\nOsu!\nKlub Karate Kyokushin SHODAN`;
+        }
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        const sep = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) ? '&' : '?';
+        window.location.href = `sms:${cleanPhone}${sep}body=${encodeURIComponent(msg)}`;
+    };
+
+    window.bulkMarkPaidOrdersIssued = function() {
+        const targets = Array.isArray(window._lastPaidUnissuedOrders)
+            ? window._lastPaidUnissuedOrders
+            : ((submissionsCache && submissionsCache.zamowienia) || []).filter(o => o.oplacone === 'TAK' && o.wydane !== 'TAK');
+        if (targets.length === 0) {
+            showToast('Wszystkie opłacone zamówienia są już wydane ✅', 'info');
+            return;
+        }
+        if (!confirm(`Oznaczyć wszystkie opłacone i niewydane zamówienia (${targets.length} szt.) jako wydane?`)) return;
+
+        const rows = targets.map(o => o.row);
+        targets.forEach(o => {
+            o.wydane = 'TAK';
+            const co = (ordersCache || []).find(x => Number(x.row) === Number(o.row));
+            if (co) co.wydane = 'TAK';
+        });
+        recomputeSubmissionCounts();
+        updateSubmissionsBadges();
+        persistSubmissionsCache();
+        persistOrdersCache();
+        renderSubmissionsView();
+        if (typeof window.renderOrders === 'function') window.renderOrders();
+
+        queueApiPost({
+            type: 'bulkUpdateSubmissionStatus',
+            formType: 'zamowienia_wydane',
+            rows,
+            checked: true,
+            expectedNames: targets.map(o => ({ row: o.row, imie: o.imie || '' }))
+        }, {
+            prefix: 'SUB',
+            label: `Wydano opłacone (${targets.length})`,
+            consolidateKey: `bulk:zamowienia_wydane:${rows.join(',')}`
+        });
+        showToast(`📦 Oznaczono jako wydane: ${targets.length} szt. — wyśle się automatycznie.`);
+    };
+
+    window.undoOrderPaymentFromDb = async function(row) {
+        const item = findSubmissionRow('zamowienia', row)
+            || (ordersCache || []).find(x => Number(x.row) === Number(row));
+        if (!item) return showToast('❌ Nie znaleziono zamówienia.', 'error');
+
+        let matchedPay = findOrderPaymentInCache(item);
+        if (!matchedPay) {
+            showToast('ℹ️ Nie znaleziono powiązanej wpłaty w lokalnej bazie.', 'info');
+            return;
+        }
+        const amountTxt = Number(matchedPay.kwota) > 0 ? `${Number(matchedPay.kwota).toFixed(2)} zł` : '';
+        if (!confirm(`Usunąć powiązaną wpłatę (${amountTxt || matchedPay.kat || 'Sprzęt'}) dla: ${item.imie} z bazy danych i cofnąć status zamówienia na nieopłacone?`)) {
+            return;
+        }
+
+        // 1. Jeśli wpłata wciąż czeka w kolejce lokalnej (nie wyszła na serwer), usuń ją z kolejki
+        const payId = String(matchedPay.id || '');
+        let removedFromOutbox = false;
+        outbox = outbox.filter(op => {
+            if (op.payload && op.payload.type === 'newPaymentLogBulk' && Array.isArray(op.payload.lista)) {
+                const beforeLen = op.payload.lista.length;
+                op.payload.lista = op.payload.lista.filter(p => p.clientKey !== payId);
+                if (op.payload.lista.length !== beforeLen) removedFromOutbox = true;
+                return op.payload.lista.length > 0;
+            }
+            return true;
+        });
+        if (removedFromOutbox) {
+            writeJsonCache(SYNC_KEYS.outbox, outbox);
+            updateSyncStatus();
+        }
+
+        // 2. Jeśli wpłata została już wysłana z lokalnym kluczem ORDPAY:..., pobierz świeże ID z serwera
+        let serverId = (!removedFromOutbox && payId && !payId.startsWith('ORDPAY:') && !payId.startsWith('PAY')) ? payId : '';
+        if (!removedFromOutbox && !serverId && navigator.onLine) {
+            try {
+                await ensureReportsCache(true, true);
+                const refreshedPay = findOrderPaymentInCache(item);
+                if (refreshedPay && refreshedPay.id && !String(refreshedPay.id).startsWith('ORDPAY:')) {
+                    serverId = String(refreshedPay.id);
+                    matchedPay = refreshedPay;
+                }
+            } catch (e) { console.warn('undoOrderPaymentFromDb refresh:', e); }
+        }
+
+        if (reportsCache && Array.isArray(reportsCache.payments)) {
+            reportsCache.payments = reportsCache.payments.filter(p => p !== matchedPay && String(p.id || '') !== payId && (!serverId || String(p.id || '') !== serverId));
+            persistReportsCache();
+        }
+
+        if (serverId) {
+            queueApiPost({ type: 'deletePayment', id: serverId }, {
+                prefix: 'DELPAY',
+                label: `Usuń wpłatę: ${item.imie}`,
+                consolidateKey: `delpay:${serverId}`
+            });
+        } else if (!removedFromOutbox) {
+            showToast('⚠️ Wpis usunięto lokalnie; jeśli już zapisał się na serwerze, odśwież raporty i usuń go w profilu ucznia.', 'warning');
+        }
+
+        applySubmissionStatusLocal('zamowienia', row, false);
+        queueApiPost({
+            type: 'updateSubmissionStatus',
+            formType: 'zamowienia',
+            row: Number(row),
+            checked: false,
+            expectedName: item.imie || ''
+        }, {
+            prefix: 'SUB',
+            label: `Status: zamowienia #${row}`,
+            consolidateKey: `status:zamowienia:${row}`
+        });
+
+        renderSubmissionsView();
+        if (typeof window.fetchAndRenderDebts === 'function') window.fetchAndRenderDebts(false);
+        showToast('↩️ Cofnięto wpłatę w bazie i przywrócono status zamówienia na nieopłacone.');
+    };
 
     function populateOrderPayMonths() {
         const sel = document.getElementById('opay-month');
