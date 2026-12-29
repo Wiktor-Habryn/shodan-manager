@@ -1,18 +1,29 @@
 {
   "name": "SHODAN Manager",
   "short_name": "SHODAN",
-  "description": "Panel zarządzania klubem karate SHODAN",
+  "description": "Panel zarządzania klubem Karate Kyokushin SHODAN",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#eef1f7",
-  "theme_color": "#2563eb",
+  "background_color": "#272e40",
+  "theme_color": "#272e40",
   "lang": "pl",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232563eb'/%3E%3Ctext x='96' y='124' font-size='104' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }
