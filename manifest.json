@@ -2,7 +2,7 @@
   "name": "SHODAN Manager",
   "short_name": "SHODAN",
   "description": "Panel zarządzania klubem Karate Kyokushin SHODAN",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#272e40",
   "theme_color": "#272e40",

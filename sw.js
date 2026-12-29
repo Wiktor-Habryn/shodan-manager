@@ -1,9 +1,21 @@
-// SHODAN Manager — lekki Service Worker (PWA)
-// Cache'uje wyłącznie pliki powłoki (index.html, manifest.json).
+// SHODAN Manager - lekki Service Worker (PWA)
+// Cache'uje wyłącznie pliki powłoki (HTML, manifest, ikony, tabele rozmiarów).
 // Nigdy nie cache'uje zapytań API (Apps Script, Firebase), aby nie przechowywać danych osobowych.
 
 const CACHE_NAME = 'shodan-shell-v5';
-const SHELL_URLS = ['./', './index.html', './hub.html', './manifest.json', './manifest-hub.json', './sizechart-basic.png', './sizechart-premium.png', './cennik-gi-pasy.jpg'];
+const SHELL_URLS = [
+  './',
+  './index.html',
+  './hub.html',
+  './manifest.json',
+  './manifest-hub.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './favicon.svg',
+  './sizechart-basic.png',
+  './sizechart-premium.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
